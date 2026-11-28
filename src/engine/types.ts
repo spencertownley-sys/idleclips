@@ -354,6 +354,8 @@ export interface StepContext {
   bus: Bus;
   pack: GamePack;
   meta: MetaState;
+  /** Wall clock in unix seconds. Only for timestamps that never feed back into the simulation. */
+  now(): number;
 }
 
 /* ------------------------------------------------------------------ saves */

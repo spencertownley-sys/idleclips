@@ -54,6 +54,7 @@ export function createEngine(pack: GamePack, opts: EngineOptions & { env?: LoopE
     bus,
     pack,
     meta,
+    now: () => Math.floor(now() / 1000),
   };
 
   const buyableById = new Map(pack.buyables.map((b) => [b.id, b]));
