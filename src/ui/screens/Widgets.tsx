@@ -9,7 +9,9 @@ import { Sparkline } from '../components/Sparkline';
 import { StatRow } from '../components/StatRow';
 import { Stepper } from '../components/Stepper';
 import { resourceKind, useBundle, useFormat, useSnap } from '../hooks';
+import { BattleStrip } from '../minigames/BattleStrip';
 import { MarketDesk } from '../minigames/MarketDesk';
+import { RadialDesigner } from '../probes/RadialDesigner';
 import { ResonanceRing } from '../minigames/ResonanceRing';
 import { TournamentBoard } from '../minigames/TournamentBoard';
 import { act } from '../store';
@@ -306,6 +308,10 @@ function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
       ) : (
         <ResonanceRing />
       );
+    case 'probes':
+      return <RadialDesigner />;
+    case 'battle':
+      return <BattleStrip />;
     case 'research':
       return (
         <Suspense fallback={null}>

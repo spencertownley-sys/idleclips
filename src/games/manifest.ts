@@ -1,4 +1,5 @@
-import type { PackId, ThemeTokens } from '../engine/types';
+import type { PackId, PrestigeDef, ThemeTokens } from '../engine/types';
+import { clipsPrestige } from './clips/prestige';
 import { clipsTheme } from './clips/theme';
 import { verdantTheme } from './verdant/theme';
 
@@ -12,6 +13,7 @@ export interface GameEntry {
   acts: string[];
   prestigeName: string;
   achievementCount: number;
+  prestige?: PrestigeDef;
 }
 
 export const games: GameEntry[] = [
@@ -24,6 +26,7 @@ export const games: GameEntry[] = [
     acts: ['The Shop', 'The Planet', 'The Dark', 'The Offer'],
     prestigeName: 'Echoes',
     achievementCount: 32,
+    prestige: clipsPrestige,
   },
   {
     id: 'verdant',

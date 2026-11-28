@@ -4,6 +4,7 @@ import type { GameBundle } from './ui/bundle';
 import { ErrorBoundary } from './ui/screens/ErrorBoundary';
 import { GameHost } from './ui/screens/GameHost';
 import { Launcher } from './ui/screens/Launcher';
+import { PrestigeTree } from './ui/screens/PrestigeTree';
 import { useHashRoute } from './ui/useHashRoute';
 
 /** Each game and its scenes load on demand, so the launcher stays small. */
@@ -37,6 +38,10 @@ export function App() {
       ) : (
         <Launcher
           cards={games}
+          extra={(card) => {
+            const def = games.find((g) => g.id === card.id)?.prestige;
+            return def ? <PrestigeTree packId={card.id} def={def} /> : null;
+          }}
           preview={(card) => {
             const Preview = previews[card.id];
             return Preview ? (

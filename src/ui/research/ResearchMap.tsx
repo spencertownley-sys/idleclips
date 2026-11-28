@@ -113,21 +113,23 @@ function Detail({ def, onClose }: { def: UpgradeDef; onClose(): void }) {
 /** Pannable node graph in lanes. Tap a node for its sheet; filter chips dim the rest. */
 export function ResearchMap() {
   const { pack } = useBundle();
-  const layout = useMemo(() => layoutResearch(pack.upgrades, pack.branches), [pack]);
-  const states = useStates(pack.upgrades);
+  // Research nodes plus the ending chain, which sits on the map in its own lane.
+  const nodes = useMemo(() => [...pack.upgrades, ...(pack.epilogue ?? [])], [pack]);
+  const layout = useMemo(() => layoutResearch(nodes, pack.branches), [nodes, pack.branches]);
+  const states = useStates(nodes);
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(
     null,
   );
-  const selectedDef = pack.upgrades.find((u) => u.id === selected);
+  const selectedDef = nodes.find((u) => u.id === selected);
 
   // Open centred on the most recently available node.
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
-    const open = pack.upgrades
+    const open = nodes
       .filter((u) => states[u.id]?.state === 'available' || states[u.id]?.state === 'affordable')
       .sort((a, b) => b.n - a.n)[0];
     const pos = open ? layout.nodes[open.id] : undefined;
@@ -149,7 +151,7 @@ export function ResearchMap() {
   const matches = (state: UpgradeViewState) =>
     filter === 'all' || (filter === 'affordable' ? state === 'affordable' : state === 'owned');
   const lanesShown = pack.branches.map((b) =>
-    pack.upgrades.some((u) => u.branch === b.id && (states[u.id]?.state ?? 'hidden') !== 'hidden'),
+    nodes.some((u) => u.branch === b.id && (states[u.id]?.state ?? 'hidden') !== 'hidden'),
   );
 
   return (
@@ -239,7 +241,7 @@ export function ResearchMap() {
               );
             })}
           </svg>
-          {pack.upgrades.map((u) => {
+          {nodes.map((u) => {
             const st = states[u.id];
             if (!st || st.state === 'hidden') return null;
             const pos = layout.nodes[u.id];

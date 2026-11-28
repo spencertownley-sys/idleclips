@@ -1,6 +1,7 @@
 # IdleClips
 
-Two browser idle games built on one shared engine and one animated sci-fi console UI.
+Two browser idle games built on one shared engine and one UI kit, illustrated in a 1960s
+screen-print style.
 
 | Game | Route | Premise | Tone |
 |---|---|---|---|
@@ -22,8 +23,8 @@ In progress, following the build steps in `CLAUDE.md`.
 | 3 Shared modules, Act 1 set | Done |
 | 4 UI kit | Done |
 | 5 IdleClips Act 1, playable end to end | Done |
-| 6 IdleClips Acts 2 and 3, ending, balance tuning | Next |
-| 7 Verdant Protocol | Not started |
+| 6 IdleClips Acts 2 and 3, ending, balance tuning | Done |
+| 7 Verdant Protocol | Next |
 | 8 to 10 Polish, QA, deployment | Not started |
 
 ## Running it
@@ -69,6 +70,8 @@ grant resources, jump to act).
 
 - Web only, static site, no backend, no accounts. Progress saves in the browser.
 - React + TypeScript + Vite. One app, a launcher, two game packs.
-- Look: animated sci-fi console with a live scene per act.
+- Look: 1960s screen-print illustrations (generated with Higgsfield) on a plain white
+  dashboard, with a live animated scene per act. See `docs/ART.md`.
+- Art: generated images are allowed and stored as WebP in the repo; icons stay inline SVG.
 - Extras in scope: achievements and illustrated story events with choices.
 - Out of scope for v1: offline progress, sound and music, cloud saves, leaderboards.

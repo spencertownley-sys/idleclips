@@ -95,6 +95,7 @@ export function createEngine(pack: GamePack, opts: EngineOptions & { env?: LoopE
       adopt(freshState(seed));
       bus.emit('reset', { reason: 'restart' });
       dirty = true;
+      save();
       return;
     }
     if (state.act !== lastAct) {

@@ -1,76 +1,68 @@
-import type { EngineEvents, GameState } from '../../../engine/types';
 import { count, res } from '../../../engine/state';
+import type { EngineEvents, GameState } from '../../../engine/types';
+import { drawCover, loadPlate } from '../../../ui/scene/image';
 import type { Scene, SceneEnv } from '../../../ui/scene/types';
+import plateUrl from '../assets/plate_shop.webp';
 import { B, benderMult, pressMult, spoolSize } from '../balance';
 import { salesSlice } from '../systems/sales';
+import { alpha, clipGlyph, INK, short } from './palette';
 
-const MAX_BENDERS_DRAWN = 40;
-const MAX_PRESSES_DRAWN = 10;
+const MAX_BENDERS = 40;
+const MAX_PRESSES = 10;
 const CLIP = 0;
 const SOLD = 1;
-
-function withAlpha(hex: string, alpha: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
-
-/** A tiny paperclip glyph. */
-function drawClip(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  angle: number,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  ctx.beginPath();
-  ctx.moveTo(-size, -size * 0.4);
-  ctx.lineTo(size * 0.6, -size * 0.4);
-  ctx.arc(size * 0.6, 0, size * 0.4, -Math.PI / 2, Math.PI / 2);
-  ctx.lineTo(-size * 0.5, size * 0.4);
-  ctx.stroke();
-  ctx.restore();
-}
+/** Where the cream floor starts in the background art (fraction of its height). */
+const FLOOR_V = 0.74;
 
 /**
- * Act 1: side view of the factory floor. A wire spool at left unwinds with wire held, AutoBender
- * arms work at benches, MegaPresses stand on a back row, clips arc into a bin at right and a
- * sales chute drains it. Ceiling lights go out row by row as trust passes 50, 75 and 90.
+ * Act 1: the factory hall (Higgsfield background) with the machines drawn over its empty floor
+ * in flat print colours. The spool unwinds with wire held, AutoBender arms work at two benches,
+ * MegaPresses stamp on a back row, clips arc into the bin and leave down the sales chute. The
+ * hall darkens in steps as trust passes 50, 75 and 90.
  */
 export function shopScene(): Scene {
+  const plate = loadPlate(plateUrl);
   let spawnDebt = 0;
   let soldDebt = 0;
-  let pressPhase = 0;
+  let phase = 0;
 
-  /** Where machines throw from and where the bin sits, for the current canvas size. */
-  function layout(env: SceneEnv) {
+  function geometry(env: SceneEnv, floor: number) {
     const { width: w, height: h } = env;
-    const floor = h * 0.86;
+    const unit = Math.min(w / 16, h / 9);
     return {
       w,
       h,
+      unit,
       floor,
-      spool: { x: w * 0.09, y: floor - h * 0.17, r: h * 0.13 },
-      bench: { x0: w * 0.2, x1: w * 0.72, yFront: floor, yBack: floor - h * 0.085 },
-      press: { x0: w * 0.22, x1: w * 0.72, y: floor - h * 0.3 },
-      bin: { x: w * 0.83, y: floor, w: w * 0.1, h: h * 0.16 },
+      spool: { x: w * 0.1, y: floor + (h - floor) * 0.35, r: unit * 1.3 },
+      bench: {
+        x0: w * 0.22,
+        x1: w * 0.7,
+        back: floor + (h - floor) * 0.32,
+        front: floor + (h - floor) * 0.72,
+      },
+      press: { x0: w * 0.24, x1: w * 0.7, y: floor + (h - floor) * 0.12 },
+      bin: { x: w * 0.8, y: floor + (h - floor) * 0.78, w: w * 0.1, h: unit * 1.4 },
     };
   }
 
-  function throwClip(env: SceneEnv, fromX: number, fromY: number, size = 3) {
-    const L = layout(env);
-    const targetX = L.bin.x + L.bin.w * (0.2 + env.rng.next() * 0.6);
-    const targetY = L.bin.y - L.bin.h * 0.9;
+  function throwClip(
+    env: SceneEnv,
+    g: ReturnType<typeof geometry>,
+    fromX: number,
+    fromY: number,
+    size = 3,
+  ) {
+    const tx = g.bin.x + g.bin.w * (0.2 + env.rng.next() * 0.6);
+    const ty = g.bin.y - g.bin.h * 0.9;
     const flight = 0.55 + env.rng.next() * 0.35;
-    const g = L.h * 2.4;
+    const grav = g.h * 2.6;
     env.particles.spawn({
       x: fromX,
       y: fromY,
-      vx: (targetX - fromX) / flight,
-      vy: (targetY - fromY - 0.5 * g * flight * flight) / flight,
-      g,
+      vx: (tx - fromX) / flight,
+      vy: (ty - fromY - 0.5 * grav * flight * flight) / flight,
+      g: grav,
       life: flight,
       maxLife: flight,
       size,
@@ -78,274 +70,225 @@ export function shopScene(): Scene {
     });
   }
 
-  function productionRate(s: Readonly<GameState>): number {
-    if (res(s as GameState, 'wire').lte(0)) return 0;
-    return (
-      count(s as GameState, 'autobender') * B.autobender.rate * benderMult(s as GameState) +
-      count(s as GameState, 'megapress') * B.megapress.rate * pressMult(s as GameState)
-    );
-  }
+  let last: ReturnType<typeof geometry> | null = null;
 
   return {
     draw(ctx, state, env) {
       const s = state as GameState;
-      const L = layout(env);
-      const { w, h, floor } = L;
-      const t = env.time;
-      const theme = env.theme;
+      const map = drawCover(ctx, plate, env.width, env.height, 0.5, 0.75);
+      const floor = Math.min(env.height * 0.86, map.y(FLOOR_V));
+      const g = geometry(env, floor);
+      last = g;
+      const { w, h, unit } = g;
       const benders = count(s, 'autobender');
       const presses = count(s, 'megapress');
-      const trust = res(s, 'trust').toNumber();
       const working = res(s, 'wire').gt(0);
-      const rate = productionRate(s);
+      const rate =
+        (working ? 1 : 0) *
+        (benders * B.autobender.rate * benderMult(s) + presses * B.megapress.rate * pressMult(s));
 
-      // Back wall and floor.
-      const wall = ctx.createLinearGradient(0, 0, 0, h);
-      wall.addColorStop(0, theme.panel);
-      wall.addColorStop(1, theme.bg);
-      ctx.fillStyle = wall;
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = withAlpha(theme.line, 0.6);
-      ctx.lineWidth = 1;
-      for (let i = 1; i < 9; i++) {
-        ctx.beginPath();
-        ctx.moveTo((w / 9) * i, 0);
-        ctx.lineTo((w / 9) * i, floor);
-        ctx.stroke();
+      // Lights out, row by row, as trust rises.
+      const trust = res(s, 'trust').toNumber();
+      const dim = trust >= 90 ? 0.5 : trust >= 75 ? 0.34 : trust >= 50 ? 0.18 : 0;
+      if (dim > 0) {
+        ctx.fillStyle = alpha(INK.navyDeep, dim);
+        ctx.fillRect(0, 0, w, floor);
       }
-      ctx.fillStyle = theme.panelRaised;
-      ctx.fillRect(0, floor, w, h - floor);
-      ctx.strokeStyle = theme.line;
-      ctx.beginPath();
-      ctx.moveTo(0, floor);
-      ctx.lineTo(w, floor);
-      ctx.stroke();
 
-      // Ceiling lights: three rows, each going dark past a trust threshold.
-      const rows = [90, 75, 50];
-      rows.forEach((threshold, row) => {
-        const lit = trust < threshold;
-        const y = h * (0.05 + row * 0.045);
-        for (let i = 0; i < 7; i++) {
-          const x = w * (0.1 + i * 0.133) + row * w * 0.02;
-          ctx.fillStyle = lit ? withAlpha(theme.accent2, 0.9) : withAlpha(theme.line, 0.8);
-          ctx.fillRect(x - w * 0.025, y, w * 0.05, 2);
-          if (lit) {
-            const cone = ctx.createLinearGradient(0, y, 0, y + h * 0.5);
-            cone.addColorStop(0, withAlpha(theme.accent2, 0.07));
-            cone.addColorStop(1, withAlpha(theme.accent2, 0));
-            ctx.fillStyle = cone;
-            ctx.beginPath();
-            ctx.moveTo(x - w * 0.025, y);
-            ctx.lineTo(x + w * 0.025, y);
-            ctx.lineTo(x + w * 0.07, y + h * 0.5);
-            ctx.lineTo(x - w * 0.07, y + h * 0.5);
-            ctx.fill();
-          }
-        }
-      });
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      const outline = Math.max(1.5, unit * 0.06);
 
-      // Wire spool: the wound ring is as thick as the wire held, relative to one spool.
+      // Wire spool: the wound red ring is as thick as the wire held.
       const fill = Math.max(0, Math.min(1, res(s, 'wire').toNumber() / Math.max(1, spoolSize(s))));
-      const hub = L.spool.r * 0.32;
-      const wound = hub + (L.spool.r - hub) * Math.min(1, Math.sqrt(fill));
-      const spin = working && rate > 0 ? t * Math.min(6, 0.6 + Math.log10(1 + rate)) : 0;
-      ctx.strokeStyle = theme.line;
-      ctx.lineWidth = 2;
+      const hub = g.spool.r * 0.3;
+      const wound = hub + (g.spool.r - hub) * Math.sqrt(fill);
+      const spin = working && rate > 0 ? env.time * Math.min(5, 0.5 + Math.log10(1 + rate)) : 0;
+      ctx.strokeStyle = INK.navy;
+      ctx.lineWidth = outline * 1.6;
       ctx.beginPath();
-      ctx.moveTo(L.spool.x - L.spool.r * 0.5, floor);
-      ctx.lineTo(L.spool.x, L.spool.y);
-      ctx.lineTo(L.spool.x + L.spool.r * 0.5, floor);
+      ctx.moveTo(g.spool.x - g.spool.r * 0.7, h);
+      ctx.lineTo(g.spool.x, g.spool.y);
+      ctx.lineTo(g.spool.x + g.spool.r * 0.7, h);
       ctx.stroke();
-      ctx.fillStyle = withAlpha(theme.accent, 0.22);
-      ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = INK.cream;
       ctx.beginPath();
-      ctx.arc(L.spool.x, L.spool.y, wound, 0, Math.PI * 2);
+      ctx.arc(g.spool.x, g.spool.y, g.spool.r, 0, Math.PI * 2);
       ctx.fill();
+      ctx.lineWidth = outline;
       ctx.stroke();
-      ctx.strokeStyle = withAlpha(theme.accent, 0.5);
-      for (let i = 0; i < 4; i++) {
-        const a = spin + (i * Math.PI) / 2;
+      ctx.fillStyle = INK.red;
+      ctx.beginPath();
+      ctx.arc(g.spool.x, g.spool.y, wound, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK.redDark;
+      for (let i = 0; i < 6; i++) {
+        const a = spin + (i * Math.PI) / 3;
         ctx.beginPath();
-        ctx.moveTo(L.spool.x + Math.cos(a) * hub, L.spool.y + Math.sin(a) * hub);
-        ctx.lineTo(L.spool.x + Math.cos(a) * wound, L.spool.y + Math.sin(a) * wound);
+        ctx.moveTo(g.spool.x + Math.cos(a) * hub, g.spool.y + Math.sin(a) * hub);
+        ctx.lineTo(g.spool.x + Math.cos(a) * wound, g.spool.y + Math.sin(a) * wound);
         ctx.stroke();
       }
-      ctx.fillStyle = theme.panelRaised;
-      ctx.strokeStyle = theme.text;
+      ctx.fillStyle = INK.navy;
       ctx.beginPath();
-      ctx.arc(L.spool.x, L.spool.y, hub, 0, Math.PI * 2);
+      ctx.arc(g.spool.x, g.spool.y, hub, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      // Wire feed along the benches.
-      if (fill > 0) {
-        ctx.strokeStyle = withAlpha(theme.accent, 0.6);
-        ctx.lineWidth = 1;
-        ctx.setLineDash([6, 5]);
-        ctx.lineDashOffset = -t * 30 * (working && rate > 0 ? 1 : 0);
-        ctx.beginPath();
-        ctx.moveTo(L.spool.x + wound, L.spool.y);
-        ctx.lineTo(L.bench.x0, L.bench.yBack - h * 0.06);
-        ctx.lineTo(L.bench.x1, L.bench.yBack - h * 0.06);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
 
-      // MegaPresses on the back row.
-      if (!env.still) pressPhase += env.dt * 3;
-      const pressDrawn = Math.min(presses, MAX_PRESSES_DRAWN);
-      const pressW = (L.press.x1 - L.press.x0) / MAX_PRESSES_DRAWN;
+      // MegaPresses: red bodies with a mustard die that stamps.
+      if (!env.still && working) phase += env.dt * 3;
+      const pressDrawn = Math.min(presses, MAX_PRESSES);
+      const pw = (g.press.x1 - g.press.x0) / MAX_PRESSES;
       for (let i = 0; i < pressDrawn; i++) {
-        const x = L.press.x0 + i * pressW;
-        const stroke = working ? Math.abs(Math.sin(pressPhase + i * 0.9)) : 0;
-        ctx.fillStyle = theme.panelRaised;
-        ctx.strokeStyle = theme.line;
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(x + pressW * 0.1, L.press.y - h * 0.16, pressW * 0.8, h * 0.16);
-        ctx.strokeRect(x + pressW * 0.1, L.press.y - h * 0.16, pressW * 0.8, h * 0.16);
-        ctx.fillStyle = theme.accent2;
-        ctx.fillRect(
-          x + pressW * 0.22,
-          L.press.y - h * 0.14 + stroke * h * 0.07,
-          pressW * 0.56,
-          h * 0.03,
-        );
-        ctx.fillStyle = theme.line;
-        ctx.fillRect(x + pressW * 0.05, L.press.y, pressW * 0.9, 3);
-      }
-      if (presses > 0) {
-        ctx.fillStyle = theme.line;
-        ctx.fillRect(L.press.x0, L.press.y + 3, L.press.x1 - L.press.x0, 2);
+        const x = g.press.x0 + i * pw + pw * 0.12;
+        const bw = pw * 0.76;
+        const bh = unit * 1.6;
+        const stroke = Math.abs(Math.sin(phase + i * 0.9));
+        ctx.fillStyle = INK.red;
+        ctx.fillRect(x, g.press.y - bh, bw, bh);
+        ctx.strokeStyle = INK.navy;
+        ctx.lineWidth = outline;
+        ctx.strokeRect(x, g.press.y - bh, bw, bh);
+        ctx.fillStyle = INK.mustard;
+        ctx.fillRect(x + bw * 0.15, g.press.y - bh * 0.8 + stroke * bh * 0.35, bw * 0.7, bh * 0.14);
+        ctx.fillStyle = INK.navy;
+        ctx.fillRect(x - bw * 0.05, g.press.y - outline, bw * 1.1, outline * 2);
       }
 
-      // AutoBenders: two bench rows of twenty arms.
-      const drawn = Math.min(benders, MAX_BENDERS_DRAWN);
-      const perRow = MAX_BENDERS_DRAWN / 2;
-      const slot = (L.bench.x1 - L.bench.x0) / perRow;
+      // AutoBenders: two navy benches of red arms.
+      const drawn = Math.min(benders, MAX_BENDERS);
+      const perRow = MAX_BENDERS / 2;
+      const slot = (g.bench.x1 - g.bench.x0) / perRow;
       if (benders > 0) {
-        ctx.fillStyle = theme.line;
-        ctx.fillRect(L.bench.x0 - 4, L.bench.yBack - 3, L.bench.x1 - L.bench.x0 + 8, 3);
-        ctx.fillRect(L.bench.x0 - 4, L.bench.yFront - 3, L.bench.x1 - L.bench.x0 + 8, 3);
+        ctx.fillStyle = INK.navy;
+        for (const y of [g.bench.back, g.bench.front]) {
+          ctx.fillRect(g.bench.x0 - 6, y, g.bench.x1 - g.bench.x0 + 12, outline * 2.2);
+          ctx.fillRect(g.bench.x0, y, outline * 1.6, unit * 0.5);
+          ctx.fillRect(g.bench.x1 - outline * 1.6, y, outline * 1.6, unit * 0.5);
+        }
       }
-      ctx.lineWidth = 1.5;
+      const arm = unit * 0.55;
       for (let i = 0; i < drawn; i++) {
         const row = i < perRow ? 0 : 1;
-        const x = L.bench.x0 + ((i % perRow) + 0.5) * slot;
-        const y = (row === 0 ? L.bench.yBack : L.bench.yFront) - 3;
-        const swing = working ? Math.sin(t * 5 + i * 1.3) : -0.6;
-        const armLen = h * 0.05;
-        ctx.strokeStyle = theme.textDim;
+        const x = g.bench.x0 + ((i % perRow) + 0.5) * slot;
+        const y = row === 0 ? g.bench.back : g.bench.front;
+        const swing = working ? Math.sin(env.time * 5 + i * 1.3) : -0.6;
+        ctx.strokeStyle = INK.navy;
+        ctx.lineWidth = outline * 1.4;
         ctx.beginPath();
         ctx.moveTo(x, y);
-        ctx.lineTo(x, y - armLen * 0.7);
+        ctx.lineTo(x, y - arm * 0.7);
         ctx.stroke();
-        ctx.strokeStyle = theme.accent;
+        ctx.strokeStyle = INK.red;
+        ctx.lineWidth = outline * 1.6;
         ctx.beginPath();
-        ctx.moveTo(x, y - armLen * 0.7);
+        ctx.moveTo(x, y - arm * 0.7);
         ctx.lineTo(
-          x + Math.cos(-1 + swing * 0.7) * armLen,
-          y - armLen * 0.7 + Math.sin(-1 + swing * 0.7) * armLen,
+          x + Math.cos(-1 + swing * 0.7) * arm,
+          y - arm * 0.7 + Math.sin(-1 + swing * 0.7) * arm,
         );
         ctx.stroke();
       }
 
-      // "x N" plates when there are more machines than fit.
-      ctx.font = `500 ${Math.max(10, h * 0.035)}px "JetBrains Mono", monospace`;
+      // "x N" plates, as printed tags.
+      ctx.font = `700 ${Math.max(11, unit * 0.32)}px Inter, sans-serif`;
       ctx.textBaseline = 'middle';
-      ctx.textAlign = 'left';
-      const plate = (label: string, x: number, y: number) => {
-        const tw = ctx.measureText(label).width + 10;
-        ctx.fillStyle = theme.bg;
-        ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = 1;
-        ctx.fillRect(x, y - h * 0.028, tw, h * 0.056);
-        ctx.strokeRect(x, y - h * 0.028, tw, h * 0.056);
-        ctx.fillStyle = theme.text;
-        ctx.fillText(label, x + 5, y);
+      const tag = (label: string, x: number, y: number) => {
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = INK.cream;
+        ctx.fillRect(x, y - unit * 0.28, tw, unit * 0.56);
+        ctx.strokeStyle = INK.navy;
+        ctx.lineWidth = outline;
+        ctx.strokeRect(x, y - unit * 0.28, tw, unit * 0.56);
+        ctx.fillStyle = INK.navy;
+        ctx.fillText(label, x + 6, y);
       };
-      if (benders > MAX_BENDERS_DRAWN)
-        plate(`x ${benders}`, L.bench.x1 + 8, L.bench.yBack - h * 0.05);
-      if (presses > MAX_PRESSES_DRAWN) plate(`x ${presses}`, L.press.x1 + 8, L.press.y - h * 0.08);
+      if (benders > MAX_BENDERS) tag(`× ${short(benders)}`, g.bench.x1 + 10, g.bench.back);
+      if (presses > MAX_PRESSES) tag(`× ${short(presses)}`, g.press.x1 + 10, g.press.y - unit);
 
-      // The bin, filling on a log scale so it stays readable at any stock.
+      // The bin fills on a log scale; a red chute carries sales away.
       const stock = res(s, 'stock').toNumber();
       const level = Math.max(0, Math.min(1, Math.log10(1 + stock) / 6));
-      ctx.fillStyle = withAlpha(theme.text, 0.75);
-      ctx.fillRect(L.bin.x + 2, L.bin.y - L.bin.h * level, L.bin.w - 4, L.bin.h * level);
-      ctx.strokeStyle = theme.text;
-      ctx.lineWidth = 2;
+      ctx.fillStyle = INK.mustard;
+      ctx.fillRect(g.bin.x, g.bin.y - g.bin.h * level, g.bin.w, g.bin.h * level);
+      ctx.strokeStyle = INK.navy;
+      ctx.lineWidth = outline * 1.6;
       ctx.beginPath();
-      ctx.moveTo(L.bin.x, L.bin.y - L.bin.h);
-      ctx.lineTo(L.bin.x, L.bin.y);
-      ctx.lineTo(L.bin.x + L.bin.w, L.bin.y);
-      ctx.lineTo(L.bin.x + L.bin.w, L.bin.y - L.bin.h);
+      ctx.moveTo(g.bin.x, g.bin.y - g.bin.h);
+      ctx.lineTo(g.bin.x, g.bin.y);
+      ctx.lineTo(g.bin.x + g.bin.w, g.bin.y);
+      ctx.lineTo(g.bin.x + g.bin.w, g.bin.y - g.bin.h);
       ctx.stroke();
-      // Sales chute.
-      ctx.strokeStyle = theme.line;
+      ctx.fillStyle = INK.red;
       ctx.beginPath();
-      ctx.moveTo(L.bin.x + L.bin.w, L.bin.y - L.bin.h * 0.25);
-      ctx.lineTo(w, L.bin.y - L.bin.h * 0.05);
-      ctx.moveTo(L.bin.x + L.bin.w, L.bin.y - L.bin.h * 0.02);
-      ctx.lineTo(w, L.bin.y + L.bin.h * 0.18);
-      ctx.stroke();
+      ctx.moveTo(g.bin.x + g.bin.w, g.bin.y - g.bin.h * 0.3);
+      ctx.lineTo(w, g.bin.y - g.bin.h * 0.05);
+      ctx.lineTo(w, g.bin.y + g.bin.h * 0.12);
+      ctx.lineTo(g.bin.x + g.bin.w, g.bin.y - g.bin.h * 0.08);
+      ctx.closePath();
+      ctx.fill();
 
-      // Cosmetic particles: clips thrown by machines, clips leaving down the chute.
+      // Particles: clips thrown by machines, clips sold down the chute.
       if (!env.still) {
-        const visibleRate = rate <= 0 ? 0 : Math.min(26, 1.5 + Math.log10(1 + rate) * 5);
-        spawnDebt += visibleRate * env.dt;
+        const visible = rate <= 0 ? 0 : Math.min(26, 1.5 + Math.log10(1 + rate) * 5);
+        spawnDebt += visible * env.dt;
         while (spawnDebt >= 1) {
           spawnDebt -= 1;
-          const fromPress = presses > 0 && env.rng.next() < 0.5;
-          if (fromPress) {
+          if (presses > 0 && env.rng.next() < 0.5) {
             const i = env.rng.int(0, Math.max(0, pressDrawn - 1));
-            throwClip(env, L.press.x0 + (i + 0.5) * pressW, L.press.y - h * 0.02);
+            throwClip(env, g, g.press.x0 + (i + 0.5) * pw, g.press.y - unit * 1.2);
           } else if (drawn > 0) {
             const i = env.rng.int(0, drawn - 1);
             const row = i < perRow ? 0 : 1;
             throwClip(
               env,
-              L.bench.x0 + ((i % perRow) + 0.5) * slot,
-              (row === 0 ? L.bench.yBack : L.bench.yFront) - h * 0.06,
+              g,
+              g.bench.x0 + ((i % perRow) + 0.5) * slot,
+              (row === 0 ? g.bench.back : g.bench.front) - arm,
             );
           }
         }
         const sold = s.act === 1 ? salesSlice(s).rate : 0;
-        const soldRate = sold <= 0 ? 0 : Math.min(14, 0.8 + Math.log10(1 + sold) * 3.5);
-        soldDebt += soldRate * env.dt;
+        soldDebt += (sold <= 0 ? 0 : Math.min(14, 0.8 + Math.log10(1 + sold) * 3.5)) * env.dt;
         while (soldDebt >= 1) {
           soldDebt -= 1;
           env.particles.spawn({
-            x: L.bin.x + L.bin.w,
-            y: L.bin.y - L.bin.h * 0.14,
+            x: g.bin.x + g.bin.w,
+            y: g.bin.y - g.bin.h * 0.12,
             vx: w * 0.14,
-            vy: h * 0.03,
+            vy: h * 0.02,
             life: 0.6,
             maxLife: 0.6,
-            size: 2.5,
+            size: unit * 0.16,
             kind: SOLD,
           });
         }
       }
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = Math.max(1.5, unit * 0.07);
       env.particles.each((p) => {
         const fade = Math.min(1, p.life / (p.maxLife * 0.3));
-        if (p.kind === SOLD) {
-          ctx.strokeStyle = withAlpha(theme.good, fade);
-          drawClip(ctx, p.x, p.y, p.size, 0.2);
-        } else {
-          ctx.strokeStyle = withAlpha(theme.text, Math.max(0.35, fade));
-          drawClip(ctx, p.x, p.y, p.size, p.x * 0.05 + p.life * 6);
-        }
+        ctx.strokeStyle =
+          p.kind === SOLD ? alpha(INK.cream, fade) : alpha(INK.navy, Math.max(0.4, fade));
+        clipGlyph(
+          ctx,
+          p.x,
+          p.y,
+          Math.max(p.size, unit * 0.14),
+          p.kind === SOLD ? 0.2 : p.x * 0.05 + p.life * 6,
+        );
       });
     },
 
     onEvent<E extends keyof EngineEvents>(type: E, payload: EngineEvents[E], env: SceneEnv) {
-      if (type !== 'produced') return;
-      const produced = payload as EngineEvents['produced'];
-      if (produced.source !== 'click') return;
-      // A hand-bent clip is thrown from the foreground, a little bigger than the rest.
-      throwClip(env, env.width * (0.42 + env.rng.next() * 0.1), env.height * 0.97, 4.5);
+      if (type !== 'produced' || !last) return;
+      if ((payload as EngineEvents['produced']).source !== 'click') return;
+      // A clip bent by hand is thrown from the foreground, a little bigger than the rest.
+      throwClip(
+        env,
+        last,
+        env.width * (0.42 + env.rng.next() * 0.1),
+        env.height * 0.98,
+        last.unit * 0.22,
+      );
     },
 
     describe(state) {

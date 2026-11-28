@@ -146,7 +146,7 @@ counting up, the backed strategy outlined.
 A timing mini-game unlocked at 5 cores. Up to 10 emitters each follow a sine wave at a
 different frequency, drawn as overlapping rings. Pressing **Pulse** adds
 `ceil(sum * 360)` cycles, where `sum` is the total of all active emitters from -1 to 1 each.
-A negative sum removes cycles. The ring glow turns from red to cyan as the sum rises, so the
+A negative sum removes cycles. The ring glow turns from red to the accent colour as the sum rises, so the
 player learns to time the press by sight.
 
 ## 5. Directives
@@ -430,7 +430,7 @@ These are not on the map. They appear as a banner when the player is stuck.
 
 ## 10. Story events
 
-Eight full-screen cards. Each has an SVG illustration, 40 to 80 words of text and two
+Eight full-screen cards. Each has a screen-print illustration (`docs/ART.md`), 40 to 80 words of text and two
 choices. Effects are small and permanent for the run.
 
 | # | Id | Trigger | Scene | Choice A | Choice B |

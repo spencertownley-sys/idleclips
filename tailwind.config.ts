@@ -24,7 +24,7 @@ const config: Config = {
       borderRadius: { theme: 'var(--radius)' },
       boxShadow: { glow: 'var(--glow)' },
       fontFamily: {
-        heading: ['"Chakra Petch"', 'system-ui', 'sans-serif'],
+        heading: ['var(--font-heading)'],
         body: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },

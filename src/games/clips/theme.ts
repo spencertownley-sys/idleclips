@@ -1,21 +1,29 @@
 import type { ThemeTokens } from '../../engine/theme';
 
+/**
+ * IdleClips: 1960s screen-print on white paper. Navy ink, signal red for actions, mustard for
+ * progress. Contrast: text and dim text on white are 13:1 and 6:1; white on red is 5.4:1; the
+ * darker mustard focus ring is 3.6:1 against white.
+ */
 export const clipsTheme: ThemeTokens = {
-  bg: '#070B14',
-  panel: '#0E1626',
-  panelRaised: '#152038',
-  line: '#22314F',
-  text: '#E6EEF9',
-  textDim: '#8A9BB8',
-  accent: '#38E1FF',
-  accent2: '#FFB547',
-  good: '#4ADE80',
-  danger: '#FF4D6D',
-  enemy: '#B26BFF',
-  radius: 4,
+  bg: '#FFFFFF',
+  panel: '#FFFFFF',
+  panelRaised: '#F6F1E6',
+  line: '#1D2B4A',
+  text: '#1D2B4A',
+  textDim: '#56607A',
+  accent: '#C23A26',
+  accent2: '#B07612',
+  good: '#2E7D4F',
+  danger: '#B3261E',
+  enemy: '#6B4C9A',
+  radius: 6,
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
   duration: 160,
-  glowSize: 12,
-  glowAlpha: 0.45,
+  glowSize: 0,
+  glowAlpha: 0,
   sweep: 'scan',
+  shadow: '0 3px 0 #1D2B4A',
+  fontHeading: 'Inter, system-ui, sans-serif',
+  light: true,
 };

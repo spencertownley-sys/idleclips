@@ -28,6 +28,7 @@ import { navigate } from '../useHashRoute';
 import { Achievements } from './Achievements';
 import { Settings } from './Settings';
 import { CostChips } from '../components/CostChips';
+import { Finale } from '../components/Finale';
 import { PanelBulk, PanelWidgets } from './Widgets';
 
 const DebugPanel = import.meta.env.VITE_DEBUG
@@ -341,8 +342,11 @@ function Scene({ engine, className }: { engine: Engine; className?: string }) {
 
 function Overlays() {
   const { art } = useBundle();
+  const { pack } = useBundle();
   const choice = useSnap((s) => s.pending.choice);
   const event = useSnap((s) => s.pending.event);
+  const finale = useSnap((s) => s.pending.finale);
+  const FinaleArt = finale?.art ? art[finale.art] : undefined;
   const overlay = useUi((s) => s.overlay);
   const confirm = useUi((s) => s.confirm);
   const Art = event ? art[event.art] : undefined;
@@ -361,6 +365,15 @@ function Overlays() {
           prompt={event}
           art={Art ? <Art /> : null}
           onPick={(optionId) => act({ type: 'choose', pointId: event.eventId, optionId })}
+        />
+      )}
+      {finale && (
+        <Finale
+          key={finale.ending}
+          prompt={finale}
+          art={FinaleArt ? <FinaleArt /> : null}
+          againLabel={pack.text['finale.again'] ?? 'Begin again'}
+          onAgain={() => act({ type: 'choose', pointId: 'finale', optionId: 'again' })}
         />
       )}
       <AnimatePresence>

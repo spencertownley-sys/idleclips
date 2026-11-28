@@ -8,13 +8,13 @@ should have something on screen that moves because of it.
 
 1. **The scene is the reward.** The top of the screen is a live picture of what the numbers
    mean. Buying a machine puts a machine in the picture.
-2. **A console, not a web page.** Dark panels, thin glowing rules, monospaced numerals,
+2. **A printed page with a live picture.** Plain white panels ruled in ink, monospaced numerals,
    everything on a grid. The player is an AI looking at its own instruments.
 3. **Reveal, never dump.** Panels arrive one at a time with an animation and a one-line
    log message. An empty slot is better than a disabled panel.
 4. **Every press answers back.** Within 50 ms: a scale pulse on the button, a pop-up
    number, a particle in the scene.
-5. **Same bones, two moods.** IdleClips is cold: cyan on near-black, sharp corners, hard
+5. **Same bones, two moods.** IdleClips is a 1960s screen-print: navy ink and signal red on white paper, hard
    easing. Verdant is warm: green and gold on deep forest, rounder corners, soft easing.
 6. **Readable at a glance.** After five minutes away, the player should see in two seconds
    what is affordable. Affordable things glow; nothing else does.
@@ -25,24 +25,28 @@ should have something on screen that moves because of it.
 
 | Token | IdleClips | Verdant Protocol |
 |---|---|---|
-| `--bg` | `#070B14` | `#07130F` |
-| `--panel` | `#0E1626` | `#0D1F18` |
-| `--panel-raised` | `#152038` | `#143024` |
-| `--line` | `#22314F` | `#1F4534` |
-| `--text` | `#E6EEF9` | `#EAF5EC` |
-| `--text-dim` | `#8A9BB8` | `#8FB09C` |
-| `--accent` | `#38E1FF` (cyan) | `#5BE49B` (leaf green) |
-| `--accent-2` | `#FFB547` (amber) | `#F2C14E` (sun gold) |
-| `--good` | `#4ADE80` | `#7CC6FF` (water blue) |
-| `--danger` | `#FF4D6D` | `#C97B63` (clay) |
-| `--enemy` | `#B26BFF` (the Unbent) | `#8A8F98` (the Blight) |
-| Radius | 4 px | 12 px |
+| `--bg` | `#FFFFFF` (paper) | `#07130F` |
+| `--panel` | `#FFFFFF` | `#0D1F18` |
+| `--panel-raised` | `#F6F1E6` (cream) | `#143024` |
+| `--line` | `#1D2B4A` (navy ink) | `#1F4534` |
+| `--text` | `#1D2B4A` | `#EAF5EC` |
+| `--text-dim` | `#56607A` | `#8FB09C` |
+| `--accent` | `#C23A26` (signal red) | `#5BE49B` (leaf green) |
+| `--accent-2` | `#B07612` (dark mustard) | `#F2C14E` (sun gold) |
+| `--good` | `#2E7D4F` | `#7CC6FF` (water blue) |
+| `--danger` | `#B3261E` | `#C97B63` (clay) |
+| `--enemy` | `#6B4C9A` (the Unbent) | `#8A8F98` (the Blight) |
+| Radius | 6 px | 12 px |
 | Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 260 ms |
-| Glow | `0 0 12px` accent at 45% | `0 0 16px` accent at 30% |
+| Glow | Flat printed offset, `0 3px 0` navy | `0 0 16px` accent at 30% |
+| Headings | Inter 700 | Chakra Petch 600 |
+
+Verdant's column is the original dark draft; it moves to the same paper-and-ink approach in
+Step 7. Illustration style, palette and prompts: `docs/ART.md`.
 
 | Token | Shared value |
 |---|---|
-| Font (headings) | Chakra Petch 600 |
+| Font (headings) | Per pack (`fontHeading` token); Chakra Petch 600 by default |
 | Font (body) | Inter 400/500 |
 | Font (numbers) | JetBrains Mono 500, tabular figures |
 | Spacing | 4 px base grid; panels padded 16 px; gaps 12 px |
@@ -83,8 +87,7 @@ above 4.5:1. Accent is never the only signal: affordable buttons also change lab
 
 ### Screen: Launcher (`/#/`)
 
-Two large cards side by side (stacked on mobile), each with a looping miniature of that
-game's Act 1 scene, title, tagline, and either **New game** or **Continue** with play
+Two large cards side by side (stacked on mobile), each with that game's key art, title, tagline, and either **New game** or **Continue** with play
 time, act and prestige count. Footer: Settings, About. No other chrome.
 
 ### Screen: Game view (shared layout)
@@ -107,9 +110,9 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 
 | Act | Scene |
 |---|---|
-| 1 | Side view of a factory floor. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
-| 2 | A slowly rotating globe on a starfield, 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
-| 3 | A star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
+| 1 | A generated screen-print factory hall (`plate_shop`) with the machines drawn over its empty floor in flat inks. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
+| 2 | A flat-printed globe drawn over a generated starfield (`plate_planet`), 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
+| 3 | Over a generated deep-space plate (`plate_dark`): a star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
 | End | Empty black with one blinking cursor. During the Unwinding, the UI's own panels fade one by one. |
 
 ### Screen: Verdant scenes
@@ -269,7 +272,7 @@ the engine so reading is never punished.
 ```
 ┌──────────────────────────────────────────────┐
 │                                              │
-│              SVG ILLUSTRATION                │
+│           SCREEN-PRINT ILLUSTRATION          │
 │                                              │
 ├──────────────────────────────────────────────┤
 │ THE NIGHT SHIFT                              │

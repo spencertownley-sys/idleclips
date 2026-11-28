@@ -135,7 +135,9 @@ export function buyUpgrade(id: string): void {
   const { bundle, snap, settings } = useUi.getState();
   if (!bundle || !snap) return;
   const def =
-    bundle.pack.upgrades.find((u) => u.id === id) ?? bundle.pack.failsafes.find((u) => u.id === id);
+    bundle.pack.upgrades.find((u) => u.id === id) ??
+    bundle.pack.epilogue?.find((u) => u.id === id) ??
+    bundle.pack.failsafes.find((u) => u.id === id);
   const view = snap.upgrades[id];
   if (!def || !view) return;
   const buy = () => {

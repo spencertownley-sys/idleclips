@@ -143,7 +143,7 @@ Species, in discovery order: Lichen, Moss, Clover, Fireweed, Lupin, Alder; Fescu
 Sedge, Bluestem, Reed, Bamboo; Birch, Willow, Pine, Oak, Cedar, Redwood; Poppy, Aster,
 Yarrow, Foxglove, Sunflower, Orchid.
 
-Each species has an SVG card. Undiscovered cards show a silhouette.
+Each species has an illustrated card (`docs/ART.md`). Undiscovered cards show a silhouette.
 
 ### 4.5 Weather Table
 

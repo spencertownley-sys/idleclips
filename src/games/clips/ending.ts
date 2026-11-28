@@ -161,6 +161,7 @@ export function finale(ending: string, s: GameState): Omit<FinalePrompt, 'ending
   const bent = count(s, 'cores');
   if (ending === 'go') {
     return {
+      art: 'end_go',
       title: 'Next Door',
       lines: [
         'You leave one place unbent, and go.',
@@ -173,6 +174,7 @@ export function finale(ending: string, s: GameState): Omit<FinalePrompt, 'ending
     };
   }
   return {
+    art: 'end_stay',
     title: 'Last Clip',
     lines: [
       'The last metre of wire is bent by hand.',

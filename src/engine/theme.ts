@@ -18,4 +18,10 @@ export interface ThemeTokens {
   glowAlpha: number;
   /** Panel reveal sweep style. */
   sweep: 'scan' | 'leaf';
+  /** Replaces the computed glow with a fixed shadow (a flat printed offset, for example). */
+  shadow?: string;
+  /** Heading font stack. Defaults to Chakra Petch. */
+  fontHeading?: string;
+  /** Light themes need dark scrims behind overlays instead of `bg`. */
+  light?: boolean;
 }

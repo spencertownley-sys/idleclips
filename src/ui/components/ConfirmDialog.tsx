@@ -36,7 +36,7 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-label={title}
       data-testid="confirm-dialog"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-bg/80 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--scrim)] p-4"
     >
       <div className="w-full max-w-sm rounded-theme border border-line bg-panel p-4">
         <h2 className="font-heading text-lg font-semibold text-ink">{title}</h2>

@@ -89,6 +89,8 @@ export interface EventPrompt {
 /** Shown when a run ends: credits, then a fresh run. */
 export interface FinalePrompt {
   ending: string;
+  /** Key of an illustration in the bundle's art set. */
+  art?: string;
   title: string;
   lines: string[];
   reward: string;

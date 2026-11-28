@@ -18,7 +18,7 @@ export function ChoiceModal({
       aria-modal="true"
       aria-labelledby="choice-title"
       data-testid="choice-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-bg/90 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[var(--scrim)] p-4"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.96 }}
@@ -27,7 +27,7 @@ export function ChoiceModal({
       >
         <h2
           id="choice-title"
-          className="mb-4 text-center font-heading text-xl font-semibold tracking-widest text-accent"
+          className="mb-4 rounded-theme bg-panel px-4 py-2 text-center font-heading text-xl font-semibold tracking-widest text-accent"
         >
           {prompt.title}
         </h2>

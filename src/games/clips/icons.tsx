@@ -75,6 +75,31 @@ export const clipsIcons: Record<string, ComponentType<IconProps>> = {
       <path d="M3.5 11h13M10 8v8.500M10 8C8.5 8 6.5 7 7 5.3 7.6 3.5 10 5 10 8Zm0 0c1.5 0 3.5-1 3-2.700C12.4 3.5 10 5 10 8Z" />
     </>,
   ),
+  matter: icon(
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M4 8.5c3 1.5 9 1.5 12 0M4 11.5c3 1.5 9 1.5 12 0" />
+    </>,
+  ),
+  ore: icon(<path d="M4 14l3-7 4 2 3-4 2 9zM4 14h12" />),
+  charge: icon(
+    <>
+      <rect x="4" y="5" width="11" height="11" rx="1.5" />
+      <path d="M8 3v2M11 3v2M10.5 8l-2 3h3l-2 3" />
+    </>,
+  ),
+  seeders: icon(
+    <>
+      <path d="M10 2.5c2.5 2 3.5 5 3.5 8.5h-7c0-3.5 1-6.5 3.5-8.5Z" />
+      <path d="M6.5 11l-2 3h3M13.5 11l2 3h-3M8.5 15l1.5 2.5 1.5-2.5" />
+    </>,
+  ),
+  unbent: icon(
+    <>
+      <path d="M5 15V7a3 3 0 0 1 6 0v3" />
+      <path d="M11 10c0 3 4 2 4 5" />
+    </>,
+  ),
   renown: icon(
     <path d="m10 2.5 2.3 4.7 5.2.8-3.7 3.6.9 5.200L10 14.300l-4.7 2.5.9-5.200L2.5 8l5.2-.8Z" />,
   ),

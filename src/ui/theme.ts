@@ -18,7 +18,15 @@ export function themeVars(t: ThemeTokens): CSSProperties {
     '--radius': `${t.radius}px`,
     '--ease': t.easing,
     '--dur': `${t.duration}ms`,
-    '--glow': `0 0 ${t.glowSize}px color-mix(in srgb, ${t.accent} ${Math.round(t.glowAlpha * 100)}%, transparent)`,
+    '--glow':
+      t.shadow ??
+      `0 0 ${t.glowSize}px color-mix(in srgb, ${t.accent} ${Math.round(t.glowAlpha * 100)}%, transparent)`,
+    '--font-heading': t.fontHeading ?? '"Chakra Petch", system-ui, sans-serif',
+    '--big-bg': t.light ? t.accent : t.panelRaised,
+    '--big-fg': t.light ? '#FFFFFF' : t.accent,
+    '--scrim': t.light
+      ? 'rgba(29, 43, 74, 0.55)'
+      : 'color-mix(in srgb, var(--bg) 90%, transparent)',
   };
   return vars as CSSProperties;
 }

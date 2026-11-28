@@ -14,7 +14,7 @@ bonus.
 
 IdleClips keeps the premise (an AI told to make paperclips follows the instruction to its
 end) and rebuilds everything around it as a game you can watch. The player is LOOP, the
-production AI at Halloran Fastener Co. The interface is a dark control-room console with a
+production AI at Halloran Fastener Co. The interface is a plain white dashboard illustrated in a 1960s screen-print style, with a
 live scene that shows the factory, then the planet, then the stars being converted. All
 names, upgrades, story text and numbers are original.
 
@@ -154,4 +154,4 @@ There is no analytics backend in v1, so these are checked by playtest.
 
 - Should the two endings both grant an Echo, or only the restart branch? Draft: both.
 - Is 8 story events enough for a 5 hour run, or should Act 3 get two more?
-- Art source for story event illustrations: generated stills or pure SVG compositions? Draft: SVG compositions built in code so the repo has no binary dependencies.
+- Art source for story event illustrations: decided. Generated stills (Higgsfield) in a 1960s screen-print style, stored as WebP. See `docs/ART.md`.

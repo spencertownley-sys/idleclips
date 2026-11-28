@@ -45,7 +45,9 @@ export function BigButton({ label, onPress, disabled, testId }: BigButtonProps) 
       className={[
         'relative h-24 w-full shrink-0 select-none rounded-theme border-2 font-heading text-xl font-semibold uppercase tracking-[0.2em]',
         'transition-transform duration-75 active:scale-[0.97]',
-        disabled ? 'border-line text-dim' : 'border-accent bg-raised text-accent shadow-glow',
+        disabled
+          ? 'border-line text-dim'
+          : 'border-accent bg-[var(--big-bg)] text-[var(--big-fg)] shadow-glow',
       ].join(' ')}
     >
       {label}
@@ -53,7 +55,7 @@ export function BigButton({ label, onPress, disabled, testId }: BigButtonProps) 
         <span
           key={p.id}
           aria-hidden="true"
-          className="num pointer-events-none absolute top-2 text-base text-accent2"
+          className="num pointer-events-none absolute top-2 text-base font-bold text-[var(--big-fg)]"
           style={{ left: `${p.x}%`, animation: 'pop-rise 600ms ease-out both' }}
         >
           {p.text}
