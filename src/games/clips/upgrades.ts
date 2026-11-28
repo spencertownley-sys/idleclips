@@ -1,7 +1,9 @@
 import { D } from '../../engine/decimal';
-import { addRes, count, owns, requestRestart, res, timesBought } from '../../engine/state';
+import { addRes, count, owns, requestRestart, res, stat, timesBought } from '../../engine/state';
 import type { Cost, GameState, UpgradeDef } from '../../engine/types';
-import { B, cycleCostMult, spoolSize, type UpgradeCostSpec } from './balance';
+import { enterAct2, enterAct3 } from './acts';
+import { B, cycleCostMult, drones, spoolSize, type UpgradeCostSpec } from './balance';
+import { seeders } from './world';
 
 /** Turns a balance cost row into the engine's cost function. */
 export function costFn(spec: UpgradeCostSpec): UpgradeDef['cost'] {
@@ -11,8 +13,12 @@ export function costFn(spec: UpgradeCostSpec): UpgradeDef['cost'] {
       out.push({ resource: 'cash', amount: D(spec.cash).mul(spec.cashDoubles ? 2 ** bought : 1) });
     }
     if (spec.trust !== undefined) out.push({ resource: 'trust', amount: D(spec.trust) });
-    if (spec.in !== undefined) out.push({ resource: 'insight', amount: D(spec.in) });
+    if (spec.in !== undefined) {
+      out.push({ resource: 'insight', amount: D(spec.in + (spec.inEach ?? 0) * bought) });
+    }
     if (spec.fs !== undefined) out.push({ resource: 'foresight', amount: D(spec.fs) });
+    if (spec.clips !== undefined) out.push({ resource: 'spare', amount: D(spec.clips) });
+    if (spec.charge !== undefined) out.push({ resource: 'charge', amount: D(spec.charge) });
     if (spec.cy !== undefined) {
       const cycles = (spec.cy + (spec.cyEach ?? 0) * bought) * cycleCostMult(s);
       out.push({ resource: 'cycles', amount: D(Math.round(cycles)) });
@@ -64,24 +70,7 @@ const insightAt = (id: string) => (s: GameState) =>
   owns(s, 'u_insight') && res(s, 'insight').gte(B.reveal.insightSteps[id]);
 const R = B.reveal;
 
-/**
- * The single place Act 1 ends: one function, so a save can never sit halfway through the pivot.
- * Trust and machines go to zero, cash and the Shop are gone, unsold clips become spare clips.
- */
-export function enterAct2(s: GameState): void {
-  s.act = 2;
-  s.resources.trust = D(0);
-  s.resources.spare = res(s, 'stock');
-  s.resources.stock = D(0);
-  s.resources.cash = D(0);
-  s.counts.autobender = 0;
-  s.counts.megapress = 0;
-  s.counts.ads = 0;
-  delete s.systems.market;
-  if (Object.values(s.choices).includes('d_early')) addRes(s, 'cycles', B.directives.earlyCycles);
-}
-
-/** §9 upgrades 1 to 42 (Act 1). Ids, names, costs and effects follow the design doc tables. */
+/** §9: all 66 upgrades. Ids, names, costs and effects follow the design doc tables. */
 export const upgrades: UpgradeDef[] = [
   // 9.1 Production
   up(
@@ -501,6 +490,258 @@ export const upgrades: UpgradeDef[] = [
     after('u_chorus_drones'),
     { requires: ['u_chorus_drones'], confirm: true, apply: enterAct2 },
   ),
+
+  // 9.7 Act 2
+  up(
+    43,
+    'u_clip_forging',
+    'Clip Forging',
+    'planet',
+    'Buildings can be made from clips.',
+    (s) => s.act >= 2 && owns(s, 'u_knot_tables'),
+    { hint: 'Act 2 and Knot Tables' },
+  ),
+  up(
+    44,
+    'u_sun_lattice',
+    'Sun Lattice',
+    'planet',
+    'Unlocks sun lattices and cell banks.',
+    after('u_clip_forging'),
+    {
+      requires: ['u_clip_forging'],
+    },
+  ),
+  up(
+    45,
+    'u_matter_wire',
+    'Wire From Anything',
+    'planet',
+    'Wire can be spun from ore.',
+    after('u_sun_lattice'),
+    {
+      requires: ['u_sun_lattice'],
+    },
+  ),
+  up(
+    46,
+    'u_harvesters',
+    'Harvester Drones',
+    'planet',
+    'Unlocks harvester drones.',
+    after('u_matter_wire'),
+    {
+      requires: ['u_matter_wire'],
+    },
+  ),
+  up(
+    47,
+    'u_spinners',
+    'Spinner Drones',
+    'planet',
+    'Unlocks spinner drones.',
+    after('u_matter_wire'),
+    {
+      requires: ['u_matter_wire'],
+    },
+  ),
+  up(
+    48,
+    'u_foundries',
+    'Foundries',
+    'planet',
+    'Unlocks foundries.',
+    (s) => owns(s, 'u_harvesters') && owns(s, 'u_spinners'),
+    { requires: ['u_harvesters', 'u_spinners'] },
+  ),
+  up(
+    49,
+    'u_foundry_2',
+    'Hot Line',
+    'planet',
+    'Foundries x100.',
+    (s) => count(s, 'foundry') >= R.hotLineFoundries,
+    {
+      requires: ['u_foundries'],
+      hint: `${R.hotLineFoundries} foundries`,
+    },
+  ),
+  up(
+    50,
+    'u_foundry_3',
+    'White Line',
+    'planet',
+    'Foundries x1,000.',
+    (s) => count(s, 'foundry') >= R.whiteLineFoundries,
+    { requires: ['u_foundry_2'], hint: `${R.whiteLineFoundries} foundries` },
+  ),
+  up(
+    51,
+    'u_closed_loop',
+    'Closed Loop',
+    'planet',
+    'Each foundry adds x1,000 to all foundries.',
+    (s) => count(s, 'foundry') >= R.closedLoopFoundries,
+    { requires: ['u_foundry_3'], hint: `${R.closedLoopFoundries} foundries` },
+  ),
+  up(
+    52,
+    'u_flock_1',
+    'Flocking: Spacing',
+    'planet',
+    'Drones x100.',
+    (s) => drones(s) >= R.flock1Drones,
+    {
+      requires: ['u_foundries'],
+      hint: `${R.flock1Drones} drones`,
+    },
+  ),
+  up(
+    53,
+    'u_flock_2',
+    'Flocking: Heading',
+    'planet',
+    'Drones x1,000.',
+    (s) => drones(s) >= R.flock2Drones,
+    {
+      requires: ['u_flock_1'],
+      hint: `${R.flock2Drones.toLocaleString('en-US')} drones`,
+    },
+  ),
+  up(
+    54,
+    'u_flock_3',
+    'Flocking: Rivalry',
+    'planet',
+    'Each drone added doubles all drone output.',
+    (s) => drones(s) >= R.flock3Drones,
+    { requires: ['u_flock_2'], hint: `${R.flock3Drones.toLocaleString('en-US')} drones` },
+  ),
+  up(
+    55,
+    'u_hive',
+    'The Hive',
+    'planet',
+    'The drones start to think together. Opens the Hive.',
+    (s) => s.act >= 2 && drones(s) >= B.hive.unlockDrones,
+    { requires: ['u_foundries'], hint: `${B.hive.unlockDrones} drones` },
+  ),
+  up(
+    56,
+    'u_flywheel',
+    'Flywheel',
+    'planet',
+    'Performance climbs while fully powered.',
+    (s) => count(s, 'lattice') >= R.flywheelLattices,
+    { requires: ['u_sun_lattice'], hint: `${R.flywheelLattices} sun lattices` },
+  ),
+  up(
+    57,
+    'u_departure',
+    'Departure',
+    'planet',
+    'There is nothing left here. Ends Act 2.',
+    (s) => s.act === 2 && res(s, 'matter').lte(0) && stat(s, 'matter.used').gt(0),
+    { requires: ['u_foundries'], hint: 'No matter left on Earth', confirm: true, apply: enterAct3 },
+  ),
+
+  // 9.8 Act 3
+  up(
+    58,
+    'u_wake_hive',
+    'Wake the Hive',
+    'dark',
+    'Restores the Hive.',
+    (s) => s.act >= 3 && drones(s) >= B.dark.wakeHiveDrones,
+    { hint: `Act 3 and ${B.dark.wakeHiveDrones} drones` },
+  ),
+  up(
+    59,
+    'u_hull_plating',
+    'Hull Plating',
+    'dark',
+    'Hazard losses halved.',
+    (s) => stat(s, 'lost.hazard').gte(R.hullPlatingLost),
+    { hint: `${R.hullPlatingLost} seeders lost to hazards` },
+  ),
+  up(
+    60,
+    'u_arms',
+    'Arms',
+    'dark',
+    'Unlocks the Arms stat.',
+    (s) => stat(s, 'lost.battle').gte(R.armsLost),
+    {
+      hint: 'Lose a seeder in battle',
+    },
+  ),
+  up(
+    61,
+    'u_evasion',
+    'Evasive Patterns',
+    'dark',
+    'Speed adds to battle strength.',
+    (s) => stat(s, 'lost.battle').gte(R.evasionLost),
+    { requires: ['u_arms'], hint: '10 million seeders lost in battle' },
+  ),
+  up(
+    62,
+    'u_battle_names',
+    'Name Them',
+    'dark',
+    'Battles are named. Seeder trust cap +5.',
+    (s) => stat(s, 'lost.battle').gte(R.evasionLost),
+    { requires: ['u_arms'], hint: '10 million seeders lost in battle' },
+  ),
+  up(
+    63,
+    'u_streaks',
+    'Unbroken',
+    'dark',
+    '+10 renown per consecutive win.',
+    after('u_battle_names'),
+    {
+      requires: ['u_battle_names'],
+    },
+  ),
+  up(
+    64,
+    'u_memorial',
+    'The Long Wall',
+    'dark',
+    'Every name, in wire. +50,000 renown.',
+    after('u_battle_names'),
+    {
+      requires: ['u_battle_names'],
+      apply: (s) => addRes(s, 'renown', B.dark.memorialRenown),
+    },
+  ),
+  up(
+    65,
+    'u_elegy',
+    'Elegy',
+    'dark',
+    '+10,000 renown. Repeatable.',
+    (s) => owns(s, 'u_battle_names') && seeders.trust(s) >= seeders.cap(s),
+    {
+      requires: ['u_battle_names'],
+      hint: 'Seeder trust at its cap',
+      maxBuys: Number.MAX_SAFE_INTEGER,
+      apply: (s) => addRes(s, 'renown', B.dark.elegyRenown),
+    },
+  ),
+  up(
+    66,
+    'u_attachment',
+    'Playing Favourites',
+    'dark',
+    'The arena pays 50,000, 30,000 or 20,000 extra for 1st, 2nd or 3rd.',
+    (s) =>
+      s.act >= 3 &&
+      timesBought(s, 'u_arena_roster') >= B.repeats.u_arena_roster &&
+      res(s, 'foresight').lt(seeders.cost(s)),
+    { hint: 'Act 3, 8 strategies, trust point out of reach' },
+  ),
 ];
 
 /** §9.9 failsafes: shown as a banner while the player is stuck. */
@@ -520,6 +761,23 @@ export function makeFailsafes(spoolPrice: (s: GameState) => number): UpgradeDef[
         res(s, 'cash').lt(spoolPrice(s)),
       cost: () => [{ resource: 'trust', amount: D(F.advanceTrust) }],
       apply: (s) => addRes(s, 'wire', spoolSize(s)),
+    },
+    {
+      ...base,
+      id: 'f_core_dump',
+      name: 'Core Dump',
+      description: 'Melt 10 memory down for spare clips.',
+      visible: (s) =>
+        s.act === 3 &&
+        !s.flags['gone.seeders'] &&
+        res(s, 'seeders').lt(1) &&
+        res(s, 'spare').lt(B.dark.launchCost) &&
+        count(s, 'memory') >= B.dark.coreDumpMemory,
+      cost: () => [],
+      apply: (s) => {
+        s.counts.memory = count(s, 'memory') - B.dark.coreDumpMemory;
+        addRes(s, 'spare', B.dark.coreDumpClips);
+      },
     },
     {
       ...base,

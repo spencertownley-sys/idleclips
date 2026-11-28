@@ -42,10 +42,10 @@ export function answerPrompts(
 }
 
 /** Ids of upgrades the player can buy right now, cheapest design-doc number first. */
-export function affordableUpgrades(engine: Engine, snap: Snapshot): string[] {
+export function affordableUpgrades(engine: Engine, snap: Snapshot, skip: string[] = []): string[] {
   const order = new Map(engine.pack.upgrades.map((u) => [u.id, u.n]));
   return Object.keys(snap.upgrades)
-    .filter((id) => snap.upgrades[id].state === 'affordable' && order.has(id))
+    .filter((id) => snap.upgrades[id].state === 'affordable' && order.has(id) && !skip.includes(id))
     .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
 }
 

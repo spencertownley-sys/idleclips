@@ -41,6 +41,7 @@ export async function main(packId: string, args: string[]): Promise<number> {
     seed: Number(flag('--seed') ?? 1),
     maxSeconds: (last?.max ?? 3600) * 1.5,
     onProgress: (line) => console.log(line),
+    logPurchases: args.includes('--purchases'),
     trace: flag('--trace') ? { every: Number(flag('--trace')), line: entry.trace } : undefined,
   });
   console.log('');

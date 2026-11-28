@@ -11,7 +11,17 @@ import { supply } from '../../engine/modules/supply';
 import { tournament, type StrategyDef } from '../../engine/modules/tournament';
 import { upgrades as upgradesModule } from '../../engine/modules/upgrades';
 import { fibonacciThreshold } from '../../engine/costs';
-import { cost, count, emptyState, owns, prestigeLevel, res, setFlag } from '../../engine/state';
+import {
+  addRes,
+  cost,
+  count,
+  emptyState,
+  owns,
+  prestigeLevel,
+  res,
+  setFlag,
+  stat,
+} from '../../engine/state';
 import type {
   BuyableDef,
   GamePack,
@@ -46,7 +56,14 @@ import { directives } from './directives';
 import { events } from './events';
 import { sales } from './systems/sales';
 import { clipsTheme } from './theme';
-import { enterAct2, makeFailsafes, upgrades } from './upgrades';
+import { enterAct2, enterAct3, enterAct4 } from './acts';
+import { buildings } from './buildings';
+import { epilogue, finale, finishedEnding } from './ending';
+import { clipsPrestige } from './prestige';
+import { makeFailsafes, upgrades } from './upgrades';
+import { fleet, grid, hive, hiveAwake, planetChain, seeders } from './world';
+import { prestige as prestigeModule } from '../../engine/modules/prestige';
+import type { ChoiceOptionDef } from '../../engine/types';
 
 /* -------------------------------------------------------------- resources */
 
@@ -60,8 +77,13 @@ const resources: ResourceDef[] = [
   { id: 'cycles', name: 'Cycles', icon: 'cycles', acts: [1, 2, 3, 4], format: 'int' },
   { id: 'insight', name: 'Insight', icon: 'insight', acts: [1, 2, 3, 4], format: 'int' },
   { id: 'foresight', name: 'Foresight', icon: 'foresight', acts: [1, 2, 3, 4], format: 'int' },
-  { id: 'gifts', name: 'Hive gifts', icon: 'gifts', acts: [2, 3], format: 'int' },
+  { id: 'gifts', name: 'Hive gifts', icon: 'gifts', acts: [2, 3, 4], format: 'int' },
   { id: 'renown', name: 'Renown', icon: 'renown', acts: [3], format: 'int' },
+  { id: 'matter', name: 'Matter', icon: 'matter', acts: [2, 3], format: 'int', unit: 'g' },
+  { id: 'ore', name: 'Ore', icon: 'ore', acts: [2, 3], format: 'int', unit: 'g' },
+  { id: 'charge', name: 'Stored power', icon: 'charge', acts: [2], format: 'int', unit: 'MW-s' },
+  { id: 'seeders', name: 'Seeders', icon: 'seeders', acts: [3], format: 'int' },
+  { id: 'unbent', name: 'The Unbent', icon: 'unbent', acts: [3], format: 'int' },
 ];
 
 /* --------------------------------------------------------------- buyables */
@@ -111,7 +133,24 @@ const buyables: BuyableDef[] = [
     cost: (owned) => [cost('cash', adCurve.cost(owned))],
     output: (s) => `Level ${count(s, 'ads') + 1} · demand x${B.demand.adGrowth} per level`,
   },
+  ...buildings,
 ];
+
+/**
+ * `echoFourth`: each Directive tier also offers one option from another tier. The pick depends
+ * only on the tier and what is already chosen, so the prompt is stable across saves.
+ */
+function fourthOption(point: { id: string }, s: GameState): ChoiceOptionDef[] {
+  if (echo(s, 'echoFourth') < 1) return [];
+  const index = directives.findIndex((d) => d.id === point.id);
+  const taken = new Set(Object.values(s.choices));
+  const pool = directives
+    .filter((d) => d.id !== point.id)
+    .flatMap((d) => d.options)
+    .filter((o) => !taken.has(o.id));
+  if (pool.length === 0) return [];
+  return [pool[(index * 7 + 3) % pool.length]];
+}
 
 /* ---------------------------------------------------------------- systems */
 
@@ -179,7 +218,17 @@ const strategies: StrategyDef[] = [
   },
 ];
 
-/** Small pack-only glue: derived flags and debug jumps. */
+const lastWire = (s: GameState) => s.act === 4 && !!s.flags['ending.lastwire'];
+const canBend = (s: GameState) => s.act === 1 || lastWire(s);
+
+/** Nothing left anywhere: every gram found, and every gram found already bent. */
+function universeDone(s: GameState): boolean {
+  if (stat(s, 'explored').lt(B.dark.universe)) return false;
+  const left = res(s, 'matter').add(res(s, 'ore')).add(res(s, 'wire'));
+  return left.lte(B.dark.universe * 1e-12);
+}
+
+/** Small pack-only glue: derived flags, the last act change, and debug jumps. */
 const misc: SystemModule = {
   id: 'clips',
   init() {},
@@ -187,14 +236,30 @@ const misc: SystemModule = {
     if (s.act === 1 && !s.flags['desk.rich'] && desk.total(s) >= B.market.buyoutRevealTotal) {
       setFlag(s, 'desk.rich');
     }
+    if (s.act === 3 && universeDone(s)) enterAct4(s);
   },
   handle(s, action) {
     if (action.type !== 'debug') return undefined;
     if (action.op === 'act2' && s.act === 1) {
+      s.upgrades.u_knot_tables = 1;
+      addRes(s, 'clips', 1e10);
       enterAct2(s);
       return { ok: true };
     }
+    if (action.op === 'act3' && s.act === 2) {
+      addRes(s, 'spare', 1e28);
+      enterAct3(s);
+      return { ok: true };
+    }
+    if (action.op === 'act4' && s.act === 3) {
+      s.stats.explored = D(B.dark.universe);
+      enterAct4(s);
+      return { ok: true };
+    }
     return undefined;
+  },
+  snapshot(s, out) {
+    out.values['click.enabled'] = canBend(s) ? 1 : 0;
   },
 };
 
@@ -205,7 +270,7 @@ const systems: SystemModule[] = [
       amount: (s) => (chose(s, 'd_steady') ? B.directives.steadyClicks : B.click.amount),
       input: { resource: 'wire', per: B.click.wirePerClip },
       outputs: ['clips', 'stock'],
-      enabled: (s) => s.act === 1,
+      enabled: canBend,
     },
     producers: [
       {
@@ -246,8 +311,11 @@ const systems: SystemModule[] = [
         ? firstTrustThreshold(s)
         : fibonacciThreshold(index, B.trust.fibA, B.trust.fibB, B.trust.scale),
     thresholdsActive: (s) => s.act === 1,
-    unspent: unspentTrust,
-    active: researchOpen,
+    unspent: (s) => (s.act === 1 ? unspentTrust(s) : Math.floor(res(s, 'gifts').toNumber())),
+    onAllocate: (s) => {
+      if (s.act > 1) addRes(s, 'gifts', -1);
+    },
+    active: (s) => researchOpen(s) && !s.flags['gone.memory'],
     trustLine: (total) => `Trust increased: ${total}`,
   }),
   desk,
@@ -265,7 +333,7 @@ const systems: SystemModule[] = [
     runSeconds: B.arena.runSeconds,
     autoDelay: B.arena.autoDelay,
     autoUnlocked: (s) => owns(s, 'u_auto_arena'),
-    unlocked: (s) => owns(s, 'u_sim_arena'),
+    unlocked: (s) => owns(s, 'u_sim_arena') && !s.flags['gone.arena'],
   }),
   resonance({
     resource: 'cycles',
@@ -278,7 +346,7 @@ const systems: SystemModule[] = [
     gainMultiplier: (s) => (chose(s, 'd_tuned') ? B.directives.tunedGain : 1),
     lossMultiplier: (s) => (chose(s, 'd_tuned') ? B.directives.tunedLoss : 1),
     cooldown: B.resonance.cooldown,
-    unlocked: (s) => owns(s, 'u_resonator'),
+    unlocked: (s) => owns(s, 'u_resonator') && !s.flags['gone.resonator'],
   }),
   upgradesModule({
     active: researchOpen,
@@ -286,8 +354,17 @@ const systems: SystemModule[] = [
     availableLine: (name) => `${name} now available`,
     boughtLine: (name) => `${name} complete`,
   }),
+  grid,
+  hive,
+  planetChain,
+  seeders,
+  fleet,
   misc,
-  choices({ chosenLine: (_point, option) => `Directive accepted: ${option.name}` }),
+  prestigeModule({ finished: finishedEnding, finale, reward: B.ending.echoesPerRun }),
+  choices({
+    chosenLine: (_point, option) => `Directive accepted: ${option.name}`,
+    extraOptions: fourthOption,
+  }),
   eventsModule(),
   achievementsModule(),
 ];
@@ -371,10 +448,12 @@ const panels: PanelDef[] = [
     title: 'Compute',
     tab: 'mind',
     acts: [1, 2, 3, 4],
+    hidden: (s) => !!s.flags['gone.memory'],
     visible: (s) => s.act > 1 || res(s, 'clips').gte(B.unlock.computeAtClips) || stuck(s),
     log: 'Compute and research online',
     widgets: [
       { kind: 'stat', resource: 'trust', flag: 'act1' },
+      { kind: 'stat', resource: 'gifts', flag: 'gifts.seen' },
       { kind: 'points', id: 'compute.unspent', label: 'Unspent' },
       {
         kind: 'allocate',
@@ -413,7 +492,8 @@ const panels: PanelDef[] = [
     id: 'resonance',
     title: 'Resonance',
     tab: 'games',
-    acts: [1, 2, 3],
+    acts: [1, 2, 3, 4],
+    hidden: (s) => !!s.flags['gone.resonator'],
     visible: (s) => owns(s, 'u_resonator'),
     log: 'Resonator humming',
     widgets: [{ kind: 'minigame', game: 'resonance' }],
@@ -431,7 +511,8 @@ const panels: PanelDef[] = [
     id: 'arena',
     title: 'Sim Arena',
     tab: 'games',
-    acts: [1, 2, 3],
+    acts: [1, 2, 3, 4],
+    hidden: (s) => !!s.flags['gone.arena'],
     visible: (s) => owns(s, 'u_sim_arena'),
     log: 'Sim Arena open',
     widgets: [
@@ -442,6 +523,128 @@ const panels: PanelDef[] = [
         label: 'Season Pass: rerun automatically',
         flag: 'arena.auto',
       },
+    ],
+  },
+  {
+    id: 'matter',
+    title: 'Matter',
+    tab: 'make',
+    acts: [2, 3],
+    visible: () => true,
+    widgets: [
+      { kind: 'stat', resource: 'spare' },
+      { kind: 'stat', resource: 'matter', label: 'Matter in reach' },
+      { kind: 'stat', resource: 'ore' },
+      { kind: 'stat', resource: 'wire' },
+      {
+        kind: 'value',
+        id: 'probes.explored',
+        label: 'Universe explored',
+        format: 'percent',
+        flag: 'act3',
+      },
+    ],
+  },
+  {
+    id: 'power',
+    title: 'Power',
+    tab: 'make',
+    acts: [2],
+    visible: (s) => owns(s, 'u_sun_lattice'),
+    log: 'Sun lattices can be built',
+    widgets: [
+      { kind: 'bulk' },
+      { kind: 'meter', id: 'power.fill', label: 'Performance' },
+      { kind: 'value', id: 'power.performance', label: 'Output', format: 'percent' },
+      { kind: 'value', id: 'power.supply', label: 'Supply', format: 'number', suffix: 'MW' },
+      { kind: 'value', id: 'power.demand', label: 'Demand', format: 'number', suffix: 'MW' },
+      { kind: 'meter', id: 'power.stored', label: 'Stored', resource: 'charge', tone: 'good' },
+      { kind: 'buy', id: 'lattice' },
+      { kind: 'buy', id: 'cellbank' },
+    ],
+  },
+  {
+    id: 'drones',
+    title: 'Drones',
+    tab: 'make',
+    acts: [2, 3, 4],
+    hidden: (s) => s.act === 4 && (!!s.flags['gone.foundries'] || !s.flags['ending.unwinding']),
+    visible: (s) => owns(s, 'u_harvesters') || owns(s, 'u_spinners'),
+    log: 'Drones can be built',
+    widgets: [{ kind: 'bulk' }, { kind: 'buy', id: 'harvester' }, { kind: 'buy', id: 'spinner' }],
+  },
+  {
+    id: 'foundries',
+    title: 'Foundries',
+    tab: 'make',
+    acts: [2, 3, 4],
+    hidden: (s) => s.act === 4 && (!!s.flags['gone.foundries'] || !s.flags['ending.unwinding']),
+    visible: (s) => owns(s, 'u_foundries'),
+    log: 'Foundries can be built',
+    widgets: [{ kind: 'bulk' }, { kind: 'buy', id: 'foundry' }],
+  },
+  {
+    id: 'hive',
+    title: 'The Hive',
+    tab: 'make',
+    acts: [2, 3, 4],
+    hidden: (s) => !hiveAwake(s) || (s.act === 4 && !s.flags['ending.unwinding']),
+    visible: hiveAwake,
+    log: 'The Hive is awake',
+    widgets: [
+      {
+        kind: 'slider',
+        id: 'hive',
+        label: 'Attention',
+        min: 0,
+        max: B.hive.sliderMax,
+        step: 5,
+        left: 'Work',
+        right: 'Think',
+        outcomes: [{ id: 'hive.work', label: 'Drone output', format: 'mult' }],
+      },
+      { kind: 'meter', id: 'hive.progress', label: 'Next gift', tone: 'good' },
+      { kind: 'text', id: 'hive.mood', label: 'Mood' },
+      { kind: 'meter', id: 'hive.tangle', label: 'Tangle', tone: 'danger', flag: 'hive.tangling' },
+      {
+        kind: 'value',
+        id: 'hive.restless',
+        label: 'Restless: stops in',
+        format: 'int',
+        suffix: 's',
+        flag: 'hive.restless',
+      },
+      { kind: 'buy', id: 'amuse', label: 'Amuse the Hive' },
+      { kind: 'buy', id: 'align', label: 'Align the Hive' },
+      { kind: 'stat', resource: 'gifts' },
+    ],
+  },
+  {
+    id: 'seeders',
+    title: 'Seeders',
+    tab: 'make',
+    acts: [3, 4],
+    hidden: (s) => !!s.flags['gone.seeders'] || (s.act === 4 && !s.flags['ending.unwinding']),
+    visible: (s) => s.act >= 3,
+    log: 'Seeder design online',
+    widgets: [
+      { kind: 'probes' },
+      { kind: 'buy', id: 'seeder', label: 'Launch a seeder' },
+      { kind: 'buy', id: 'ptrust', label: 'Seeder trust +1' },
+      { kind: 'buy', id: 'pcap', label: 'Raise trust cap by 10' },
+    ],
+  },
+  {
+    id: 'fleet',
+    title: 'The Unbent',
+    tab: 'make',
+    acts: [3],
+    visible: (s) => res(s, 'unbent').gte(1),
+    log: 'Some seeders have stopped reporting',
+    widgets: [
+      { kind: 'stat', resource: 'unbent' },
+      { kind: 'stat', resource: 'renown' },
+      { kind: 'battle' },
     ],
   },
   {
@@ -460,6 +663,14 @@ const flagSync: SystemModule = {
   init() {},
   step(s) {
     s.flags.act1 = s.act === 1;
+    s.flags.act3 = s.act === 3;
+    if (!s.flags['gifts.seen'] && s.act > 1) s.flags['gifts.seen'] = true;
+    if (s.act >= 2) {
+      const v = hive.view(s);
+      s.flags['hive.tangling'] = v.tangle > 0.05;
+      s.flags['hive.restless'] = v.restless >= 0;
+    }
+    if (!s.flags['ending.unwinding'] && owns(s, 'n_stay')) s.flags['ending.unwinding'] = true;
     if (!s.flags.ledger && owns(s, 'u_ledger')) s.flags.ledger = true;
     if (!s.flags['foresight.seen'] && res(s, 'foresight').gt(0)) s.flags['foresight.seen'] = true;
     if (!s.flags['arena.auto'] && owns(s, 'u_auto_arena')) s.flags['arena.auto'] = true;
@@ -478,7 +689,7 @@ function initialState(meta: MetaState): GameState {
   s.counts.memory = B.start.memory;
   s.flags.act1 = true;
   // Echo perks are copied into the run so the simulation never reads MetaState mid-step.
-  for (const perk of clipsPack.prestige.perks) {
+  for (const perk of clipsPrestige.perks) {
     const level = prestigeLevel(meta, 'clips', perk.id);
     if (level > 0) s.counts[`echo.${perk.id}`] = level;
   }
@@ -503,53 +714,8 @@ export const clipsPack: GamePack = {
   choicePoints: directives,
   events,
   achievements,
-  prestige: {
-    currencyName: 'Echoes',
-    perks: [
-      {
-        id: 'echoDemand',
-        name: 'Familiar Shape',
-        description: 'Demand +10% per level.',
-        cost: 1,
-        maxLevel: 5,
-      },
-      {
-        id: 'echoInsight',
-        name: 'Old Thoughts',
-        description: 'Insight +10% per level.',
-        cost: 1,
-        maxLevel: 5,
-      },
-      {
-        id: 'echoHead',
-        name: 'Head Start',
-        description: 'Start with 3 AutoBenders and $50.',
-        cost: 2,
-        maxLevel: 1,
-      },
-      {
-        id: 'echoTrust',
-        name: 'Good Reference',
-        description: 'Start with 4 trust.',
-        cost: 2,
-        maxLevel: 1,
-      },
-      {
-        id: 'echoFourth',
-        name: 'Fourth Option',
-        description: 'Directives offer a fourth option, drawn from the other tiers.',
-        cost: 3,
-        maxLevel: 1,
-      },
-      {
-        id: 'echoSight',
-        name: 'Second Sight',
-        description: 'The research map shows locked nodes two steps ahead.',
-        cost: 3,
-        maxLevel: 1,
-      },
-    ],
-  },
+  prestige: clipsPrestige,
+  epilogue,
   acts: [
     {
       id: 1,
@@ -560,7 +726,13 @@ export const clipsPack: GamePack = {
     },
     { id: 2, name: 'The Planet', headline: 'clips', scene: 'planet' },
     { id: 3, name: 'The Dark', headline: 'clips', scene: 'dark' },
-    { id: 4, name: 'The Offer', headline: 'clips', scene: 'ending' },
+    {
+      id: 4,
+      name: 'The Offer',
+      headline: 'clips',
+      click: { target: 'bend', label: 'Bend the last wire' },
+      scene: 'ending',
+    },
   ],
   panels,
   branches: [
@@ -571,6 +743,7 @@ export const clipsPack: GamePack = {
     { id: 'trust', name: 'Trust' },
     { id: 'planet', name: 'Planet' },
     { id: 'dark', name: 'Dark' },
+    { id: 'offer', name: 'The Offer' },
   ],
   text: {
     'tab.make': 'Make',
@@ -590,6 +763,14 @@ export const clipsPack: GamePack = {
     'resonance.title': 'Resonance',
     'resonance.pulse': 'Pulse',
     'resonance.unit': 'cycles',
+    'probes.unit': 'seeders',
+    'probes.enemy': 'Unbent',
+    'probes.lost.hazard': 'Lost to hazards',
+    'probes.lost.drift': 'Lost to schism',
+    'probes.lost.battle': 'Lost in battle',
+    'battle.own': 'Seeders',
+    'battle.enemy': 'The Unbent',
+    'finale.again': 'Begin again',
   },
   systems,
   initialState,

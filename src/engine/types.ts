@@ -86,6 +86,14 @@ export interface EventPrompt {
   options: { id: string; label: string; result: string }[];
 }
 
+/** Shown when a run ends: credits, then a fresh run. */
+export interface FinalePrompt {
+  ending: string;
+  title: string;
+  lines: string[];
+  reward: string;
+}
+
 export type UpgradeViewState = 'hidden' | 'locked' | 'available' | 'affordable' | 'owned';
 
 export interface Snapshot {
@@ -115,7 +123,7 @@ export interface Snapshot {
   values: Record<string, number>; // sliders, percentages, meters
   /** Short display strings that are not plain numbers (labels chosen by systems). */
   texts: Record<string, string>;
-  pending: { choice?: ChoicePrompt; event?: EventPrompt };
+  pending: { choice?: ChoicePrompt; event?: EventPrompt; finale?: FinalePrompt };
   minigames: Record<string, unknown>;
   choices: Record<string, string>;
   achievements: Record<string, number>;
@@ -170,6 +178,8 @@ export interface UpgradeDef {
   maxBuys?: number; // default 1
   /** Asks for confirmation regardless of the big-spend setting (act-ending nodes). */
   confirm?: boolean;
+  /** While true the node shows as locked and cannot be bought (mutually exclusive endings). */
+  blocked?(s: GameState): boolean;
   apply(s: GameState): void;
 }
 
@@ -275,6 +285,8 @@ export type WidgetDef = (
   | { kind: 'buildcard'; label: string }
   | { kind: 'minigame'; game: 'market' | 'tournament' | 'resonance' }
   | { kind: 'research' }
+  | { kind: 'probes' }
+  | { kind: 'battle' }
   | { kind: 'custom'; key: string }
 ) & {
   /** Only shown while this flag is set. */
@@ -289,6 +301,8 @@ export interface PanelDef {
   tab: TabId;
   acts: number[];
   visible(s: GameState): boolean;
+  /** Hides a revealed panel again (systems taken apart in an ending). */
+  hidden?(s: GameState): boolean;
   /** Console line printed when the panel first appears. */
   log?: string;
   widgets: WidgetDef[];
@@ -313,6 +327,8 @@ export interface GamePack {
   buyables: BuyableDef[];
   upgrades: UpgradeDef[];
   failsafes: UpgradeDef[];
+  /** Ending nodes: on the research map, but not counted among the upgrades. */
+  epilogue?: UpgradeDef[];
   choicePoints: ChoicePointDef[]; // directives or biome boons
   events: StoryEventDef[];
   achievements: AchievementDef[];
@@ -343,6 +359,8 @@ export interface EngineEvents {
   battle: { phase: 'start' | 'round' | 'end'; data: unknown };
   saved: { at: number };
   error: { message: string };
+  /** Prestige or achievements changed and should be persisted. */
+  metaChanged: { reason: string };
   /** The run was replaced (import, wipe, restart). */
   reset: { reason: string };
 }

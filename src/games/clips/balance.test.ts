@@ -136,14 +136,18 @@ describe('GAME_DESIGN §3: the Shop', () => {
     expect(B.reveal.vacuumDrawSpool).toBeLessThanOrEqual(15750);
   });
 
-  it('unlocks AutoBenders at $5 and Compute at 2,000 clips', () => {
+  it('unlocks AutoBenders at $5 and Compute at 7,000 clips', () => {
     const { engine, s } = fresh();
+    quiet(s);
     expect(engine.snapshot().buyables.autobender.visible).toBe(false);
     s.resources.cash = D(5);
     engine.step(0.05);
     expect(engine.snapshot().buyables.autobender.visible).toBe(true);
     expect(engine.snapshot().panels['panel.compute']).toBeUndefined();
-    s.resources.clips = D(2000);
+    s.resources.clips = D(6999);
+    engine.step(0.05);
+    expect(engine.snapshot().panels['panel.compute']).toBeUndefined();
+    s.resources.clips = D(7000);
     engine.step(0.05);
     expect(engine.snapshot().panels['panel.compute']).toBe(true);
     expect(engine.snapshot().panels['panel.research']).toBe(true);
@@ -172,10 +176,10 @@ describe('GAME_DESIGN §4: compute', () => {
     expect(unspentTrust(s)).toBe(0);
   });
 
-  it('capacity is memory x 1,000 and regeneration 10 per core', () => {
+  it('capacity is memory x 1,000 and regeneration 13 per core', () => {
     const { s } = fresh();
     expect(capacityPerMemory(s)).toBe(1000);
-    expect(regenPerCore(s)).toBe(10);
+    expect(regenPerCore(s)).toBe(13);
   });
 
   it('insight rate is (log10(c) * c^1.1 + c - 1) / 4', () => {
@@ -247,7 +251,7 @@ describe('GAME_DESIGN §5: directives', () => {
     };
     expect(clickAmount(pick('d_steady'))).toBe(5);
     expect(spoolPriceMult(pick('d_bulk'))).toBe(0.75);
-    expect(regenPerCore(pick('d_overclock'))).toBe(12.5);
+    expect(regenPerCore(pick('d_overclock'))).toBe(16.25);
     expect(capacityPerMemory(pick('d_deep'))).toBe(1250);
     const dream = pick('d_daydream');
     dream.counts.cores = 10;

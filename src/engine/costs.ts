@@ -95,9 +95,24 @@ export function polynomialCurve(opts: {
 }): CostCurve {
   const coef = D(opts.coef);
   const first = opts.first === undefined ? undefined : D(opts.first);
-  return loopCurve((owned) =>
-    owned === 0 && first ? first : coef.mul(Decimal.pow(owned + 1, opts.power)),
+  const p = opts.power;
+  const looped = loopCurve((owned) =>
+    owned === 0 && first ? first : coef.mul(Decimal.pow(owned + 1, p)),
   );
+  return {
+    ...looped,
+    bulk(owned, n) {
+      if (n <= BULK_LOOP_CAP) return looped.bulk(owned, n);
+      // Beyond the loop cap (recycling a huge fleet): exact head, integral for the tail.
+      const head = looped.bulk(owned, BULK_LOOP_CAP);
+      const a = owned + BULK_LOOP_CAP + 0.5;
+      const b = owned + n + 0.5;
+      const tail = Decimal.pow(b, p + 1)
+        .sub(Decimal.pow(a, p + 1))
+        .div(p + 1);
+      return head.add(coef.mul(tail));
+    },
+  };
 }
 
 /** The `n`-th threshold of a Fibonacci-style ladder starting `a, b` (0-based), times `scale`. */

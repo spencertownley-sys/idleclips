@@ -1,5 +1,6 @@
 import { count, owns, res, stat, sysOf } from '../../engine/state';
 import type { AchievementDef, GameState } from '../../engine/types';
+import type { BattlesSlice } from '../../engine/modules/battles';
 import type { ResonanceSlice } from '../../engine/modules/resonance';
 import type { TournamentSlice } from '../../engine/modules/tournament';
 import { B } from './balance';
@@ -15,12 +16,14 @@ const a = (
   hidden = false,
 ): AchievementDef => ({ id, name, description, check, hidden });
 
-/** §11 achievements, in doc order. Acts 2 and 3 entries are added with those acts. */
+/** §11: all 32 achievements, in doc order. */
 export const achievements: AchievementDef[] = [
   a('a_first_clip', 'It Bends', 'Make 1 clip.', (s) => clips(s).gte(1)),
   a('a_thousand', 'Box of a Thousand', 'Make 1,000 clips.', (s) => clips(s).gte(A.thousand)),
   a('a_million', 'Pallet', 'Make 1,000,000 clips.', (s) => clips(s).gte(A.million)),
   a('a_trillion', 'Warehouse', 'Make a trillion clips.', (s) => clips(s).gte(A.trillion)),
+  a('a_octillion', "A Planet's Worth", 'Make 1e27 clips.', (s) => clips(s).gte(A.octillion)),
+  a('a_all', 'All of It', 'Convert the universe.', (s) => s.act >= 4),
   a(
     'a_hands_off',
     'Hands Off',
@@ -71,6 +74,38 @@ export const achievements: AchievementDef[] = [
     (s) => ['u_cure', 'u_accord', 'u_cooling', 'u_small_mercy'].every((id) => owns(s, id)),
   ),
   a('a_lights_out', 'Lullaby', 'Finish Act 1.', (s) => s.act >= 2),
+  a('a_full_power', 'Full Power', 'Hold 100% performance for 5 minutes.', (s) =>
+    stat(s, 'power.full').gte(B.planet.fullPowerSeconds),
+  ),
+  a(
+    'a_brownout',
+    'Brownout',
+    'Drop below 10% performance.',
+    (s) => !!s.flags['ach.brownout'],
+    true,
+  ),
+  a('a_hive_mind', 'Thoughtful', `Receive ${A.hiveGifts} Hive gifts.`, (s) =>
+    stat(s, 'gifts.received').gte(A.hiveGifts),
+  ),
+  a('a_tangled', 'Herding Drones', 'Let the Hive tangle.', (s) => !!s.flags['ach.tangled'], true),
+  a('a_leave', 'Escape Velocity', 'Finish Act 2.', (s) => s.act >= 3),
+  a(
+    'a_first_win',
+    'First Blood',
+    'Win a battle.',
+    (s) => (sysOf<BattlesSlice>(s, 'battles')?.wins ?? 0) >= 1,
+  ),
+  a(
+    'a_streak',
+    'Unbroken',
+    `Win ${A.streak} battles in a row.`,
+    (s) => (sysOf<BattlesSlice>(s, 'battles')?.bestStreak ?? 0) >= A.streak,
+  ),
+  a('a_schism', 'Family Trouble', '1e9 Unbent alive at once.', (s) =>
+    res(s, 'unbent').gte(A.schismUnbent),
+  ),
+  a('a_go', 'Next Door', 'Finish with Go.', (s) => !!s.flags['end.go']),
+  a('a_stay', 'Last Clip', 'Finish with Stay.', (s) => !!s.flags['end.stay']),
   a(
     'a_no_gift',
     'Clean Hands',

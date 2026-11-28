@@ -151,7 +151,8 @@ function Primary() {
   const { pack } = useBundle();
   const actId = useSnap((s) => s.act);
   const click = pack.acts.find((a) => a.id === actId)?.click;
-  if (!click) return null;
+  const enabled = useSnap((s) => s.values['click.enabled'] ?? 1);
+  if (!click || enabled === 0) return null;
   return (
     <BigButton
       label={click.label}

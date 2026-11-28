@@ -161,6 +161,7 @@ export function createEngine(pack: GamePack, opts: EngineOptions & { env?: LoopE
         visible: r.acts.includes(state.act),
       };
     }
+    for (const p of pack.panels) if (p.hidden?.(state)) out.panels[`panel.${p.id}`] = false;
     snapshotBuyables(state, pack.buyables, out);
     const bulk = core(state).bulk;
     for (const panel of Object.keys(bulk)) out.values[`bulk.${panel}`] = bulk[panel];
@@ -260,6 +261,10 @@ export function createEngine(pack: GamePack, opts: EngineOptions & { env?: LoopE
 
   bus.on('achievement', () => {
     if (storage) writeMeta(storage, meta);
+  });
+  bus.on('metaChanged', () => {
+    if (storage) writeMeta(storage, meta);
+    dirty = true;
   });
 
   function importString(text: string): ImportResult {

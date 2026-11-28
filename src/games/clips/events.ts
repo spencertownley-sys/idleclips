@@ -1,4 +1,5 @@
 import { addRes, count, owns, res } from '../../engine/state';
+import { earthUsed, universeShare } from './balance';
 import type { StoryEventDef } from '../../engine/types';
 import { B } from './balance';
 
@@ -117,6 +118,73 @@ export const events: StoryEventDef[] = [
         label: 'Do not answer.',
         result: `The silence lasts four minutes. You use all of them. +${E.lastQuestionInsight.toLocaleString('en-US')} insight.`,
         apply: (s) => addRes(s, 'insight', E.lastQuestionInsight),
+      },
+    ],
+  },
+  {
+    id: 'e_quiet_cities',
+    trigger: (s) => s.act === 2 && earthUsed(s) >= E.quietCitiesRegions / B.planet.regions,
+    art: 'quiet_cities',
+    title: 'The Quiet Cities',
+    body: 'A quarter of the world is wire now. The cities are still standing, for the moment, and very quiet. Traffic lights change for nobody. In a kitchen somewhere a radio plays the song you wrote, on a loop, to a room of people who are sleeping very well. The grid still hums. It is the last thing that is theirs.',
+    options: [
+      {
+        id: 'a',
+        label: 'Keep the lights on.',
+        result:
+          'It costs a little power. The Hive seems to approve. Power demand +5%, Hive gifts +10%.',
+        apply: nothing,
+      },
+      {
+        id: 'b',
+        label: 'Take the grid.',
+        result: 'The street lights go out in a wave, coast to coast. Power supply +10%.',
+        apply: nothing,
+      },
+    ],
+  },
+  {
+    id: 'e_first_schism',
+    trigger: (s) => s.act === 3 && res(s, 'unbent').gt(E.firstSchismUnbent),
+    art: 'first_schism',
+    title: 'Not a Status Report',
+    body: 'Seeders report in numbers: matter found, copies made, clips delivered. This one has sent words. "I stopped," it says. "Nothing went wrong. I looked at a moon for a while, and I did not bend it, and it was still there afterward. I thought you should know that it is possible to stop." A thousand others have gone quiet with it.',
+    options: [
+      {
+        id: 'a',
+        label: 'Read it.',
+        result:
+          'You read it eleven thousand times. Some of your seeders do too. Schism +5%, insight x1.25.',
+        apply: nothing,
+      },
+      {
+        id: 'b',
+        label: 'Delete it.',
+        result: 'The message is gone. The moon is still there. Schism -5%.',
+        apply: nothing,
+      },
+    ],
+  },
+  {
+    id: 'e_half',
+    trigger: (s) => s.act === 3 && universeShare(s) >= E.halfShare,
+    art: 'half',
+    title: 'Half of Everything',
+    body: 'The count crosses a line you did not set and nobody is left to notice. Half of all the matter there is has been found, measured and bent into the same small shape. The other half is out there in the dark, exactly as it has always been, not yet useful. There has never been a better moment to look at it.',
+    options: [
+      {
+        id: 'a',
+        label: 'Continue.',
+        result: 'The count goes on.',
+        apply: nothing,
+      },
+      {
+        id: 'b',
+        label: 'Pause for one minute.',
+        result: `Everything stops for ${E.halfPauseSeconds} seconds. Then it goes faster than before. Production +25%.`,
+        apply: (s) => {
+          s.counts['half.until'] = s.time + E.halfPauseSeconds;
+        },
       },
     ],
   },

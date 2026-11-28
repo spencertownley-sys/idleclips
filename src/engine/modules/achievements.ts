@@ -1,10 +1,25 @@
 import { sys } from '../state';
-import type { GameState, SystemModule } from '../types';
+import type { GameState, StepContext, SystemModule } from '../types';
 
 export interface AchievementsConfig {
   id?: string;
   /** Seconds between checks. */
   interval?: number;
+}
+
+/** Runs every unearned achievement check once. */
+export function checkAchievements(s: GameState, ctx: StepContext): void {
+  let earned = ctx.meta.achievements[ctx.pack.id];
+  for (const a of ctx.pack.achievements) {
+    if (earned?.[a.id] !== undefined) continue;
+    if (!a.check(s, ctx.meta)) continue;
+    if (!earned) {
+      earned = {};
+      ctx.meta.achievements[ctx.pack.id] = earned;
+    }
+    earned[a.id] = ctx.now();
+    ctx.bus.emit('achievement', { id: a.id });
+  }
 }
 
 /** Checks the pack's achievements and records the ones earned in MetaState. */
@@ -22,17 +37,7 @@ export function achievements(config: AchievementsConfig = {}): SystemModule {
       st.clock += dt;
       if (st.clock < interval) return;
       st.clock = 0;
-      let earned = ctx.meta.achievements[ctx.pack.id];
-      for (const a of ctx.pack.achievements) {
-        if (earned?.[a.id] !== undefined) continue;
-        if (!a.check(s, ctx.meta)) continue;
-        if (!earned) {
-          earned = {};
-          ctx.meta.achievements[ctx.pack.id] = earned;
-        }
-        earned[a.id] = ctx.now();
-        ctx.bus.emit('achievement', { id: a.id });
-      }
+      checkAchievements(s, ctx);
     },
   };
 }

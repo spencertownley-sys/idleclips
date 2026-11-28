@@ -12,6 +12,8 @@ export interface SimOptions {
   /** Stop as soon as this checkpoint is reached. Defaults to the last one. */
   stopAt?: string;
   onProgress?(line: string): void;
+  /** Also reports every research purchase as it happens. */
+  logPurchases?: boolean;
   /** Prints a diagnostic line every `every` simulated seconds. */
   trace?: { every: number; line(s: Readonly<GameState>): string };
 }
@@ -21,8 +23,10 @@ export interface SimResult {
   times: Record<string, number | null>;
   /** Seconds simulated. */
   elapsed: number;
-  /** Longest stretch, in seconds, during which nothing new became available to buy. */
+  /** Longest stretch, in seconds, with nothing bought and nothing new revealed. */
   longestQuiet: number;
+  /** When that stretch began. */
+  quietAt: number;
   /** Errors emitted by the engine during the run. */
   errors: string[];
   passed: boolean;
@@ -43,9 +47,37 @@ export function runSim(
     if (errors.length < 20) errors.push(e.message);
   });
 
-  const stopAt = opts.stopAt ?? checkpoints[checkpoints.length - 1]?.id;
+  if (opts.logPurchases) {
+    engine.on('upgradeBought', (e) =>
+      opts.onProgress?.(`${formatDuration(engine.getState().time).padStart(8)}    bought ${e.id}`),
+    );
+  }
+
+  // Any successful purchase counts as "something to buy" for the quiet-stretch measure.
+  const rawDispatch = engine.dispatch.bind(engine);
   let lastNew = 0;
   let longestQuiet = 0;
+  let quietAt = 0;
+  const active = () => {
+    const t = engine.getState().time;
+    if (t - lastNew > longestQuiet) {
+      longestQuiet = t - lastNew;
+      quietAt = lastNew;
+    }
+    lastNew = t;
+  };
+  engine.dispatch = (action) => {
+    const result = rawDispatch(action);
+    if (
+      result.ok &&
+      (action.type === 'buy' || action.type === 'buyUpgrade' || action.type === 'allocate')
+    ) {
+      active();
+    }
+    return result;
+  };
+
+  const stopAt = opts.stopAt ?? checkpoints[checkpoints.length - 1]?.id;
   let known = 0;
   let playTime = 0;
   let nextTrace = 0;
@@ -60,8 +92,7 @@ export function runSim(
       if (st !== 'hidden' && st !== 'locked') visible++;
     }
     if (visible > known) {
-      longestQuiet = Math.max(longestQuiet, playTime - lastNew);
-      lastNew = playTime;
+      active();
       known = visible;
     }
     policy.act(engine, snap);
@@ -83,13 +114,13 @@ export function runSim(
     }
     if (done) break;
   }
-  longestQuiet = Math.max(longestQuiet, playTime - lastNew);
+  active();
 
   const passed = checkpoints.every((c) => {
     const t = times[c.id];
     return t !== null && t >= c.min && t <= c.max;
   });
-  return { times, elapsed: playTime, longestQuiet, errors, passed };
+  return { times, elapsed: playTime, longestQuiet, quietAt, errors, passed };
 }
 
 /** A printable table of checkpoint results against their bands. */
@@ -100,7 +131,9 @@ export function formatReport(checkpoints: Checkpoint[], result: SimResult): stri
     const verdict = t === null ? 'NOT REACHED' : t < c.min ? 'EARLY' : t > c.max ? 'LATE' : 'ok';
     return `${c.label.padEnd(22)} ${(t === null ? '-' : formatDuration(t)).padStart(8)}   target ${band.padEnd(18)} ${verdict}`;
   });
-  lines.push(`Longest stretch with nothing new to buy: ${formatDuration(result.longestQuiet)}`);
+  lines.push(
+    `Longest stretch with nothing to buy: ${formatDuration(result.longestQuiet)} (from ${formatDuration(result.quietAt)})`,
+  );
   if (result.errors.length) lines.push(`Engine errors: ${result.errors.join(' | ')}`);
   return lines.join('\n');
 }

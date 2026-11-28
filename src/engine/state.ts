@@ -122,7 +122,7 @@ export function sysOf<T extends object>(s: GameState, id: string): T {
 
 export interface CoreSlice {
   /** A prompt that pauses the engine until the player answers. */
-  pending: { kind: 'choice' | 'event'; id: string } | null;
+  pending: { kind: 'choice' | 'event' | 'finale'; id: string } | null;
   /** Bulk selection per panel: 1, 10, 100, or -1 for max. */
   bulk: Record<string, number>;
   /** Set by content to ask the engine for a fresh run after the current action. */
