@@ -1,4 +1,4 @@
-import { compressToBase64, decompressFromBase64 } from 'lz-string';
+import LZString from 'lz-string';
 import { Decimal } from '../decimal';
 import { SAVE_VERSION } from '../state';
 import type { GameState, ImportResult, LogEntry, PackId, SaveFile } from '../types';
@@ -160,7 +160,7 @@ export function loadSaveObject(raw: unknown, packId: PackId): LoadResult {
 }
 
 export function encodeExport(save: SaveFile): string {
-  return compressToBase64(JSON.stringify(save));
+  return LZString.compressToBase64(JSON.stringify(save));
 }
 
 /** Decodes export text into a parsed object, or null when it is not one of ours. */
@@ -168,7 +168,7 @@ export function decodeExport(text: string): unknown {
   if (typeof text !== 'string' || text.length === 0 || text.length > MAX_IMPORT_CHARS) return null;
   const trimmed = text.trim();
   try {
-    const json = trimmed.startsWith('{') ? trimmed : decompressFromBase64(trimmed);
+    const json = trimmed.startsWith('{') ? trimmed : LZString.decompressFromBase64(trimmed);
     if (!json || json.length > MAX_IMPORT_CHARS * 8) return null;
     return JSON.parse(json) as unknown;
   } catch {

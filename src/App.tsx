@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { lazy, Suspense, useCallback } from 'react';
 import { games } from './games/manifest';
 import type { GameBundle } from './ui/bundle';
 import { ErrorBoundary } from './ui/screens/ErrorBoundary';
@@ -7,7 +7,13 @@ import { Launcher } from './ui/screens/Launcher';
 import { useHashRoute } from './ui/useHashRoute';
 
 /** Each game and its scenes load on demand, so the launcher stays small. */
-const loaders: Record<string, (() => Promise<GameBundle>) | undefined> = {};
+const loaders: Record<string, (() => Promise<GameBundle>) | undefined> = {
+  clips: () => import('./games/clips').then((m) => m.clipsBundle),
+};
+
+const previews: Record<string, ReturnType<typeof lazy> | undefined> = {
+  clips: lazy(() => import('./games/clips/preview').then((m) => ({ default: m.ClipsPreview }))),
+};
 
 export function App() {
   const route = useHashRoute();
@@ -22,11 +28,24 @@ export function App() {
       {game && loader ? (
         <GameHost key={game.id} load={load} />
       ) : game ? (
-        <main className="flex min-h-full items-center justify-center p-8">
-          <p className="font-heading text-xl">{game.title} is not built yet.</p>
+        <main className="flex min-h-full flex-col items-center justify-center gap-4 p-8 text-center">
+          <p className="font-heading text-xl">{game.title} is still being built.</p>
+          <a className="text-accent underline" href="#/">
+            Back to the launcher
+          </a>
         </main>
       ) : (
-        <Launcher cards={games} />
+        <Launcher
+          cards={games}
+          preview={(card) => {
+            const Preview = previews[card.id];
+            return Preview ? (
+              <Suspense fallback={null}>
+                <Preview />
+              </Suspense>
+            ) : null;
+          }}
+        />
       )}
     </ErrorBoundary>
   );

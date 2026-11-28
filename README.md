@@ -13,7 +13,42 @@ choice) but share no code, text, names or assets with it.
 
 ## Status
 
-Documentation only. Nothing is built yet. Start with `CLAUDE.md`.
+In progress, following the build steps in `CLAUDE.md`.
+
+| Step | State |
+|---|---|
+| 1 Scaffolding | Done |
+| 2 Engine core | Done |
+| 3 Shared modules, Act 1 set | Done |
+| 4 UI kit | Done |
+| 5 IdleClips Act 1, playable end to end | Done |
+| 6 IdleClips Acts 2 and 3, ending, balance tuning | Next |
+| 7 Verdant Protocol | Not started |
+| 8 to 10 Polish, QA, deployment | Not started |
+
+## Running it
+
+Node 20 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the printed URL. `VITE_DEBUG=1 npm run dev` adds a debug panel (speed x1/x10/x100,
+grant resources, jump to act).
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint and Prettier check |
+| `npm run typecheck` | TypeScript, strict |
+| `npm test` | Vitest unit, content and simulation tests |
+| `npm run build` | Production build into `dist/` |
+| `npm run sim:clips` | Headless balance run for IdleClips; add `-- --until act1 --trace 600` for detail |
+| `npm run e2e` | Playwright smoke tests (added in Step 9) |
 
 ## Document set
 

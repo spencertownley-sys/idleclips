@@ -506,15 +506,20 @@ export function GameView({ engine }: { engine: Engine }) {
     <div className={`${rootClass} min-h-full`} style={themeVars(pack.theme)} data-layout="desktop">
       <TopBar compact={false} />
       <div className="mx-auto flex max-w-[1680px] flex-col gap-3 p-3">
-        <div className="grid grid-cols-[58fr_42fr] items-start gap-3">
+        <div className="grid grid-cols-[58fr_42fr] gap-3">
           <div className="flex flex-col gap-3">
             <Scene engine={engine} className="aspect-[16/10] w-full" />
             <ConsoleStrip />
           </div>
-          <div className="flex flex-col gap-3">
-            <Primary />
-            <FailsafeBanner />
-            <PanelList tabs={['make']} />
+          {/* The primary column is exactly as tall as the scene and scrolls inside itself. */}
+          <div className="relative min-h-[420px] self-stretch">
+            <div className="absolute inset-0 flex flex-col gap-3">
+              <Primary />
+              <FailsafeBanner />
+              <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
+                <PanelList tabs={['make']} />
+              </div>
+            </div>
           </div>
         </div>
         <Deck />

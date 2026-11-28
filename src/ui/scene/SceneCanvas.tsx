@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createSeededRng } from '../../engine/rng';
-import type { Engine, EngineEvents, ThemeTokens } from '../../engine/types';
+import type { Engine, EngineEvents, GameState, ThemeTokens } from '../../engine/types';
 import { useUi } from '../store';
 import { PARTICLE_CAPS, ParticlePool } from './particles';
 import type { Scene, SceneEnv, SceneFactory } from './types';
@@ -14,8 +14,14 @@ const FORWARDED: (keyof EngineEvents)[] = [
   'unlocked',
 ];
 
+/** What a scene host reads from: a live engine, or just a state for miniatures. */
+export interface SceneSource {
+  getState(): Readonly<GameState>;
+  on?: Engine['on'];
+}
+
 export interface SceneCanvasProps {
-  engine: Engine;
+  engine: SceneSource;
   factory: SceneFactory;
   theme: ThemeTokens;
   className?: string;
@@ -138,13 +144,14 @@ export function SceneCanvas({ engine, factory, theme, className, mini }: SceneCa
     });
     schedule();
 
-    const offs = mini
-      ? []
-      : FORWARDED.map((type) =>
-          engine.on(type, (payload) => {
+    const subscribe = mini ? undefined : engine.on?.bind(engine);
+    const offs = subscribe
+      ? FORWARDED.map((type) =>
+          subscribe(type, (payload) => {
             if (!env.still && !document.hidden) scene.onEvent?.(type, payload, env);
           }),
-        );
+        )
+      : [];
 
     const describe = () => setLabel(scene.describe(engine.getState()));
     describe();

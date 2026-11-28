@@ -55,7 +55,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['*.config.{ts,js}', 'scripts/**'],
+    files: ['*.config.{ts,js}', 'scripts/**', 'src/games/simCli.ts'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
     rules: { 'no-restricted-syntax': 'off' },
   },

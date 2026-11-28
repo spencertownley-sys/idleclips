@@ -22,7 +22,7 @@ export function CostChips({ costs, showHave }: { costs: SnapCost[]; showHave?: b
             className={`num inline-flex items-center gap-1 text-xs ${enough ? 'font-bold text-ink' : 'text-dim'}`}
             title={def?.name}
           >
-            {Icon && <Icon size={14} />}
+            {Icon && kind !== 'money' && <Icon size={14} />}
             <span className="sr-only">{def?.name}: </span>
             {showHave && `${format(have[i] ?? '0', kind)} / `}
             {format(c.amount, kind)}

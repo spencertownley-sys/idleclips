@@ -43,7 +43,7 @@ export function BigButton({ label, onPress, disabled, testId }: BigButtonProps) 
         if (e.detail === 0) press();
       }}
       className={[
-        'relative h-24 w-full select-none rounded-theme border-2 font-heading text-xl font-semibold uppercase tracking-[0.2em]',
+        'relative h-24 w-full shrink-0 select-none rounded-theme border-2 font-heading text-xl font-semibold uppercase tracking-[0.2em]',
         'transition-transform duration-75 active:scale-[0.97]',
         disabled ? 'border-line text-dim' : 'border-accent bg-raised text-accent shadow-glow',
       ].join(' ')}
