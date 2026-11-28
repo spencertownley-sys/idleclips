@@ -1,21 +1,29 @@
 import type { ThemeTokens } from '../../engine/theme';
 
+/**
+ * Verdant Protocol: 1960s screen-print on white paper in forest-green ink, leaf green for
+ * actions, gold for progress. Text and dim text on white are 11:1 and 5.7:1; white on leaf green
+ * is 5.3:1; the dark gold focus ring is 3.5:1.
+ */
 export const verdantTheme: ThemeTokens = {
-  bg: '#07130F',
-  panel: '#0D1F18',
-  panelRaised: '#143024',
-  line: '#1F4534',
-  text: '#EAF5EC',
-  textDim: '#8FB09C',
-  accent: '#5BE49B',
-  accent2: '#F2C14E',
-  good: '#7CC6FF',
-  danger: '#C97B63',
-  enemy: '#8A8F98',
-  radius: 12,
+  bg: '#FFFFFF',
+  panel: '#FFFFFF',
+  panelRaised: '#F3EFE2',
+  line: '#1F3B2D',
+  text: '#1F3B2D',
+  textDim: '#526A5C',
+  accent: '#2E7A3D',
+  accent2: '#A8740F',
+  good: '#2F6FA0',
+  danger: '#A4452C',
+  enemy: '#6F737B',
+  radius: 10,
   easing: 'cubic-bezier(0.34, 1.3, 0.64, 1)',
-  duration: 260,
-  glowSize: 16,
-  glowAlpha: 0.3,
+  duration: 220,
+  glowSize: 0,
+  glowAlpha: 0,
   sweep: 'leaf',
+  shadow: '0 3px 0 #1F3B2D',
+  fontHeading: 'Inter, system-ui, sans-serif',
+  light: true,
 };

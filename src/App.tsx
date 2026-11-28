@@ -10,10 +10,14 @@ import { useHashRoute } from './ui/useHashRoute';
 /** Each game and its scenes load on demand, so the launcher stays small. */
 const loaders: Record<string, (() => Promise<GameBundle>) | undefined> = {
   clips: () => import('./games/clips').then((m) => m.clipsBundle),
+  verdant: () => import('./games/verdant').then((m) => m.verdantBundle),
 };
 
 const previews: Record<string, ReturnType<typeof lazy> | undefined> = {
   clips: lazy(() => import('./games/clips/preview').then((m) => ({ default: m.ClipsPreview }))),
+  verdant: lazy(() =>
+    import('./games/verdant/preview').then((m) => ({ default: m.VerdantPreview })),
+  ),
 };
 
 export function App() {

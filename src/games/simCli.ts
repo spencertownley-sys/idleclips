@@ -3,6 +3,8 @@ import type { Checkpoint, Policy } from '../engine/sim/policy';
 import type { GamePack, GameState } from '../engine/types';
 import { clipsPack } from './clips/pack';
 import { clipsCheckpoints, clipsPolicy, clipsTrace } from './clips/sim';
+import { verdantPack } from './verdant/pack';
+import { verdantCheckpoints, verdantPolicy, verdantTrace } from './verdant/sim';
 
 interface SimEntry {
   pack: GamePack;
@@ -17,6 +19,12 @@ const entries: Record<string, SimEntry | undefined> = {
     policy: () => clipsPolicy(),
     checkpoints: clipsCheckpoints,
     trace: clipsTrace,
+  },
+  verdant: {
+    pack: verdantPack,
+    policy: () => verdantPolicy(),
+    checkpoints: verdantCheckpoints,
+    trace: verdantTrace,
   },
 };
 
@@ -37,7 +45,8 @@ export async function main(packId: string, args: string[]): Promise<number> {
     : entry.checkpoints;
   const last = checkpoints[checkpoints.length - 1];
   const started = Date.now();
-  const result = runSim(entry.pack, entry.policy(), checkpoints, {
+  const policy = entry.policy();
+  const result = runSim(entry.pack, policy, checkpoints, {
     seed: Number(flag('--seed') ?? 1),
     maxSeconds: (last?.max ?? 3600) * 1.5,
     onProgress: (line) => console.log(line),
@@ -46,9 +55,12 @@ export async function main(packId: string, args: string[]): Promise<number> {
   });
   console.log('');
   console.log(formatReport(checkpoints, result));
+  const extra = until ? undefined : policy.report?.();
+  if (extra) for (const line of extra.lines) console.log(line);
+  const passed = result.passed && (extra?.passed ?? true);
   console.log(
     `Simulated ${Math.round(result.elapsed)} s in ${((Date.now() - started) / 1000).toFixed(1)} s.`,
   );
-  console.log(result.passed ? 'PASS' : 'FAIL');
-  return result.passed ? 0 : 1;
+  console.log(passed ? 'PASS' : 'FAIL');
+  return passed ? 0 : 1;
 }

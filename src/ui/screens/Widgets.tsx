@@ -309,9 +309,9 @@ function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
         <ResonanceRing />
       );
     case 'probes':
-      return <RadialDesigner />;
+      return <RadialDesigner id={w.id} />;
     case 'battle':
-      return <BattleStrip />;
+      return <BattleStrip id={w.id} />;
     case 'research':
       return (
         <Suspense fallback={null}>

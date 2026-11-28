@@ -15,7 +15,8 @@ should have something on screen that moves because of it.
 4. **Every press answers back.** Within 50 ms: a scale pulse on the button, a pop-up
    number, a particle in the scene.
 5. **Same bones, two moods.** IdleClips is a 1960s screen-print: navy ink and signal red on white paper, hard
-   easing. Verdant is warm: green and gold on deep forest, rounder corners, soft easing.
+   easing. Verdant is the same print in forest-green ink with leaf green and gold, rounder corners,
+   soft easing.
 6. **Readable at a glance.** After five minutes away, the player should see in two seconds
    what is affordable. Affordable things glow; nothing else does.
 
@@ -25,24 +26,24 @@ should have something on screen that moves because of it.
 
 | Token | IdleClips | Verdant Protocol |
 |---|---|---|
-| `--bg` | `#FFFFFF` (paper) | `#07130F` |
-| `--panel` | `#FFFFFF` | `#0D1F18` |
-| `--panel-raised` | `#F6F1E6` (cream) | `#143024` |
-| `--line` | `#1D2B4A` (navy ink) | `#1F4534` |
-| `--text` | `#1D2B4A` | `#EAF5EC` |
-| `--text-dim` | `#56607A` | `#8FB09C` |
-| `--accent` | `#C23A26` (signal red) | `#5BE49B` (leaf green) |
-| `--accent-2` | `#B07612` (dark mustard) | `#F2C14E` (sun gold) |
-| `--good` | `#2E7D4F` | `#7CC6FF` (water blue) |
-| `--danger` | `#B3261E` | `#C97B63` (clay) |
-| `--enemy` | `#6B4C9A` (the Unbent) | `#8A8F98` (the Blight) |
-| Radius | 6 px | 12 px |
-| Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 260 ms |
-| Glow | Flat printed offset, `0 3px 0` navy | `0 0 16px` accent at 30% |
-| Headings | Inter 700 | Chakra Petch 600 |
+| `--bg` | `#FFFFFF` (paper) | `#FFFFFF` (paper) |
+| `--panel` | `#FFFFFF` | `#FFFFFF` |
+| `--panel-raised` | `#F6F1E6` (cream) | `#F3EFE2` (cream) |
+| `--line` | `#1D2B4A` (navy ink) | `#1F3B2D` (forest ink) |
+| `--text` | `#1D2B4A` | `#1F3B2D` |
+| `--text-dim` | `#56607A` | `#526A5C` |
+| `--accent` | `#C23A26` (signal red) | `#2E7A3D` (leaf green) |
+| `--accent-2` | `#B07612` (dark mustard) | `#A8740F` (dark gold) |
+| `--good` | `#2E7D4F` | `#2F6FA0` (water blue) |
+| `--danger` | `#B3261E` | `#A4452C` (rust) |
+| `--enemy` | `#6B4C9A` (the Unbent) | `#6F737B` (the Blight) |
+| Radius | 6 px | 10 px |
+| Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 220 ms |
+| Glow | Flat printed offset, `0 3px 0` navy | Flat printed offset, `0 3px 0` forest |
+| Headings | Inter 700 | Inter 700 |
 
-Verdant's column is the original dark draft; it moves to the same paper-and-ink approach in
-Step 7. Illustration style, palette and prompts: `docs/ART.md`.
+Both packs use the paper-and-ink approach. Contrast on white: Verdant text 11:1, dim text
+5.7:1, white on leaf green 5.3:1. Illustration style, palette and prompts: `docs/ART.md`.
 
 | Token | Shared value |
 |---|---|
@@ -119,10 +120,10 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 
 | Act | Scene |
 |---|---|
-| 1 | Cross-section of the vault: racks of sprouts under grow lights, a water tank whose level tracks water held, a hatch at the right. Beyond the glass, a grey valley with settlement lights (one per beacon level). Planted sprouts add green to the valley floor from the vault outward. The sky tint and light angle follow the season; snow falls in winter. |
-| 2 | A rotating grey-white planet. Each restored biome blooms from its centre in its own palette (tundra pale green, desert ochre with green veins, reef turquoise). Clouds appear after biome 3, rivers after biome 6. The night side shows settlement lights. |
-| 3 | A star map of grey points. Arks are gold motes. Reached worlds turn green; Wild Worlds turn green with a different hue and a slow shimmer. Blight is a grey haze at the edges. |
-| End | One tree, drawn large, under a sky of green points. During the Letting Go the panels fade but the scene keeps growing. |
+| 1 | A generated vault hall (`plate_vault`): concrete, five hanging lamps, a long window on the right. Grow Racks are drawn on the empty floor in three rows (up to 15), sprouts on their trays taller as the canopy grows; Hydro Towers rise under the lamps. The window takes the season's colour (leaf, gold, rust, ice) and each beacon is a gold light on the far ridge. Germinating throws small green leaves from the floor. |
+| 2 | A turning flat-printed globe over a night plate (`plate_thaw`), white with ice. Biome k turns green (seas blue) as the ice melted passes k / 12. Mirror Arrays ring the globe in gold; machines are cream dots. A light shortfall flickers the globe; winter darkens the night side. |
+| 3 | Over a deep-space plate (`plate_sowing`): a star map that zooms out in steps as the reached share grows. Living worlds are green stars, some gold; arks are cream sparks on the frontier, Wild Worlds gold, the Blight grey. A front in progress flashes rust. |
+| End | A white page, a line of soil and one sprout, swaying. After Let It Grow Wild the last litre of water is shown until the sprout is planted. |
 
 ### Screen: Research map
 

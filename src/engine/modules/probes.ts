@@ -49,8 +49,10 @@ export interface ProbesConfig {
     cost: DecimalSource;
     currency: string;
   }[];
-  /** Independent growth of the drifted/enemy population per second. */
+  /** Independent growth of the enemy population per second. */
   enemyGrowth?(s: GameState, alive: Decimal): DecimalSource;
+  /** Resource the enemy grows into. Defaults to `drifted` (drift and enemy are one population). */
+  enemy?: string;
   lostStats: { hazard: string; drift: string; battle: string };
   unlocked(s: GameState): boolean;
 }
@@ -130,7 +132,8 @@ export function probes(config: ProbesConfig): SystemModule & {
       if (!config.unlocked(s)) return;
       const st = slice(s);
       let n = res(s, config.population);
-      if (config.enemyGrowth) addRes(s, config.drifted, D(config.enemyGrowth(s, n)).mul(dt));
+      if (config.enemyGrowth)
+        addRes(s, config.enemy ?? config.drifted, D(config.enemyGrowth(s, n)).mul(dt));
       if (n.lte(0)) return;
       const lv = levels(s);
 

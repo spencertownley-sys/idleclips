@@ -287,8 +287,8 @@ export type WidgetDef = (
   | { kind: 'buildcard'; label: string }
   | { kind: 'minigame'; game: 'market' | 'tournament' | 'resonance' }
   | { kind: 'research' }
-  | { kind: 'probes' }
-  | { kind: 'battle' }
+  | { kind: 'probes'; id?: string }
+  | { kind: 'battle'; id?: string }
   | { kind: 'custom'; key: string }
 ) & {
   /** Only shown while this flag is set. */

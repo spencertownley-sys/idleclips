@@ -1,6 +1,7 @@
 import type { PackId, PrestigeDef, ThemeTokens } from '../engine/types';
 import { clipsPrestige } from './clips/prestige';
 import { clipsTheme } from './clips/theme';
+import { verdantPrestige } from './verdant/prestige';
 import { verdantTheme } from './verdant/theme';
 
 /** Light-weight launcher entries. The packs themselves are lazy-loaded by route. */
@@ -37,5 +38,6 @@ export const games: GameEntry[] = [
     acts: ['The Vault', 'The Thaw', 'The Sowing', 'The Question'],
     prestigeName: 'Heirlooms',
     achievementCount: 28,
+    prestige: verdantPrestige,
   },
 ];

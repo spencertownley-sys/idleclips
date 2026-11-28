@@ -55,7 +55,7 @@ One dial from 0% (plant everything) to 100% (share everything). Default 50%.
 | Shared | `leaving * dial`, up to Need. Sprouts above Need stay in the nursery. |
 | Planted | `leaving * (1 - dial)`, added to `canopy` |
 | Need | `0.07 * (3.2 * beaconMult * needMult) ^ 2.15 * seasonTrade` sprouts per second |
-| Beacon multiplier | `1.1 ^ (beaconLevel - 1) * beaconEffect` |
+| Beacon multiplier | `1.25 ^ (beaconLevel - 1) * beaconEffect` |
 | Supplies earned | `shared * 0.25 * biodiversity` |
 
 The dial card shows two live projections side by side: supplies per minute at the current
@@ -66,7 +66,7 @@ setting, and growth multiplier in 5 minutes at the current setting.
 | Quantity | Formula |
 |---|---|
 | Water run | 1,000 L, multiplied by water upgrades |
-| Run cost | `ceil(base + 6 * sin(t / 7))` supplies, base 20, +0.05 per run, easing back toward 15 |
+| Run cost | `ceil(base + 6 * sin(t / 7))` supplies, base 40, +0.05 per run, easing back toward 32 |
 | Season | Summer raises run cost by 25% |
 | Standing run | After `v_standing_run`: a run is bought automatically at 0 L |
 
@@ -114,7 +114,7 @@ The intended play: plant in spring, share in autumn, think in winter.
 | Quantity | Formula |
 |---|---|
 | Capacity | `rings * 1,000` |
-| Regeneration | `10 * roots * seasonSap` per second |
+| Regeneration | `13 * roots * seasonSap` per second |
 | Overflow | Sap above capacity (from the Sunwell) decays at 5% per second after 8 s |
 
 ### 4.3 Dreams
@@ -123,7 +123,7 @@ Off until `v_dreaming`. Accrue only while sap is at capacity.
 
 | Quantity | Formula |
 |---|---|
-| Rate | `(log10(roots) * roots ^ 1.1 + roots - 1) / 4 * (1 + 0.1 * heirloomDreams)` per second |
+| Rate | `(log10(roots) * roots ^ 1.1 + roots - 1) / 3 * (1 + 0.1 * heirloomDreams)` per second |
 
 ### 4.4 Species Library
 
@@ -242,7 +242,7 @@ reach: 3 x 10^55 units.
 |---|---|
 | Sail | Multiplies Chart |
 | Chart | Barren matter reached: `n * 1.75e20 * sail * chart` |
-| Budding | New arks: `n * 0.005 * budding`, each costing the launch price |
+| Budding | New arks: `n * 0.0025 * budding`, each costing the launch price |
 | Hull | Lost in transit: `n * 1 / (3 * hull ^ 1.6 + 1)`, halved by `v_bark_hulls` |
 | Gardeners | Builds Thaw Engines and Soil Crawlers at `n * 0.0002 * gardeners` each, and Groves at `n * 0.0001 * gardeners` |
 | Resolve | Strength against the Blight. Locked until `v_resolve`. |
@@ -305,7 +305,7 @@ points. A chain of nodes appears, each costing 1 sap:
 | 2 | `v_root_mist` | Root Mist | 2,500 sap | #1 owned | Grow Racks x 1.5 |
 | 3 | `v_light_recipes` | Light Recipes | 5,000 sap | #2 owned | Grow Racks x 1.75 |
 | 4 | `v_companions` | Companion Planting | 6,000 sap | #31 owned | Grow Racks x 6 |
-| 5 | `v_hydro_towers` | Hydro Towers | 12,000 sap | 75 Grow Racks | Unlocks the Hydro Tower |
+| 5 | `v_hydro_towers` | Hydro Towers | 16,000 sap | 75 Grow Racks | Unlocks the Hydro Tower |
 | 6 | `v_tower_pumps` | Tower Pumps | 14,000 sap | #5 owned | Hydro Towers x 1.25 |
 | 7 | `v_stacked_trays` | Stacked Trays | 17,000 sap | #6 owned | Hydro Towers x 1.5 |
 | 8 | `v_night_bloom` | Night Bloom | 19,500 sap | #7 owned | Hydro Towers x 2 |
@@ -359,7 +359,7 @@ points. A chain of nodes appears, each costing 1 sap:
 | 36 | `v_long_truce` | The Long Truce | 30,000 sap, 15,000 al | #34 owned | +12 goodwill |
 | 37 | `v_winter_stores` | Winter Stores | 50,000 sap, 4,500 al | #34 owned | +15 goodwill |
 | 38 | `v_school` | A School | 20,000 sap | #34 owned | +20 goodwill |
-| 39 | `v_festival` | Harvest Festival | 500,000 supplies, doubling | Goodwill 85 to 99 | +1 goodwill. Repeatable. |
+| 39 | `v_festival` | Harvest Festival | 250,000 supplies, doubling | Goodwill 85 to 99 | +1 goodwill. Repeatable. |
 | 40 | `v_open_doors` | Open the Doors | 100 goodwill | Goodwill >= 100 | Ends Act 1 |
 
 ### 9.6 Act 2
@@ -452,6 +452,12 @@ points. A chain of nodes appears, each costing 1 sap:
 
 ## 12. Balance targets
 
+The simulator (`npm run sim:verdant`) plays the game with a simple idle policy and must land
+inside these bands. It germinates twice a second until 3 Grow Racks run, shares Need plus 20
+dial points and plants the rest (all share when water runs low), keeps the price of a water
+run in hand, builds racks only while output stays under 3 x Need, takes the first option at
+every prompt, and does not play the Sunwell.
+
 | Checkpoint | Target time from start |
 |---|---|
 | First Grow Rack | 0:45 to 1:15 |
@@ -463,6 +469,18 @@ points. A chain of nodes appears, each costing 1 sap:
 
 The simulation must also show that the supplies-maximizing dial setting in autumn is at
 least 20 points higher than in spring.
+
+The sweep is sampled every 30 s through Act 1: for the vault as it stands, the smallest dial
+that shares all of Need is found for spring and for autumn, and the median difference must
+be at least 20 points.
+
+Tuned values (seed 1): first Grow Rack 0:50, Mind panel 6:22, Library 15:32, end of Act 1
+1:36, end of Act 2 2:37, every world alive 4:16; dial sweep median 20 points (25 on seeds 2
+and 3). Tuning changed seven numbers from the first draft: water run base 40 easing to 32
+(was 20 and 15, so water caps output at a few times Need), beacon growth 1.25 (was 1.1;
+Verdant has no price lever, so beacons carry Need), sap regeneration 13 per root (was 10),
+dreams divisor 3 (was 4), Hydro Towers 16,000 sap (was 12,000), Harvest Festival from
+250,000 supplies (was 500,000), and ark budding 0.0025 (was 0.005).
 
 ## 13. Engine module map
 

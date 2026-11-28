@@ -4,6 +4,8 @@ import type { Engine, GameState, Snapshot } from '../types';
 export interface Policy {
   interval: number;
   act(engine: Engine, snap: Snapshot): void;
+  /** Extra pass/fail checks the policy measured along the way (e.g. a dial sweep). */
+  report?(): { lines: string[]; passed: boolean };
 }
 
 export interface Checkpoint {
