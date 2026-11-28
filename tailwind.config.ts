@@ -1,21 +1,25 @@
 import type { Config } from 'tailwindcss';
 
+/** Theme colour from a CSS variable, with Tailwind opacity modifiers (`bg-accent/20`) working. */
+const v = (name: string) =>
+  `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        panel: 'var(--panel)',
-        raised: 'var(--panel-raised)',
-        line: 'var(--line)',
-        ink: 'var(--text)',
-        dim: 'var(--text-dim)',
-        accent: 'var(--accent)',
-        accent2: 'var(--accent-2)',
-        good: 'var(--good)',
-        danger: 'var(--danger)',
-        enemy: 'var(--enemy)',
+        bg: v('--bg'),
+        panel: v('--panel'),
+        raised: v('--panel-raised'),
+        line: v('--line'),
+        ink: v('--text'),
+        dim: v('--text-dim'),
+        accent: v('--accent'),
+        accent2: v('--accent-2'),
+        good: v('--good'),
+        danger: v('--danger'),
+        enemy: v('--enemy'),
       },
       borderRadius: { theme: 'var(--radius)' },
       boxShadow: { glow: 'var(--glow)' },

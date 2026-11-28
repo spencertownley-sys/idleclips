@@ -1,0 +1,245 @@
+import { create } from 'zustand';
+import type { Action, ActionResult, Engine, LogTone, Settings, Snapshot } from '../engine/types';
+import {
+  browserStorage,
+  defaultSettings,
+  readSettings,
+  writeSettings,
+} from '../engine/save/storage';
+import type { GameBundle } from './bundle';
+
+export interface ToastItem {
+  id: number;
+  text: string;
+  detail?: string;
+  tone: LogTone | 'trophy' | 'error';
+  ttl: number;
+}
+
+export type Overlay = null | 'settings' | 'achievements';
+
+export interface ConfirmRequest {
+  title: string;
+  body?: string;
+  confirmLabel: string;
+  danger?: boolean;
+  onConfirm(): void;
+}
+
+export interface UiState {
+  bundle: GameBundle | null;
+  snap: Snapshot | null;
+  settings: Settings;
+  toasts: ToastItem[];
+  /** Phone bottom tab. */
+  tab: 'make' | 'research' | 'mind' | 'more';
+  /** Desktop lower-deck tab. */
+  deck: string;
+  /** Tabs holding a panel the player has not looked at yet. */
+  dots: Record<string, boolean>;
+  overlay: Overlay;
+  confirm: ConfirmRequest | null;
+  transition: { key: number; title: string; subtitle: string } | null;
+  savedAt: number;
+  /** Polite announcements for screen readers. */
+  announcement: string;
+  /** Debug speed multiplier. */
+  speed: number;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+export const useUi = create<UiState>(() => ({
+  bundle: null,
+  snap: null,
+  settings:
+    typeof window === 'undefined'
+      ? defaultSettings()
+      : readSettings(browserStorage(), prefersReducedMotion()),
+  toasts: [],
+  tab: 'make',
+  deck: 'research',
+  dots: {},
+  overlay: null,
+  confirm: null,
+  transition: null,
+  savedAt: 0,
+  announcement: '',
+  speed: 1,
+}));
+
+let engine: Engine | null = null;
+let toastId = 0;
+
+export function getEngine(): Engine | null {
+  return engine;
+}
+
+/** Dispatches a player action to the bound engine. */
+export function act(action: Action): ActionResult {
+  if (!engine) return { ok: false, reason: 'invalid' };
+  return engine.dispatch(action);
+}
+
+export function toast(text: string, tone: ToastItem['tone'] = 'info', detail?: string): void {
+  const item: ToastItem = {
+    id: ++toastId,
+    text,
+    detail,
+    tone,
+    ttl: tone === 'trophy' ? 5000 : 3200,
+  };
+  useUi.setState((s) => ({ toasts: [...s.toasts.slice(-3), item] }));
+  setTimeout(() => dismissToast(item.id), item.ttl);
+}
+
+export function dismissToast(id: number): void {
+  useUi.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
+}
+
+export function updateSettings(patch: Partial<Settings>): void {
+  const settings = { ...useUi.getState().settings, ...patch };
+  useUi.setState({ settings });
+  writeSettings(browserStorage(), settings);
+}
+
+export function setTab(tab: UiState['tab']): void {
+  useUi.setState((s) => ({ tab, dots: { ...s.dots, [tab]: false } }));
+}
+
+export function setDeck(deck: string): void {
+  useUi.setState((s) => ({ deck, dots: { ...s.dots, [deck]: false } }));
+}
+
+export function setOverlay(overlay: Overlay): void {
+  useUi.setState({ overlay });
+}
+
+export function askConfirm(request: ConfirmRequest | null): void {
+  useUi.setState({ confirm: request });
+}
+
+/** Upgrade ids already confirmed this session, so a big spend only asks once. */
+const confirmed = new Set<string>();
+
+/**
+ * Buys a research node or failsafe. Asks first when the node is flagged `confirm`, or when the
+ * big-spend setting is on and it would take more than half of a precious resource.
+ */
+export function buyUpgrade(id: string): void {
+  const { bundle, snap, settings } = useUi.getState();
+  if (!bundle || !snap) return;
+  const def =
+    bundle.pack.upgrades.find((u) => u.id === id) ?? bundle.pack.failsafes.find((u) => u.id === id);
+  const view = snap.upgrades[id];
+  if (!def || !view) return;
+  const buy = () => {
+    const result = act({ type: 'buyUpgrade', id });
+    if (!result.ok && result.reason === 'cannot_afford')
+      toast('Not enough to buy that yet.', 'warn');
+  };
+  let question: string | undefined;
+  if (def.confirm) question = `${def.name}?`;
+  else if (settings.confirmBigSpends && !confirmed.has(id)) {
+    for (const c of view.cost) {
+      const res = bundle.pack.resources.find((r) => r.id === c.resource);
+      const have = Number(snap.resources[c.resource]?.amount ?? 0);
+      if (res?.precious && Number(c.amount) > have * 0.5 && Number(c.amount) <= have) {
+        question = `Spend ${Number(c.amount).toLocaleString('en-US')} ${res.name.toLowerCase()}?`;
+        break;
+      }
+    }
+  }
+  if (!question || view.state !== 'affordable') {
+    buy();
+    return;
+  }
+  askConfirm({
+    title: question,
+    body: def.description,
+    confirmLabel: def.name,
+    onConfirm: () => {
+      confirmed.add(id);
+      buy();
+    },
+  });
+}
+
+export function setSpeed(speed: 1 | 10 | 100): void {
+  engine?.setSpeed(speed);
+  useUi.setState({ speed });
+}
+
+/**
+ * Binds an engine to the store: snapshots arrive at 10 Hz, bus events become toasts, tab dots,
+ * act transitions and announcements. Returns the unbind function.
+ */
+export function bindEngine(next: Engine, bundle: GameBundle): () => void {
+  engine = next;
+  const pack = bundle.pack;
+  useUi.setState({
+    bundle,
+    snap: next.snapshot(),
+    toasts: [],
+    tab: 'make',
+    deck: 'research',
+    dots: {},
+    overlay: null,
+    transition: null,
+    speed: 1,
+  });
+  const offs = [
+    next.subscribe((snap) => useUi.setState({ snap })),
+    next.on('unlocked', ({ panel }) => {
+      const def = pack.panels.find((p) => p.id === panel);
+      if (!def) return;
+      useUi.setState((s) => {
+        const dots = { ...s.dots };
+        if (def.tab !== 'make' && s.deck !== def.tab) dots[def.tab] = true;
+        const phoneTab = def.tab === 'games' || def.tab === 'build' ? 'more' : def.tab;
+        if (s.tab !== phoneTab) dots[phoneTab] = true;
+        return { dots, announcement: `${def.title} panel available` };
+      });
+    }),
+    next.on('achievement', ({ id }) => {
+      const def = pack.achievements.find((a) => a.id === id);
+      if (!def) return;
+      toast(def.name, 'trophy', def.description);
+      useUi.setState({ announcement: `Achievement: ${def.name}` });
+    }),
+    next.on('log', ({ text }) => useUi.setState({ announcement: text })),
+    next.on('actChanged', ({ to }) => {
+      const def = pack.acts.find((a) => a.id === to);
+      useUi.setState((s) => ({
+        transition: {
+          key: (s.transition?.key ?? 0) + 1,
+          title: def?.name ?? '',
+          subtitle: pack.text[`act.${to}.subtitle`] ?? '',
+        },
+      }));
+    }),
+    next.on('saved', ({ at }) => useUi.setState({ savedAt: at })),
+    next.on('error', ({ message }) => toast(message, 'error')),
+    next.on('reset', () => useUi.setState({ snap: next.snapshot(), dots: {}, toasts: [] })),
+  ];
+  const onHide = () => {
+    if (document.hidden) next.save();
+  };
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('pagehide', onHide);
+  next.start();
+  return () => {
+    next.stop();
+    next.save();
+    for (const off of offs) off();
+    document.removeEventListener('visibilitychange', onHide);
+    window.removeEventListener('pagehide', onHide);
+    if (engine === next) engine = null;
+    useUi.setState({ bundle: null, snap: null });
+  };
+}

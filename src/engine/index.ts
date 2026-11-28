@@ -162,6 +162,8 @@ export function createEngine(pack: GamePack, opts: EngineOptions & { env?: LoopE
       };
     }
     snapshotBuyables(state, pack.buyables, out);
+    const bulk = core(state).bulk;
+    for (const panel of Object.keys(bulk)) out.values[`bulk.${panel}`] = bulk[panel];
     for (const m of pack.systems) {
       try {
         m.snapshot?.(state, out, ctx);

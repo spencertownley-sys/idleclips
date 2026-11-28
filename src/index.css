@@ -99,3 +99,33 @@ button {
   transition-duration: 120ms !important;
   transition-property: opacity, color, background-color, border-color !important;
 }
+
+/* Dial (range input) */
+.dial::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--line) var(--pct, 50%));
+}
+.dial::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--line) var(--pct, 50%));
+}
+.dial::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--panel-raised);
+  box-shadow: var(--glow);
+}
+.dial::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--panel-raised);
+  box-shadow: var(--glow);
+}

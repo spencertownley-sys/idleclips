@@ -132,6 +132,8 @@ export interface ResourceDef {
   acts: number[]; // acts where it is shown
   format?: 'int' | 'money' | 'percent';
   unit?: string;
+  /** Spending more than half of this asks for confirmation when the setting is on. */
+  precious?: boolean;
 }
 
 export interface BuyableDef {
@@ -255,20 +257,31 @@ export type WidgetDef = (
       outcomes?: { id: string; label: string; format: ValueFormat; suffix?: string }[];
     }
   | { kind: 'spark'; id: string; label: string }
-  | { kind: 'buy'; id: string }
+  | { kind: 'buy'; id: string; label?: string }
   | { kind: 'bulk' }
   | { kind: 'toggle'; id: string; label: string }
-  | { kind: 'meter'; id: string; label: string; tone?: 'accent' | 'good' | 'danger' }
-  | { kind: 'allocate'; stat: string; label: string; hint: string }
+  | {
+      kind: 'meter';
+      id: string;
+      label: string;
+      tone?: 'accent' | 'good' | 'danger';
+      /** Resource whose amount and cap caption the bar. */
+      resource?: string;
+      /** Value id for fill beyond 100%. */
+      overId?: string;
+    }
+  | { kind: 'allocate'; stat: string; label: string; hint: string; pointsId: string }
+  | { kind: 'points'; id: string; label: string }
   | { kind: 'buildcard'; label: string }
   | { kind: 'minigame'; game: 'market' | 'tournament' | 'resonance' }
+  | { kind: 'research' }
   | { kind: 'custom'; key: string }
 ) & {
   /** Only shown while this flag is set. */
   flag?: string;
 };
 
-export type TabId = 'make' | 'mind' | 'games';
+export type TabId = 'make' | 'research' | 'mind' | 'games' | 'build';
 
 export interface PanelDef {
   id: string;

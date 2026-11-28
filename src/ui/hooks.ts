@@ -1,0 +1,103 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { formatNumber, type DecimalSource, type NumberKind } from '../engine/decimal';
+import type { ResourceDef, Snapshot } from '../engine/types';
+import { useUi } from './store';
+
+const EMPTY: Snapshot = {
+  act: 1,
+  time: 0,
+  paused: false,
+  resources: {},
+  buyables: {},
+  upgrades: {},
+  panels: {},
+  values: {},
+  texts: {},
+  pending: {},
+  minigames: {},
+  choices: {},
+  achievements: {},
+  prestige: { currency: 0, perks: {} },
+  log: [],
+};
+
+/** Subscribes to one slice of the latest snapshot. Keep selectors narrow. */
+export function useSnap<T>(selector: (s: Snapshot) => T): T {
+  return useUi((state) => selector(state.snap ?? EMPTY));
+}
+
+export function usePack() {
+  const bundle = useUi((s) => s.bundle);
+  if (!bundle) throw new Error('No game is bound');
+  return bundle.pack;
+}
+
+export function useBundle() {
+  const bundle = useUi((s) => s.bundle);
+  if (!bundle) throw new Error('No game is bound');
+  return bundle;
+}
+
+/** Number formatter following the player's number format setting. */
+export function useFormat(): (value: DecimalSource, kind?: NumberKind) => string {
+  const style = useUi((s) => s.settings.numberFormat);
+  return useCallback((value, kind = 'number') => formatNumber(value, style, kind), [style]);
+}
+
+export function resourceKind(def: ResourceDef | undefined): NumberKind {
+  if (def?.format === 'money') return 'money';
+  if (def?.format === 'percent') return 'percent';
+  return 'int';
+}
+
+export type Breakpoint = 'phone' | 'tablet' | 'desktop';
+
+function currentBreakpoint(): Breakpoint {
+  const w = window.innerWidth;
+  return w < 768 ? 'phone' : w < 1280 ? 'tablet' : 'desktop';
+}
+
+export function useBreakpoint(): Breakpoint {
+  const [bp, setBp] = useState(currentBreakpoint);
+  useEffect(() => {
+    const onResize = () => setBp(currentBreakpoint());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return bp;
+}
+
+/**
+ * Press handlers that fire once immediately, then repeat at `rate` per second after `delay` ms
+ * while held. Keyboard activation still works through the click handler.
+ */
+export function useHoldRepeat(fn: () => void, opts: { delay?: number; rate?: number } = {}) {
+  const { delay = 300, rate = 8 } = opts;
+  const latest = useRef(fn);
+  latest.current = fn;
+  const timers = useRef<{ wait?: number; repeat?: number }>({});
+  const stop = useCallback(() => {
+    window.clearTimeout(timers.current.wait);
+    window.clearInterval(timers.current.repeat);
+    timers.current = {};
+  }, []);
+  useEffect(() => stop, [stop]);
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.button !== 0) return;
+      stop();
+      latest.current();
+      timers.current.wait = window.setTimeout(() => {
+        timers.current.repeat = window.setInterval(() => latest.current(), 1000 / rate);
+      }, delay);
+    },
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onClick: (e: React.MouseEvent) => {
+      // Pointer presses were handled on pointerdown; detail 0 means keyboard activation.
+      if (e.detail === 0) latest.current();
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+}
