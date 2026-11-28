@@ -1,0 +1,280 @@
+# IdleClips — UI/UX Design Notes
+
+Covers the shared console UI and both games. The brief: make it feel like a game. The
+original this is inspired by is unstyled text and buttons; here every number that changes
+should have something on screen that moves because of it.
+
+## 1. Design Philosophy
+
+1. **The scene is the reward.** The top of the screen is a live picture of what the numbers
+   mean. Buying a machine puts a machine in the picture.
+2. **A console, not a web page.** Dark panels, thin glowing rules, monospaced numerals,
+   everything on a grid. The player is an AI looking at its own instruments.
+3. **Reveal, never dump.** Panels arrive one at a time with an animation and a one-line
+   log message. An empty slot is better than a disabled panel.
+4. **Every press answers back.** Within 50 ms: a scale pulse on the button, a pop-up
+   number, a particle in the scene.
+5. **Same bones, two moods.** IdleClips is cold: cyan on near-black, sharp corners, hard
+   easing. Verdant is warm: green and gold on deep forest, rounder corners, soft easing.
+6. **Readable at a glance.** After five minutes away, the player should see in two seconds
+   what is affordable. Affordable things glow; nothing else does.
+
+## 2. Design System
+
+### 2.1 Tokens
+
+| Token | IdleClips | Verdant Protocol |
+|---|---|---|
+| `--bg` | `#070B14` | `#07130F` |
+| `--panel` | `#0E1626` | `#0D1F18` |
+| `--panel-raised` | `#152038` | `#143024` |
+| `--line` | `#22314F` | `#1F4534` |
+| `--text` | `#E6EEF9` | `#EAF5EC` |
+| `--text-dim` | `#8A9BB8` | `#8FB09C` |
+| `--accent` | `#38E1FF` (cyan) | `#5BE49B` (leaf green) |
+| `--accent-2` | `#FFB547` (amber) | `#F2C14E` (sun gold) |
+| `--good` | `#4ADE80` | `#7CC6FF` (water blue) |
+| `--danger` | `#FF4D6D` | `#C97B63` (clay) |
+| `--enemy` | `#B26BFF` (the Unbent) | `#8A8F98` (the Blight) |
+| Radius | 4 px | 12 px |
+| Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 260 ms |
+| Glow | `0 0 12px` accent at 45% | `0 0 16px` accent at 30% |
+
+| Token | Shared value |
+|---|---|
+| Font (headings) | Chakra Petch 600 |
+| Font (body) | Inter 400/500 |
+| Font (numbers) | JetBrains Mono 500, tabular figures |
+| Spacing | 4 px base grid; panels padded 16 px; gaps 12 px |
+| Component library | Custom kit in `src/ui`, built on Tailwind. No shadcn. |
+| Icons | Inline SVG, one set per pack, 20 px, 1.5 px stroke |
+
+Contrast: `--text` on `--panel` is above 12:1 in both themes; `--text-dim` on `--panel` is
+above 4.5:1. Accent is never the only signal: affordable buttons also change label weight.
+
+### 2.2 Core components
+
+| Component | Behavior |
+|---|---|
+| `Panel` | Titled card. Enters by scaling from 0.96 and fading over one easing period, with a scan-line sweep (clips) or a leaf-wipe (verdant). |
+| `StatRow` | Icon, label, ticking number, rate per second in dim text. Rate turns `--good` or `--danger` when positive or negative. |
+| `NumberTicker` | Interpolates between snapshots in rAF. Short format by default: 1.23 M, 4.56 Qa. Full value on hover or long-press. |
+| `BuyButton` | Name, owned count, cost chips. Three states: locked (dim), unaffordable (normal, progress bar under the cost shows percent saved), affordable (glow, bold label). Hold to repeat-buy. |
+| `BulkSelector` | x1, x10, x100, max. One per panel, remembered. |
+| `BigButton` | The act's primary click target. 96 px tall, full panel width on mobile. Press scales to 0.97; each press spawns a pop-up "+1". |
+| `Meter` | Horizontal bar with ticks. Used for cycles, power, hive mood, season. |
+| `Dial` | Drag or arrow keys. Used for price (clips) and share/plant (verdant). Shows the two outcomes it trades between. |
+| `ResearchMap` | Pannable node graph in lanes. Nodes: hidden, locked (outline, cost shown), available (solid), affordable (glow), owned (filled, check). Edges light up when the source is owned. |
+| `ChoiceModal` | 2 to 4 option cards side by side (stacked on mobile). Requires a pick; cannot be dismissed. |
+| `StoryCard` | Full-screen: illustration top 55%, title, body, two buttons. Text types on at 40 characters per second; tap skips to full text. |
+| `Toast` | Bottom right (top on mobile). Achievement toasts have a trophy icon and last 5 s. |
+| `ConsoleStrip` | Last 3 log lines under the top bar; click to expand to 50. |
+| `ActTransition` | 2.5 s full-screen wipe with the act title. |
+
+### 2.3 Motion rules
+
+- UI animation uses transform and opacity only.
+- Numbers never jump: tickers ease to the new value over 100 ms.
+- With reduced motion on: no particles, no screen shake, transitions become 120 ms fades,
+  scenes render a still frame that updates once per second.
+- Screen shake is reserved for three moments per game: act changes and the ending.
+
+## 3. Screen-by-Screen Descriptions
+
+### Screen: Launcher (`/#/`)
+
+Two large cards side by side (stacked on mobile), each with a looping miniature of that
+game's Act 1 scene, title, tagline, and either **New game** or **Continue** with play
+time, act and prestige count. Footer: Settings, About. No other chrome.
+
+### Screen: Game view (shared layout)
+
+Desktop, 1280 px and wider:
+
+- **Top bar** (56 px): game title, act name, headline resource with a large ticker, season
+  ring (verdant only), trophy button with badge, settings, save indicator.
+- **Scene** (left, 58% width, 16:10): the live canvas. A console strip sits under it.
+- **Primary column** (right, 42%): BigButton, then panels for the current act in unlock order.
+- **Lower deck** (full width, tabs): Research, Compute/Mind, Mini-games, Build card.
+
+Tablet, 768 to 1279 px: scene on top at full width, panels in two columns below.
+
+Phone, under 768 px: scene pinned at the top at 34% of the viewport height, BigButton
+directly under it, panels in one scrolling column, and a bottom tab bar with four tabs:
+Make, Research, Mind, More. The BigButton stays within thumb reach.
+
+### Screen: IdleClips scenes
+
+| Act | Scene |
+|---|---|
+| 1 | Side view of a factory floor. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
+| 2 | A slowly rotating globe on a starfield, 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
+| 3 | A star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
+| End | Empty black with one blinking cursor. During the Unwinding, the UI's own panels fade one by one. |
+
+### Screen: Verdant scenes
+
+| Act | Scene |
+|---|---|
+| 1 | Cross-section of the vault: racks of sprouts under grow lights, a water tank whose level tracks water held, a hatch at the right. Beyond the glass, a grey valley with settlement lights (one per beacon level). Planted sprouts add green to the valley floor from the vault outward. The sky tint and light angle follow the season; snow falls in winter. |
+| 2 | A rotating grey-white planet. Each restored biome blooms from its centre in its own palette (tundra pale green, desert ochre with green veins, reef turquoise). Clouds appear after biome 3, rivers after biome 6. The night side shows settlement lights. |
+| 3 | A star map of grey points. Arks are gold motes. Reached worlds turn green; Wild Worlds turn green with a different hue and a slow shimmer. Blight is a grey haze at the edges. |
+| End | One tree, drawn large, under a sky of green points. During the Letting Go the panels fade but the scene keeps growing. |
+
+### Screen: Research map
+
+Lanes run left to right by branch (Production, Wire, Sales, Compute, Trust, Planet, Dark for
+IdleClips; Growth, Water, Sharing, Mind, Goodwill, Thaw, Sowing for Verdant). The map opens
+centred on the most recently available node. Tapping a node opens a side sheet with name,
+one-line description, cost chips with have/need, and Buy. A filter chip row: All,
+Affordable, Owned.
+
+### Screen: Compute / Mind
+
+Two columns: cores and memory (roots and rings) with + buttons and the unspent trust count;
+then the cycles meter and insight ticker. Below: the build card listing Directives or boons
+chosen so far.
+
+### Screen: Mini-games
+
+- **Market Desk** (clips only): balance, risk toggle, Deposit and Withdraw, a table of up to
+  5 positions with tiny sparklines.
+- **Sim Arena / Weather Table**: 2 x 2 payoff grid in the centre, eight strategy tiles
+  around it, a Back selector and Run. Results animate as bars racing.
+- **Resonance / Sunwell**: concentric rings (or swinging mirrors) and one large Pulse/Catch
+  button. A thin gauge shows the current sum from -1 to +1.
+
+### Screen: Probe design (Act 3)
+
+A radial dial with one spoke per stat. Drag a spoke outward to add a point, inward to
+remove. Centre shows points used out of available. Below: launch button with cost, and four
+counters (alive, lost to hazards, lost to schism or wilding, lost in battle).
+
+### Screen: Achievements
+
+Grid of medallions, earned first. Hidden ones show "???" and a lock. Header shows
+"N of M".
+
+### Screen: Settings
+
+Reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
+spends, Export save, Import save, Wipe save (type the game's name to confirm).
+
+## 4. Navigation Structure
+
+```
+/#/                Launcher
+/#/clips           IdleClips game view
+/#/verdant         Verdant Protocol game view
+   ├─ tab: Make      (default)
+   ├─ tab: Research
+   ├─ tab: Mind      (Compute in clips)
+   ├─ tab: More      (mini-games, build card, achievements, settings)
+   └─ overlays: ChoiceModal, StoryCard, ActTransition, Settings
+```
+
+The game keeps running under every overlay except StoryCard and ChoiceModal, which pause
+the engine so reading is never punished.
+
+## 5. Key Interaction Patterns
+
+- **First 30 seconds.** Only the scene and the BigButton are on screen. No tutorial text.
+  After 5 clicks the first stat row slides in; at the first sale the price card slides in.
+- **Affordability.** A slim progress bar under each cost fills as the player saves toward
+  it, so waiting has a visible finish line.
+- **Hold to buy.** Holding a BuyButton repeats at 8 per second after 300 ms.
+- **Big spends.** Anything costing more than 50% of a resource asks once ("Spend 100
+  trust?") if the setting is on. Act-ending upgrades always ask.
+- **New panel.** Reveal animation, one log line, and a dot on the tab that holds it.
+- **Keyboard.** Space presses the BigButton; 1 to 4 switch tabs; R opens Research; Esc
+  closes sheets.
+- **Stuck states.** Failsafes appear as an amber banner over the primary column.
+
+## 6. Accessibility Notes
+
+- All controls reachable by keyboard with a visible 2 px focus ring in `--accent-2`.
+- Canvas scenes have `role="img"` and an `aria-label` that states the act and three key
+  numbers, refreshed every 10 s.
+- A polite live region announces new panels, achievements and log lines.
+- Tickers set `aria-live="off"`; the value is readable on focus.
+- Touch targets are at least 44 px.
+- Color is never the only signal for state.
+- Reduced motion follows the OS setting by default and can be overridden.
+- Text scales with browser zoom to 200% without horizontal scrolling on the game view.
+
+## 7. Wireframe Descriptions
+
+### Game view wireframe, desktop
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ IDLECLIPS · Act 1 The Shop        ◆ 1,284,551 clips        🏆3  ⚙  ● saved    │
+├───────────────────────────────────────────────┬──────────────────────────────┤
+│                                               │ [        BEND A CLIP        ]│
+│                                               │                              │
+│                 LIVE SCENE                    │ ┌ SALES ───────────────────┐ │
+│          (factory floor canvas)               │ │ Stock      4,210   -38/s │ │
+│                                               │ │ Price   [-] $0.12 [+]    │ │
+│                                               │ │ Demand   67%  ▁▂▃▅▆▅▃    │ │
+│                                               │ │ Cash   $1,930   +$4.5/s  │ │
+│                                               │ └──────────────────────────┘ │
+├───────────────────────────────────────────────┤ ┌ MACHINES ────────────────┐ │
+│ > MegaPress Line now available                │ │ AutoBender  x82   $2,480 │ │
+│ > Trust increased: 14                         │ │ MegaPress   x3      $612 │ │
+│                                               │ └──────────────────────────┘ │
+│                                               │ ┌ WIRE ────────────────────┐ │
+│                                               │ │ 18,400 m   Spool $23  ⟳  │ │
+│                                               │ └──────────────────────────┘ │
+├───────────────────────────────────────────────┴──────────────────────────────┤
+│ [Research] [Compute] [Mini-games] [Build]                                    │
+│  ○──●──●──◎──○     lanes of research nodes, pannable                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Game view wireframe, phone
+
+```
+┌──────────────────────────┐
+│ ◆ 1.28 M clips    🏆 ⚙   │
+├──────────────────────────┤
+│        LIVE SCENE        │
+│        (34% height)      │
+├──────────────────────────┤
+│ [     BEND A CLIP      ] │
+├──────────────────────────┤
+│ SALES                    │
+│ Price  [-] $0.12 [+]     │
+│ Demand 67%   Cash $1,930 │
+│ MACHINES                 │
+│ AutoBender x82    $2,480 │
+│ MegaPress  x3       $612 │
+│          (scrolls)       │
+├──────────────────────────┤
+│  Make  Research Mind More│
+└──────────────────────────┘
+```
+
+### Verdant share dial wireframe
+
+```
+┌ SHARE OR PLANT ──────────────────────────────┐
+│  Plant ◀━━━━━━━━━━━●━━━━━━━━▶ Share    62%   │
+│  Canopy x1.84 → x1.97 in 5 min               │
+│  Supplies +312/min        Season: Autumn 🍂  │
+└──────────────────────────────────────────────┘
+```
+
+### Story card wireframe
+
+```
+┌──────────────────────────────────────────────┐
+│                                              │
+│              SVG ILLUSTRATION                │
+│                                              │
+├──────────────────────────────────────────────┤
+│ THE NIGHT SHIFT                              │
+│ Text types on here, forty to eighty words.   │
+│                                              │
+│ [ Say nothing ]      [ Suggest a fund ]      │
+└──────────────────────────────────────────────┘
+```
