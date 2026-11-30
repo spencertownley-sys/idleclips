@@ -5,3 +5,4 @@ docs
 *.md
 test-results
 playwright-report
+dist-debug

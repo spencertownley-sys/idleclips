@@ -47,7 +47,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 ### UX
 
 - [ ] A new player makes a first machine in under 60 s with no instructions (test with 3 people, both) (needs people; the scripted player takes 0:50 in both games)
-- [ ] Full playthrough at x100 debug speed reaches both endings (both)
+- [x] Full playthrough at x100 debug speed reaches both endings (both) (`e2e/endings.spec.ts`, desktop and 390 x 844)
 - [x] Simulation hits every checkpoint band in GAME_DESIGN §12 (both) (seeds 1 to 3)
 - [x] No stretch longer than 8 minutes with nothing new to buy in the simulation log (both) (longest 4:34 IdleClips, 3:54 Verdant)
 - [x] Every failsafe can be triggered and resolves the stuck state (both)
