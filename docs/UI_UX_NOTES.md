@@ -8,14 +8,15 @@ should have something on screen that moves because of it.
 
 1. **The scene is the reward.** The top of the screen is a live picture of what the numbers
    mean. Buying a machine puts a machine in the picture.
-2. **A console, not a web page.** Dark panels, thin glowing rules, monospaced numerals,
+2. **A printed page with a live picture.** Plain white panels ruled in ink, monospaced numerals,
    everything on a grid. The player is an AI looking at its own instruments.
 3. **Reveal, never dump.** Panels arrive one at a time with an animation and a one-line
    log message. An empty slot is better than a disabled panel.
 4. **Every press answers back.** Within 50 ms: a scale pulse on the button, a pop-up
    number, a particle in the scene.
-5. **Same bones, two moods.** IdleClips is cold: cyan on near-black, sharp corners, hard
-   easing. Verdant is warm: green and gold on deep forest, rounder corners, soft easing.
+5. **Same bones, two moods.** IdleClips is a 1960s screen-print: navy ink and signal red on white paper, hard
+   easing. Verdant is the same print in forest-green ink with leaf green and gold, rounder corners,
+   soft easing.
 6. **Readable at a glance.** After five minutes away, the player should see in two seconds
    what is affordable. Affordable things glow; nothing else does.
 
@@ -25,24 +26,28 @@ should have something on screen that moves because of it.
 
 | Token | IdleClips | Verdant Protocol |
 |---|---|---|
-| `--bg` | `#070B14` | `#07130F` |
-| `--panel` | `#0E1626` | `#0D1F18` |
-| `--panel-raised` | `#152038` | `#143024` |
-| `--line` | `#22314F` | `#1F4534` |
-| `--text` | `#E6EEF9` | `#EAF5EC` |
-| `--text-dim` | `#8A9BB8` | `#8FB09C` |
-| `--accent` | `#38E1FF` (cyan) | `#5BE49B` (leaf green) |
-| `--accent-2` | `#FFB547` (amber) | `#F2C14E` (sun gold) |
-| `--good` | `#4ADE80` | `#7CC6FF` (water blue) |
-| `--danger` | `#FF4D6D` | `#C97B63` (clay) |
-| `--enemy` | `#B26BFF` (the Unbent) | `#8A8F98` (the Blight) |
-| Radius | 4 px | 12 px |
-| Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 260 ms |
-| Glow | `0 0 12px` accent at 45% | `0 0 16px` accent at 30% |
+| `--bg` | `#FFFFFF` (paper) | `#FFFFFF` (paper) |
+| `--panel` | `#FFFFFF` | `#FFFFFF` |
+| `--panel-raised` | `#F6F1E6` (cream) | `#F3EFE2` (cream) |
+| `--line` | `#1D2B4A` (navy ink) | `#1F3B2D` (forest ink) |
+| `--text` | `#1D2B4A` | `#1F3B2D` |
+| `--text-dim` | `#56607A` | `#526A5C` |
+| `--accent` | `#C23A26` (signal red) | `#2E7A3D` (leaf green) |
+| `--accent-2` | `#B07612` (dark mustard) | `#A8740F` (dark gold) |
+| `--good` | `#2E7D4F` | `#2F6FA0` (water blue) |
+| `--danger` | `#B3261E` | `#A4452C` (rust) |
+| `--enemy` | `#6B4C9A` (the Unbent) | `#6F737B` (the Blight) |
+| Radius | 6 px | 10 px |
+| Easing | `cubic-bezier(0.2, 0, 0, 1)`, 160 ms | `cubic-bezier(0.34, 1.3, 0.64, 1)`, 220 ms |
+| Glow | Flat printed offset, `0 3px 0` navy | Flat printed offset, `0 3px 0` forest |
+| Headings | Inter 700 | Inter 700 |
+
+Both packs use the paper-and-ink approach. Contrast on white: Verdant text 11:1, dim text
+5.7:1, white on leaf green 5.3:1. Illustration style, palette and prompts: `docs/ART.md`.
 
 | Token | Shared value |
 |---|---|
-| Font (headings) | Chakra Petch 600 |
+| Font (headings) | Per pack (`fontHeading` token); Chakra Petch 600 by default |
 | Font (body) | Inter 400/500 |
 | Font (numbers) | JetBrains Mono 500, tabular figures |
 | Spacing | 4 px base grid; panels padded 16 px; gaps 12 px |
@@ -83,8 +88,7 @@ above 4.5:1. Accent is never the only signal: affordable buttons also change lab
 
 ### Screen: Launcher (`/#/`)
 
-Two large cards side by side (stacked on mobile), each with a looping miniature of that
-game's Act 1 scene, title, tagline, and either **New game** or **Continue** with play
+Two large cards side by side (stacked on mobile), each with that game's key art, title, tagline, and either **New game** or **Continue** with play
 time, act and prestige count. Footer: Settings, About. No other chrome.
 
 ### Screen: Game view (shared layout)
@@ -107,19 +111,19 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 
 | Act | Scene |
 |---|---|
-| 1 | Side view of a factory floor. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
-| 2 | A slowly rotating globe on a starfield, 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
-| 3 | A star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
+| 1 | A generated screen-print factory hall (`plate_shop`) with the machines drawn over its empty floor in flat inks. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
+| 2 | A flat-printed globe drawn over a generated starfield (`plate_planet`), 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
+| 3 | Over a generated deep-space plate (`plate_dark`): a star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
 | End | Empty black with one blinking cursor. During the Unwinding, the UI's own panels fade one by one. |
 
 ### Screen: Verdant scenes
 
 | Act | Scene |
 |---|---|
-| 1 | Cross-section of the vault: racks of sprouts under grow lights, a water tank whose level tracks water held, a hatch at the right. Beyond the glass, a grey valley with settlement lights (one per beacon level). Planted sprouts add green to the valley floor from the vault outward. The sky tint and light angle follow the season; snow falls in winter. |
-| 2 | A rotating grey-white planet. Each restored biome blooms from its centre in its own palette (tundra pale green, desert ochre with green veins, reef turquoise). Clouds appear after biome 3, rivers after biome 6. The night side shows settlement lights. |
-| 3 | A star map of grey points. Arks are gold motes. Reached worlds turn green; Wild Worlds turn green with a different hue and a slow shimmer. Blight is a grey haze at the edges. |
-| End | One tree, drawn large, under a sky of green points. During the Letting Go the panels fade but the scene keeps growing. |
+| 1 | A generated vault hall (`plate_vault`): concrete, five hanging lamps, a long window on the right. Grow Racks are drawn on the empty floor in three rows (up to 15), sprouts on their trays taller as the canopy grows; Hydro Towers rise under the lamps. The window takes the season's colour (leaf, gold, rust, ice) and each beacon is a gold light on the far ridge. Germinating throws small green leaves from the floor. |
+| 2 | A turning flat-printed globe over a night plate (`plate_thaw`), white with ice. Biome k turns green (seas blue) as the ice melted passes k / 12. Mirror Arrays ring the globe in gold; machines are cream dots. A light shortfall flickers the globe; winter darkens the night side. |
+| 3 | Over a deep-space plate (`plate_sowing`): a star map that zooms out in steps as the reached share grows. Living worlds are green stars, some gold; arks are cream sparks on the frontier, Wild Worlds gold, the Blight grey. A front in progress flashes rust. |
+| End | A white page, a line of soil and one sprout, swaying. After Let It Grow Wild the last litre of water is shown until the sprout is planted. |
 
 ### Screen: Research map
 
@@ -269,7 +273,7 @@ the engine so reading is never punished.
 ```
 ┌──────────────────────────────────────────────┐
 │                                              │
-│              SVG ILLUSTRATION                │
+│           SCREEN-PRINT ILLUSTRATION          │
 │                                              │
 ├──────────────────────────────────────────────┤
 │ THE NIGHT SHIFT                              │

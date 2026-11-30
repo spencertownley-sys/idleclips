@@ -108,7 +108,9 @@ idleclips/
         │   ├── balance.ts        every number from GAME_DESIGN
         │   ├── upgrades.ts       66 upgrades + failsafes
         │   ├── directives.ts
-        │   ├── events.ts         8 events + SVG art components
+        │   ├── events.ts         8 events
+        │   ├── art.tsx           story and ending illustrations (WebP from assets/)
+        │   ├── assets/           Higgsfield art as WebP, per docs/ART.md
         │   ├── achievements.ts   32
         │   ├── systems/          sales.ts (price, demand), anything clips-only
         │   └── scenes/           shop.ts, planet.ts, dark.ts, ending.ts
@@ -117,7 +119,7 @@ idleclips/
             ├── balance.ts
             ├── upgrades.ts       63 upgrades + failsafes
             ├── boons.ts
-            ├── species.ts        24 species + SVG cards
+            ├── species.ts        24 species + cards (WebP art)
             ├── events.ts
             ├── achievements.ts   28
             ├── systems/          shareDial.ts, seasons.ts, library.ts
@@ -219,6 +221,10 @@ the step. Do not start a step until the previous one passes.
 - Content ids match the design docs exactly (`u_servo_tuning`, `v_rack_timers`).
 - Scenes are pure draw functions plus a cosmetic particle list. They never dispatch.
 - UI strings live with the content that owns them; no i18n layer in v1.
+- Illustrations are 1960s screen-print images generated with Higgsfield in the style set by
+  `docs/ART.md` (same palette, same reference images). Store them as WebP under
+  `src/games/<pack>/assets/`, about 1280 px wide and under 200 KB each, and log each prompt in
+  `docs/ART.md`. Icons stay inline SVG.
 - Commits: `step N: summary`. One PR per step is fine; small commits within it.
 - Tests sit next to the file as `*.test.ts`.
 

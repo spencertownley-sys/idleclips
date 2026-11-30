@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-raised: #f6f1e6;
+  --line: #1d2b4a;
+  --text: #1d2b4a;
+  --text-dim: #56607a;
+  --accent: #c23a26;
+  --accent-2: #b07612;
+  --good: #2e7d4f;
+  --danger: #b3261e;
+  --enemy: #6b4c9a;
+  --radius: 6px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 160ms;
+  --glow: 0 3px 0 #1d2b4a;
+  --font-heading: Inter, system-ui, sans-serif;
+  --scrim: rgba(29, 43, 74, 0.55);
+  --big-bg: #c23a26;
+  --big-fg: #ffffff;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+.num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.themed {
+  background: var(--bg);
+  color: var(--text);
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(-100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(400%);
+    opacity: 0;
+  }
+}
+@keyframes leaf-wipe {
+  from {
+    transform: translateX(-100%) skewX(-18deg);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+@keyframes pop-rise {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-36px);
+    opacity: 0;
+  }
+}
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
+  transition-property: opacity, color, background-color, border-color !important;
+}
+
+/* Dial (range input) */
+.dial::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--line) var(--pct, 50%));
+}
+.dial::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent) var(--pct, 50%), var(--line) var(--pct, 50%));
+}
+.dial::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--panel-raised);
+  box-shadow: var(--glow);
+}
+.dial::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--panel-raised);
+  box-shadow: var(--glow);
+}

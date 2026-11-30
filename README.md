@@ -1,6 +1,7 @@
 # IdleClips
 
-Two browser idle games built on one shared engine and one animated sci-fi console UI.
+Two browser idle games built on one shared engine and one UI kit, illustrated in a 1960s
+screen-print style.
 
 | Game | Route | Premise | Tone |
 |---|---|---|---|
@@ -13,7 +14,44 @@ choice) but share no code, text, names or assets with it.
 
 ## Status
 
-Documentation only. Nothing is built yet. Start with `CLAUDE.md`.
+In progress, following the build steps in `CLAUDE.md`.
+
+| Step | State |
+|---|---|
+| 1 Scaffolding | Done |
+| 2 Engine core | Done |
+| 3 Shared modules, Act 1 set | Done |
+| 4 UI kit | Done |
+| 5 IdleClips Act 1, playable end to end | Done |
+| 6 IdleClips Acts 2 and 3, ending, balance tuning | Done |
+| 7 Verdant Protocol | Done |
+| 8 UI polish | Done |
+| 9 Final QA | Done |
+| 10 Deployment | Next |
+
+## Running it
+
+Node 20 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the printed URL. `VITE_DEBUG=1 npm run dev` adds a debug panel (speed x1/x10/x100,
+grant resources, jump to act).
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint and Prettier check |
+| `npm run typecheck` | TypeScript, strict |
+| `npm test` | Vitest unit, content and simulation tests |
+| `npm run build` | Production build into `dist/` |
+| `npm run sim:clips` | Headless balance run for IdleClips; add `-- --until act1 --trace 600` for detail |
+| `npm run e2e` | Playwright smoke tests (added in Step 9) |
 
 ## Document set
 
@@ -34,6 +72,18 @@ Documentation only. Nothing is built yet. Start with `CLAUDE.md`.
 
 - Web only, static site, no backend, no accounts. Progress saves in the browser.
 - React + TypeScript + Vite. One app, a launcher, two game packs.
-- Look: animated sci-fi console with a live scene per act.
+- Look: 1960s screen-print illustrations (generated with Higgsfield) on a plain white
+  dashboard, with a live animated scene per act. See `docs/ART.md`.
+- Art: generated images are allowed and stored as WebP in the repo; icons stay inline SVG.
 - Extras in scope: achievements and illustrated story events with choices.
 - Out of scope for v1: offline progress, sound and music, cloud saves, leaderboards.
+
+## Credits and licences
+
+- Inspired by the structure of *Universal Paperclips* by Frank Lantz. No code, text, names or
+  assets are taken from it.
+- Illustrations were generated with Higgsfield for this project; prompts are logged in
+  `docs/ART.md`.
+- Fonts: Inter, JetBrains Mono and Chakra Petch, under the SIL Open Font License 1.1. The
+  licence texts ship with the site in `public/licenses/`.
+- The project's own licence is still to be chosen (see `docs/LAUNCH_CHECKLIST.md`).

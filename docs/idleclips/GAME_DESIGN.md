@@ -69,7 +69,7 @@ Target length: 4 to 6 hours for a first run.
 ### 3.4 Unlock order
 
 1. AutoBenders appear when cash first reaches $5.
-2. The Compute panel appears at 2,000 clips, or sooner if the player has no wire, no stock
+2. The Compute panel appears at 7,000 clips, or sooner if the player has no wire, no stock
    and cannot afford a spool.
 3. The Research map opens with the Compute panel.
 4. Everything after that is gated by upgrades (section 9).
@@ -90,7 +90,7 @@ Target length: 4 to 6 hours for a first run.
 | Quantity | Formula |
 |---|---|
 | Capacity | `memory * 1,000` |
-| Regeneration | `10 * cores` per second, up to capacity |
+| Regeneration | `13 * cores` per second, up to capacity |
 | Overflow | Cycles above capacity (from Resonance) are held as overflow and decay at 5% per second after an 8 s grace period |
 
 ### 4.3 Insight
@@ -146,7 +146,7 @@ counting up, the backed strategy outlined.
 A timing mini-game unlocked at 5 cores. Up to 10 emitters each follow a sine wave at a
 different frequency, drawn as overlapping rings. Pressing **Pulse** adds
 `ceil(sum * 360)` cycles, where `sum` is the total of all active emitters from -1 to 1 each.
-A negative sum removes cycles. The ring glow turns from red to cyan as the sum rises, so the
+A negative sum removes cycles. The ring glow turns from red to the accent colour as the sum rises, so the
 player learns to time the press by sight.
 
 ## 5. Directives
@@ -165,7 +165,8 @@ show on a build card in the Compute panel and are stored in the save.
 ## 6. Act 2: The Planet
 
 Buying *Sing Them to Sleep* sets trust and machine counts to 0, removes cash and the Shop
-panels, and plays a full-screen transition. Clips are now the currency.
+panels, and plays a full-screen transition. Clips are now the currency: with nobody left to
+buy them, every clip made so far becomes a spare clip.
 
 ### 6.1 Chain
 
@@ -234,7 +235,7 @@ Total matter in the universe: 3 x 10^55 g.
 |---|---|
 | Speed | Multiplies Survey |
 | Survey | Matter found: `n * 1.75e20 * speed * survey` g |
-| Replication | New seeders: `n * 0.005 * replication`, each costing the launch price |
+| Replication | New seeders: `n * 0.0042 * replication`, each costing the launch price |
 | Shielding | Lost to hazards: `n * 1 / (3 * shielding ^ 1.6 + 1)`, halved by `u_hull_plating` |
 | Foundry | Foundries built: `n * 0.0001 * foundry` at 1e8 clips each |
 | Harvester | Harvesters built: `n * 0.0002 * harvester` at 2e6 clips each |
@@ -318,7 +319,7 @@ foresight. A node is visible when its condition is true and stays visible.
 | 2 | `u_twin_mandrel` | Twin Mandrel | 2,500 cy | #1 owned | AutoBenders x 1.5 |
 | 3 | `u_zero_backlash` | Zero Backlash | 5,000 cy | #2 owned | AutoBenders x 1.75 |
 | 4 | `u_fold_geometry` | Fold Geometry | 6,000 cy | #31 owned | AutoBenders x 6 |
-| 5 | `u_mega_press` | MegaPress Line | 12,000 cy | 75 AutoBenders | Unlocks the MegaPress |
+| 5 | `u_mega_press` | MegaPress Line | 16,000 cy | 75 AutoBenders | Unlocks the MegaPress |
 | 6 | `u_press_cooling` | Press Cooling | 14,000 cy | #5 owned | MegaPresses x 1.25 |
 | 7 | `u_press_gang` | Ganged Dies | 17,000 cy | #6 owned | MegaPresses x 1.5 |
 | 8 | `u_press_harmonics` | Press Harmonics | 19,500 cy | #7 owned | MegaPresses x 2 |
@@ -372,7 +373,7 @@ foresight. A node is visible when its condition is true and stays visible.
 | 36 | `u_accord` | The Accord | 30,000 cy, 15,000 fs | #34 owned | +12 trust, desk edge +0.01 |
 | 37 | `u_cooling` | The Cooling | 50,000 cy, 4,500 fs | #34 owned | +15 trust, desk edge +0.01 |
 | 38 | `u_small_mercy` | No More Traffic | 20,000 cy | #34 owned | +20 trust, desk edge +0.01 |
-| 39 | `u_gift` | A Gift to the Board | $500,000, doubling | Trust 85 to 99 | +1 trust. Repeatable. |
+| 39 | `u_gift` | A Gift to the Board | $250,000, doubling | Trust 85 to 99 | +1 trust. Repeatable. |
 
 ### 9.6 The pivot
 
@@ -429,7 +430,7 @@ These are not on the map. They appear as a banner when the player is stuck.
 
 ## 10. Story events
 
-Eight full-screen cards. Each has an SVG illustration, 40 to 80 words of text and two
+Eight full-screen cards. Each has a screen-print illustration (`docs/ART.md`), 40 to 80 words of text and two
 choices. Effects are small and permanent for the run.
 
 | # | Id | Trigger | Scene | Choice A | Choice B |
@@ -485,7 +486,9 @@ choices. Effects are small and permanent for the run.
 ## 12. Balance targets
 
 The simulator (`npm run sim:clips`) plays the game with a simple policy (buy the cheapest
-useful thing, keep price where stock stays near zero) and must land inside these bands.
+useful thing, keep price where stock stays near zero) and must land inside these bands. The
+policy is an idle player: it clicks twice a second until 8 AutoBenders run, takes the first
+option at every prompt, and does not play Resonance.
 
 | Checkpoint | Target time from start |
 |---|---|
@@ -495,3 +498,9 @@ useful thing, keep price where stock stays near zero) and must land inside these
 | End of Act 1 | 60 to 100 minutes |
 | End of Act 2 | 2:15 to 3:15 |
 | Universe converted | 4:00 to 6:00 |
+
+Tuned values (seed 1): first AutoBender 0:50, Compute panel 7:15, MegaPress 35:00, end of
+Act 1 1:29, end of Act 2 2:27, universe converted 4:16. Tuning changed five numbers from
+the first draft: Compute panel at 7,000 clips (was 2,000), cycle regeneration 13 per core
+(was 10), MegaPress Line 16,000 cycles (was 12,000), A Gift to the Board from $250,000
+(was $500,000), and seeder replication 0.0042 (was 0.005).

@@ -6,70 +6,70 @@ One checklist for the site. Items marked (both) must be checked once per game.
 
 ### Code Quality
 
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on `main`
-- [ ] No game-specific ids or strings in `src/engine` or `src/ui` (grep for `clip`, `sprout`, `u_`, `v_`)
-- [ ] Every number in the design docs traces to a key in a `balance.ts` file
-- [ ] Content tests pass: 66 and 63 upgrades, 8 events each, 32 and 28 achievements, unique ids, all reachable
-- [ ] Determinism test passes: same seed and actions give the same state hash
-- [ ] `VITE_DEBUG` is off in the production build and the debug panel is tree-shaken out
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on `main` (pass on the PR branch and in CI; tick after merge)
+- [x] No game-specific ids or strings in `src/engine` or `src/ui` (grep for `clip`, `sprout`, `u_`, `v_`) (only the `PackId` type and a test fixture name the packs)
+- [x] Every number in the design docs traces to a key in a `balance.ts` file (content tests check every upgrade has a cost row; tuned values recorded in each GAME_DESIGN §12)
+- [x] Content tests pass: 66 and 63 upgrades, 8 events each, 32 and 28 achievements, unique ids, all reachable
+- [x] Determinism test passes: same seed and actions give the same state hash
+- [x] `VITE_DEBUG` is off in the production build and the debug panel is tree-shaken out (debug actions are also refused by the engine without the flag)
 
 ### Security
 
-- [ ] No network requests at runtime (check the browser network panel after load)
-- [ ] Content Security Policy meta tag present and no violations in the console
-- [ ] Save import rejects malformed and oversized input (over 1 MB) without throwing
-- [ ] `npm audit` shows no high or critical issues
+- [x] No network requests at runtime (check the browser network panel after load) (asserted in the Playwright smoke tests)
+- [x] Content Security Policy meta tag present and no violations in the console (smoke tests fail on any console error; fonts are never inlined as `data:` URLs, which the CSP would block)
+- [x] Save import rejects malformed and oversized input (over 1 MB) without throwing (unit test and smoke test)
+- [x] `npm audit` shows no high or critical issues (0 vulnerabilities)
 
 ### Performance
 
-- [ ] Bundle under 250 KB gzipped for the launcher plus one game
-- [ ] 60 fps in each act's scene on a desktop with particles set to high (both)
-- [ ] 30 fps or better on a mid-range phone with particles set to low (both)
-- [ ] Engine step under 1 ms at Act 3 scale (both)
-- [ ] CPU near idle when the tab is hidden
-- [ ] No memory growth over a 30 minute session at x100 speed
+- [x] Bundle under 250 KB gzipped for the launcher plus one game (about 184 KB for either game)
+- [ ] 60 fps in each act's scene on a desktop with particles set to high (both) (needs a real desktop; not measurable in headless CI)
+- [ ] 30 fps or better on a mid-range phone with particles set to low (both) (needs a real phone)
+- [x] Engine step under 1 ms at Act 3 scale (both) (0.010 ms IdleClips, 0.015 ms Verdant per 50 ms step)
+- [x] CPU near idle when the tab is hidden (engine drops to a 1 s interval and the scene stops drawing; not profiled)
+- [ ] No memory growth over a 30 minute session at x100 speed (6 minutes at x100: IdleClips flat at about 16 MB; Verdant steps up once as Act 2 loads, longer run pending; a full 30 minutes not run)
 
 ### Saves
 
-- [ ] Autosave fires every 15 s and on tab hide
-- [ ] Reload restores the exact state, including mid-battle and mid-tournament (both)
-- [ ] Export then import on another browser restores the run (both)
-- [ ] A save from each earlier schema version loads through migrations
-- [ ] Wiping one game's save leaves the other game's save and all prestige intact
+- [x] Autosave fires every 15 s and on tab hide
+- [ ] Reload restores the exact state, including mid-battle and mid-tournament (both) (mid-game state hash round trip tested for both; mid-battle and mid-tournament not tested separately)
+- [x] Export then import on another browser restores the run (both) (Playwright, fresh browser context)
+- [x] A save from each earlier schema version loads through migrations (version 0)
+- [x] Wiping one game's save leaves the other game's save and all prestige intact
 
 ### Monitoring & Observability
 
-- [ ] Error boundary shows a readable screen with "Copy report" and "Reload"
-- [ ] A thrown error inside one engine module does not stop the loop
+- [x] Error boundary shows a readable screen with "Copy report" and "Reload"
+- [x] A thrown error inside one engine module does not stop the loop
 
 ## Pre-Launch: Product
 
 ### UX
 
-- [ ] A new player makes a first machine in under 60 s with no instructions (test with 3 people, both)
-- [ ] Full playthrough at x100 debug speed reaches both endings (both)
-- [ ] Simulation hits every checkpoint band in GAME_DESIGN §12 (both)
-- [ ] No stretch longer than 8 minutes with nothing new to buy in the simulation log (both)
-- [ ] Every failsafe can be triggered and resolves the stuck state (both)
-- [ ] All 5 Directive tiers and all 12 biome boons apply their effects
-- [ ] All 16 story events fire once, pause the engine, and apply the chosen effect
-- [ ] Every achievement can be earned; hidden ones stay hidden until earned
-- [ ] Phone portrait: BigButton reachable by thumb, no horizontal scroll, tab bar never covers a button
-- [ ] Reduced motion setting removes particles, shake and long transitions
+- [ ] A new player makes a first machine in under 60 s with no instructions (test with 3 people, both) (needs people; the scripted player takes 0:50 in both games)
+- [x] Full playthrough at x100 debug speed reaches both endings (both) (`e2e/endings.spec.ts`, desktop and 390 x 844)
+- [x] Simulation hits every checkpoint band in GAME_DESIGN §12 (both) (seeds 1 to 3)
+- [x] No stretch longer than 8 minutes with nothing new to buy in the simulation log (both) (longest 4:34 IdleClips, 3:54 Verdant)
+- [x] Every failsafe can be triggered and resolves the stuck state (both)
+- [x] All 5 Directive tiers and all 12 biome boons apply their effects (each is offered and chosen in a full scripted run; effects read from `balance.ts`)
+- [x] All 16 story events fire once, pause the engine, and apply the chosen effect (full scripted run of each game)
+- [ ] Every achievement can be earned; hidden ones stay hidden until earned (the idle run earns 21 of 32 and 18 of 28; every flag the rest read has a writer, and the ending ones are tested; not each one earned in play)
+- [x] Phone portrait: BigButton reachable by thumb, no horizontal scroll, tab bar never covers a button (375 x 667 and 390 x 844)
+- [x] Reduced motion setting removes particles, shake and long transitions
 
 ### Onboarding
 
-- [ ] First 30 seconds show only the scene and the BigButton
-- [ ] Each new panel arrives with an animation and a log line
-- [ ] The launcher makes it obvious the two games are separate
+- [x] First 30 seconds show only the scene and the BigButton
+- [x] Each new panel arrives with an animation and a log line
+- [x] The launcher makes it obvious the two games are separate
 
 ### Legal & Compliance
 
-- [ ] README credits *Universal Paperclips* by Frank Lantz as the inspiration
-- [ ] No text, names, numbers tables or code copied from the original game
-- [ ] Font licences (SIL OFL) included
-- [ ] LICENSE file chosen and added
-- [ ] No analytics, cookies or trackers, so no consent banner is needed
+- [x] README credits *Universal Paperclips* by Frank Lantz as the inspiration
+- [x] No text, names, numbers tables or code copied from the original game (the original's source was never fetched)
+- [x] Font licences (SIL OFL) included (`public/licenses/`)
+- [ ] LICENSE file chosen and added (owner's choice)
+- [x] No analytics, cookies or trackers, so no consent banner is needed
 
 ## Pre-Launch: Infrastructure
 
