@@ -164,7 +164,7 @@ export function ResearchMap() {
             role="radio"
             aria-checked={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-[32px] rounded-full border px-3 text-xs capitalize ${
+            className={`min-h-[44px] min-w-[44px] rounded-full border px-3 text-xs capitalize ${
               filter === f ? 'border-accent font-bold text-accent' : 'border-line text-dim'
             }`}
           >

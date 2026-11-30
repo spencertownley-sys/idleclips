@@ -11,14 +11,14 @@ const TONE_CLASS: Record<string, string> = {
   error: 'border-danger',
 };
 
-/** Bottom right on desktop, top on phones. Achievement toasts carry a trophy and last 5 s. */
+/**
+ * Bottom right on desktop, top on phones. Achievement toasts carry a trophy and last 5 s. Not a
+ * live region itself: the game view's polite region announces the same events once.
+ */
 export function ToastStack() {
   const toasts = useUi((s) => s.toasts);
   return (
-    <div
-      className="pointer-events-none fixed inset-x-2 top-16 z-40 flex flex-col items-center gap-2 md:inset-x-auto md:bottom-4 md:right-4 md:top-auto md:items-end"
-      role="status"
-    >
+    <div className="pointer-events-none fixed inset-x-2 top-16 z-40 flex flex-col items-center gap-2 md:inset-x-auto md:bottom-4 md:right-4 md:top-auto md:items-end">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.button

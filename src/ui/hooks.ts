@@ -101,3 +101,29 @@ export function useHoldRepeat(fn: () => void, opts: { delay?: number; rate?: num
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
 }
+
+/**
+ * Screen shake, reserved for act changes and the ending (UI_UX_NOTES §2.3). Returns a ref for
+ * the element to shake. Skipped entirely with reduced motion.
+ */
+export function useShake<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const shake = useUi((s) => s.shake);
+  const reduced = useUi((s) => s.settings.reducedMotion);
+  const first = useRef(shake);
+  useEffect(() => {
+    if (shake === first.current || reduced || !ref.current?.animate) return;
+    ref.current.animate(
+      [
+        { transform: 'translate(0, 0)' },
+        { transform: 'translate(-6px, 2px)' },
+        { transform: 'translate(5px, -3px)' },
+        { transform: 'translate(-4px, -1px)' },
+        { transform: 'translate(3px, 2px)' },
+        { transform: 'translate(0, 0)' },
+      ],
+      { duration: 420, easing: 'ease-out' },
+    );
+  }, [shake, reduced]);
+  return ref;
+}

@@ -43,6 +43,8 @@ export interface UiState {
   savedAt: number;
   /** Polite announcements for screen readers. */
   announcement: string;
+  /** Bumped on the moments that shake the screen: act changes and the ending. */
+  shake: number;
   /** Debug speed multiplier. */
   speed: number;
 }
@@ -70,6 +72,7 @@ export const useUi = create<UiState>(() => ({
   transition: null,
   savedAt: 0,
   announcement: '',
+  shake: 0,
   speed: 1,
 }));
 
@@ -196,7 +199,12 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     speed: 1,
   });
   const offs = [
-    next.subscribe((snap) => useUi.setState({ snap })),
+    next.subscribe((snap) =>
+      useUi.setState((s) => {
+        const finale = !!snap.pending.finale && !s.snap?.pending.finale;
+        return finale ? { snap, shake: s.shake + 1 } : { snap };
+      }),
+    ),
     next.on('unlocked', ({ panel }) => {
       const def = pack.panels.find((p) => p.id === panel);
       if (!def) return;
@@ -218,6 +226,7 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     next.on('actChanged', ({ to }) => {
       const def = pack.acts.find((a) => a.id === to);
       useUi.setState((s) => ({
+        shake: s.shake + 1,
         transition: {
           key: (s.transition?.key ?? 0) + 1,
           title: def?.name ?? '',

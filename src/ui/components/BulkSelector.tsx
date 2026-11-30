@@ -20,7 +20,7 @@ export function BulkSelector({ value, onChange }: { value: number; onChange(v: n
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`num min-h-[28px] px-2 text-xs ${
+          className={`num min-h-[44px] min-w-[44px] px-2 text-xs ${
             value === o.value ? 'bg-accent font-bold text-bg' : 'text-dim hover:text-ink'
           }`}
         >

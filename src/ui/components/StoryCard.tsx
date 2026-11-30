@@ -50,7 +50,8 @@ export function StoryCard({
         >
           {prompt.title}
         </h2>
-        <p className="min-h-[5.5rem] text-base leading-relaxed text-ink" aria-label={prompt.body}>
+        <p className="min-h-[5.5rem] text-base leading-relaxed text-ink">
+          <span className="sr-only">{prompt.body}</span>
           <span aria-hidden="true">{prompt.body.slice(0, chars)}</span>
           {!done && (
             <span aria-hidden="true" className="text-accent">

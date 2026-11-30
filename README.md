@@ -25,8 +25,9 @@ In progress, following the build steps in `CLAUDE.md`.
 | 5 IdleClips Act 1, playable end to end | Done |
 | 6 IdleClips Acts 2 and 3, ending, balance tuning | Done |
 | 7 Verdant Protocol | Done |
-| 8 UI polish | Next |
-| 9 and 10 QA, deployment | Not started |
+| 8 UI polish | Done |
+| 9 Final QA | Next |
+| 10 Deployment | Not started |
 
 ## Running it
 

@@ -11,7 +11,7 @@ import { NumberTicker } from '../components/NumberTicker';
 import { Panel } from '../components/Panel';
 import { StoryCard } from '../components/StoryCard';
 import { ToastStack } from '../components/Toast';
-import { resourceKind, useBreakpoint, useBundle, useSnap } from '../hooks';
+import { resourceKind, useBreakpoint, useBundle, useShake, useSnap } from '../hooks';
 import { SceneCanvas } from '../scene/SceneCanvas';
 import {
   act,
@@ -245,7 +245,7 @@ function Deck() {
             aria-selected={t === current}
             data-testid={`deck-${t}`}
             onClick={() => setDeck(t)}
-            className={`relative min-h-[40px] rounded-t-theme px-4 font-heading text-sm uppercase tracking-widest ${
+            className={`relative min-h-[44px] rounded-t-theme px-4 font-heading text-sm uppercase tracking-widest ${
               t === current
                 ? 'border border-b-0 border-line bg-raised font-semibold text-accent'
                 : 'text-dim hover:text-ink'
@@ -456,6 +456,7 @@ export function GameView({ engine }: { engine: Engine }) {
   const reduced = useUi((s) => s.settings.reducedMotion);
   const announcement = useUi((s) => s.announcement);
   useShortcuts(bp === 'phone');
+  const shakeRef = useShake<HTMLDivElement>();
 
   const live = (
     <p className="sr-only" aria-live="polite">
@@ -472,24 +473,29 @@ export function GameView({ engine }: { engine: Engine }) {
         data-layout="phone"
       >
         <TopBar compact />
-        <Scene engine={engine} className="h-[34dvh] shrink-0 rounded-none border-x-0 border-t-0" />
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden p-3">
-          <Primary />
-          <FailsafeBanner />
-          {tab === 'make' && (
-            <>
-              <ConsoleStrip lines={2} />
-              <PanelList tabs={['make']} />
-            </>
-          )}
-          {tab === 'research' && <PanelList tabs={['research']} />}
-          {tab === 'mind' && <PanelList tabs={['mind']} />}
-          {tab === 'more' && (
-            <>
-              <PanelList tabs={['games', 'build']} />
-              <MoreMenu />
-            </>
-          )}
+        <div ref={shakeRef} className="flex min-h-0 flex-1 flex-col">
+          <Scene
+            engine={engine}
+            className="h-[34dvh] shrink-0 rounded-none border-x-0 border-t-0"
+          />
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden p-3">
+            <Primary />
+            <FailsafeBanner />
+            {tab === 'make' && (
+              <>
+                <ConsoleStrip lines={2} />
+                <PanelList tabs={['make']} />
+              </>
+            )}
+            {tab === 'research' && <PanelList tabs={['research']} />}
+            {tab === 'mind' && <PanelList tabs={['mind']} />}
+            {tab === 'more' && (
+              <>
+                <PanelList tabs={['games', 'build']} />
+                <MoreMenu />
+              </>
+            )}
+          </div>
         </div>
         <PhoneTabs />
         {live}
@@ -502,7 +508,7 @@ export function GameView({ engine }: { engine: Engine }) {
     return (
       <div className={`${rootClass} min-h-full`} style={themeVars(pack.theme)} data-layout="tablet">
         <TopBar compact={false} />
-        <div className="flex flex-col gap-3 p-3">
+        <div ref={shakeRef} className="flex flex-col gap-3 p-3">
           <Scene engine={engine} className="aspect-[16/8] w-full" />
           <ConsoleStrip />
           <Primary />
@@ -519,7 +525,7 @@ export function GameView({ engine }: { engine: Engine }) {
   return (
     <div className={`${rootClass} min-h-full`} style={themeVars(pack.theme)} data-layout="desktop">
       <TopBar compact={false} />
-      <div className="mx-auto flex max-w-[1680px] flex-col gap-3 p-3">
+      <div ref={shakeRef} className="mx-auto flex max-w-[1680px] flex-col gap-3 p-3">
         <div className="grid grid-cols-[58fr_42fr] gap-3">
           <div className="flex flex-col gap-3">
             <Scene engine={engine} className="aspect-[16/10] w-full" />
