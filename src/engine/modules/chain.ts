@@ -19,7 +19,7 @@ export interface ChainStage {
 
 export interface ChainConfig {
   id?: string;
-  /** Converter stages in flow order (matter to ore, ore to wire, wire to clips). */
+  /** Converter stages in flow order, each feeding the next. */
   stages: ChainStage[];
   /** Multiplies every stage (power performance, pauses, seasons). Defaults to 1. */
   multiplier?(s: GameState): DecimalSource;

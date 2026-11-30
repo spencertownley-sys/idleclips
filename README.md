@@ -77,3 +77,13 @@ grant resources, jump to act).
 - Art: generated images are allowed and stored as WebP in the repo; icons stay inline SVG.
 - Extras in scope: achievements and illustrated story events with choices.
 - Out of scope for v1: offline progress, sound and music, cloud saves, leaderboards.
+
+## Credits and licences
+
+- Inspired by the structure of *Universal Paperclips* by Frank Lantz. No code, text, names or
+  assets are taken from it.
+- Illustrations were generated with Higgsfield for this project; prompts are logged in
+  `docs/ART.md`.
+- Fonts: Inter, JetBrains Mono and Chakra Petch, under the SIL Open Font License 1.1. The
+  licence texts ship with the site in `public/licenses/`.
+- The project's own licence is still to be chosen (see `docs/LAUNCH_CHECKLIST.md`).

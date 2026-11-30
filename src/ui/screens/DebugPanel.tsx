@@ -12,7 +12,7 @@ export function DebugPanel() {
   return (
     <aside
       data-testid="debug-panel"
-      className="fixed bottom-16 left-2 z-[80] w-56 rounded-theme border border-accent2 bg-panel p-2 text-xs text-ink md:bottom-2"
+      className="fixed bottom-16 left-2 z-[45] w-56 rounded-theme border border-accent2 bg-panel p-2 text-xs text-ink md:bottom-2"
     >
       <button
         type="button"

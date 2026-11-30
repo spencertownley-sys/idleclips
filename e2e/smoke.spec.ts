@@ -1,0 +1,146 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** TECH_SPEC §8 smoke tests, run once per game on desktop and phone. */
+
+const GAMES = [
+  { id: 'clips', title: 'IdleClips', machine: 'buy-autobender', headline: /clips/ },
+  { id: 'verdant', title: 'Verdant Protocol', machine: 'buy-rack', headline: /sprouts/ },
+] as const;
+
+/** Answers any story card, choice or result screen with its first option. */
+async function clearPrompts(page: Page) {
+  for (let i = 0; i < 6; i++) {
+    let acted = false;
+    for (const sel of [
+      '[data-testid="story-a"]',
+      '[data-testid="story-continue"]',
+      '[data-testid="choice-modal"] [data-testid^="choice-"]',
+    ]) {
+      const el = page.locator(sel).first();
+      if (await el.isVisible().catch(() => false)) {
+        await el.click({ force: true, timeout: 2000 }).catch(() => undefined);
+        acted = true;
+        await page.waitForTimeout(200);
+      }
+    }
+    if (!acted) return;
+  }
+}
+
+async function headline(page: Page): Promise<number> {
+  const text = await page.getByTestId('headline').innerText();
+  const m = text.replace(/,/g, '').match(/[\d.]+/);
+  return m ? Number(m[0]) : 0;
+}
+
+const overlay = (page: Page) =>
+  page
+    .locator('[data-testid="story-card"], [data-testid="choice-modal"]')
+    .first()
+    .isVisible()
+    .catch(() => false);
+
+async function press(page: Page, times: number) {
+  const big = page.locator('[data-big-button]');
+  for (let i = 0; i < times; i++) {
+    if (await overlay(page)) await clearPrompts(page);
+    await big.click({ timeout: 2000 }).catch(() => undefined);
+  }
+}
+
+/** Presses until the headline reaches `target`, answering any story card on the way. */
+async function pressUntil(page: Page, target: number) {
+  for (let i = 0; i < 60 && (await headline(page)) < target; i++) await press(page, 5);
+  if (await overlay(page)) await clearPrompts(page);
+}
+
+test('the launcher shows both games as separate cards', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('./');
+  await expect(page).toHaveTitle(/IdleClips/);
+  for (const g of GAMES) {
+    await expect(page.getByTestId(`card-${g.id}`)).toContainText(g.title);
+    await expect(page.getByTestId(`play-${g.id}`)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+for (const g of GAMES) {
+  test.describe(g.title, () => {
+    test('deep link loads, the first press makes a unit, no network calls or console errors', async ({
+      page,
+    }) => {
+      const external: string[] = [];
+      page.on('request', (r) => {
+        if (!r.url().startsWith('http://localhost')) external.push(r.url());
+      });
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      // CSP violations and failed loads surface as console errors.
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      await page.goto(`./#/${g.id}`);
+      await expect(page.getByTestId('headline')).toContainText(g.headline);
+      await expect(page.locator('[data-big-button]')).toBeVisible();
+      await press(page, 3);
+      await expect.poll(() => headline(page)).toBeGreaterThanOrEqual(3);
+      expect(external).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+
+    test('a machine can be bought, and a reload restores the run', async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.goto(`./#/${g.id}`);
+      const machine = page.getByTestId(g.machine);
+      // Press until the first machine is affordable, the way a new player would.
+      await expect
+        .poll(
+          async () => {
+            await press(page, 4);
+            return machine.getAttribute('data-affordable', { timeout: 200 }).catch(() => null);
+          },
+          { timeout: 100_000, intervals: [250] },
+        )
+        .toBe('true');
+      await clearPrompts(page);
+      await machine.click();
+      await expect(machine).toContainText('x1');
+      const before = await headline(page);
+      await page.reload();
+      await clearPrompts(page);
+      await expect(page.getByTestId(g.machine)).toContainText('x1');
+      expect(await headline(page)).toBeGreaterThanOrEqual(before);
+    });
+
+    test('export then import in a fresh browser restores the run', async ({ page, browser }) => {
+      await page.goto(`./#/${g.id}`);
+      await pressUntil(page, 12);
+      const made = await headline(page);
+      expect(made).toBeGreaterThanOrEqual(10);
+      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByTestId('export-save').click();
+      const text = await page.getByTestId('export-text').inputValue();
+      expect(text.length).toBeGreaterThan(20);
+
+      const fresh = await (await browser.newContext()).newPage();
+      await fresh.goto(`./#/${g.id}`);
+      await expect(fresh.getByTestId('headline')).toBeVisible();
+      expect(await headline(fresh)).toBe(0);
+      await fresh.getByRole('button', { name: 'Settings' }).click();
+      await fresh.getByTestId('import-text').fill(text);
+      await fresh.getByTestId('import-save').click();
+      await fresh.keyboard.press('Escape');
+      await clearPrompts(fresh);
+      await expect.poll(() => headline(fresh)).toBeGreaterThanOrEqual(made);
+
+      // A malformed save is refused without breaking the game.
+      await fresh.getByRole('button', { name: 'Settings' }).click();
+      await fresh.getByTestId('import-text').fill('not a save');
+      await fresh.getByTestId('import-save').click();
+      await fresh.keyboard.press('Escape');
+      expect(await headline(fresh)).toBeGreaterThanOrEqual(made);
+    });
+  });
+}
