@@ -16,7 +16,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 ### Security
 
 - [x] No network requests at runtime (check the browser network panel after load) (asserted in the Playwright smoke tests)
-- [x] Content Security Policy meta tag present and no violations in the console (smoke tests fail on any console error)
+- [x] Content Security Policy meta tag present and no violations in the console (smoke tests fail on any console error; fonts are never inlined as `data:` URLs, which the CSP would block)
 - [x] Save import rejects malformed and oversized input (over 1 MB) without throwing (unit test and smoke test)
 - [x] `npm audit` shows no high or critical issues (0 vulnerabilities)
 
@@ -27,7 +27,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 - [ ] 30 fps or better on a mid-range phone with particles set to low (both) (needs a real phone)
 - [x] Engine step under 1 ms at Act 3 scale (both) (0.010 ms IdleClips, 0.015 ms Verdant per 50 ms step)
 - [x] CPU near idle when the tab is hidden (engine drops to a 1 s interval and the scene stops drawing; not profiled)
-- [ ] No memory growth over a 30 minute session at x100 speed
+- [ ] No memory growth over a 30 minute session at x100 speed (6 minutes at x100: IdleClips flat at about 16 MB; Verdant steps up once as Act 2 loads, longer run pending; a full 30 minutes not run)
 
 ### Saves
 

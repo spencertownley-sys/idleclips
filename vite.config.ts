@@ -21,7 +21,12 @@ function cspPlugin(): Plugin {
 export default defineConfig({
   base: process.env.VITE_BASE ?? './',
   plugins: [react(), cspPlugin()],
-  build: { target: 'es2022', sourcemap: false },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    // Fonts always ship as files: the CSP allows `self` for fonts, not `data:` URLs.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     environment: 'node',
