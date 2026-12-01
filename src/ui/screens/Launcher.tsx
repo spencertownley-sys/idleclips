@@ -100,6 +100,14 @@ export function Launcher({ cards, preview, extra }: LauncherProps) {
               >
                 {save ? 'Continue' : 'New game'}
               </button>
+              <button
+                type="button"
+                onClick={() => navigate(`${card.id}/classic`)}
+                data-testid={`classic-${card.id}`}
+                className="num mt-1 min-h-[44px] self-center px-3 text-xs text-dim underline hover:text-ink"
+              >
+                Classic text version
+              </button>
               {extra?.(card)}
             </section>
           );

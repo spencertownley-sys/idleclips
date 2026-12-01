@@ -125,6 +125,27 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 | 3 | Over a deep-space plate (`plate_sowing`): a star map that zooms out in steps as the reached share grows. Living worlds are green stars, some gold; arks are cream sparks on the frontier, Wild Worlds gold, the Blight grey. A front in progress flashes rust. |
 | End | A white page, a line of soil and one sprout, swaying. After Let It Grow Wild the last litre of water is shown until the sprout is planted. |
 
+### Screen: Classic text view (`/#/clips/classic`, `/#/verdant/classic`)
+
+The same game and the same save as the modern view, as plain text. Either view can be opened at
+any time; the launcher card links to it ("Classic text version"), the modern top bar has a TXT
+button, and the classic header has a "modern view" button.
+
+- Black text on white in one monospace face, square bordered buttons, no art, scenes, icons or
+  animation. Meters are ASCII bars, sliders are native range inputs, toggles are checkboxes.
+- Header: the act's headline resource, game and act name (Verdant adds the season as text), and
+  buttons for the launcher, modern view, achievements and settings.
+- Body: three columns on desktop, one on phones. Column 1 holds the act's click button and the
+  Make panels; column 2 the Mind, mini-game and Build panels; column 3 Research as a flat list
+  of what can be researched now (failsafes first, then design order) and the last 15 log lines.
+- Story events, choices and endings appear as a bordered text box above the columns, without
+  illustrations or type-on. The columns dim while the game is paused for them.
+- Every widget kind has a text rendering (`src/ui/classic/ClassicWidgets.tsx`), including the
+  Market Desk, tournament, resonance, probe design and battle mini-games. Pack widgets supply
+  text versions through `GameBundle.classic` (Verdant: the season and the Species Library).
+- Settings, achievements, confirmations and toasts reuse the shared sheets with a black and
+  white theme.
+
 ### Screen: Research map
 
 Lanes run left to right by branch (Production, Wire, Sales, Compute, Trust, Planet, Dark for

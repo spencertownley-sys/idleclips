@@ -5,7 +5,7 @@ import { ErrorBoundary } from './ui/screens/ErrorBoundary';
 import { GameHost } from './ui/screens/GameHost';
 import { Launcher } from './ui/screens/Launcher';
 import { PrestigeTree } from './ui/screens/PrestigeTree';
-import { useHashRoute } from './ui/useHashRoute';
+import { useHashRoute, useHashView } from './ui/useHashRoute';
 
 /** Each game and its scenes load on demand, so the launcher stays small. */
 const loaders: Record<string, (() => Promise<GameBundle>) | undefined> = {
@@ -22,6 +22,7 @@ const previews: Record<string, ReturnType<typeof lazy> | undefined> = {
 
 export function App() {
   const route = useHashRoute();
+  const view = useHashView() === 'classic' ? 'classic' : 'modern';
   const game = games.find((g) => g.id === route);
   const loader = game ? loaders[game.id] : undefined;
   const load = useCallback(
@@ -29,9 +30,9 @@ export function App() {
     [loader],
   );
   return (
-    <ErrorBoundary key={route}>
+    <ErrorBoundary key={`${route}/${view}`}>
       {game && loader ? (
-        <GameHost key={game.id} load={load} />
+        <GameHost key={`${game.id}/${view}`} load={load} view={view} />
       ) : game ? (
         <main className="flex min-h-full flex-col items-center justify-center gap-4 p-8 text-center">
           <p className="font-heading text-xl">{game.title} is still being built.</p>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createEngine } from '../../engine';
 import { browserStorage, readMeta, readSave } from '../../engine/save/storage';
 import type { Engine, SaveFile } from '../../engine/types';
@@ -6,8 +6,19 @@ import type { GameBundle } from '../bundle';
 import { bindEngine, useUi } from '../store';
 import { GameView } from './GameView';
 
+const ClassicView = lazy(() =>
+  import('../classic/ClassicView').then((m) => ({ default: m.ClassicView })),
+);
+
 /** Loads a game bundle, builds its engine from the stored save, and binds it to the store. */
-export function GameHost({ load }: { load: () => Promise<GameBundle> }) {
+export function GameHost({
+  load,
+  view = 'modern',
+}: {
+  load: () => Promise<GameBundle>;
+  /** `classic` shows the text view of the same game and save. */
+  view?: 'modern' | 'classic';
+}) {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [failed, setFailed] = useState<Error | null>(null);
   const bound = useUi((s) => s.bundle !== null && s.snap !== null);
@@ -43,6 +54,13 @@ export function GameHost({ load }: { load: () => Promise<GameBundle> }) {
       <main className="flex min-h-full items-center justify-center">
         <p className="num text-sm text-dim">&gt; loading_</p>
       </main>
+    );
+  }
+  if (view === 'classic') {
+    return (
+      <Suspense fallback={null}>
+        <ClassicView engine={engine} />
+      </Suspense>
     );
   }
   return <GameView engine={engine} />;

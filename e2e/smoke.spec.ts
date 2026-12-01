@@ -142,5 +142,39 @@ for (const g of GAMES) {
       await fresh.keyboard.press('Escape');
       expect(await headline(fresh)).toBeGreaterThanOrEqual(made);
     });
+
+    test('classic text view: plays the same run, and the modern view picks it up', async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      await page.goto(`./#/${g.id}/classic`);
+      await expect(page.locator('[data-layout="classic"]')).toBeVisible();
+      await expect(page.locator('canvas')).toHaveCount(0);
+      const machine = page.getByTestId(g.machine);
+      await expect
+        .poll(
+          async () => {
+            await press(page, 4);
+            return machine.getAttribute('aria-disabled', { timeout: 200 }).catch(() => 'missing');
+          },
+          { timeout: 100_000, intervals: [250] },
+        )
+        .toBeNull();
+      await clearPrompts(page);
+      await machine.click();
+      const owned = page.getByTestId(g.machine.replace('buy-', 'owned-'));
+      await expect(owned).toContainText('1 owned');
+      const made = await headline(page);
+      await page.getByTestId('modern-view').click();
+      await clearPrompts(page);
+      await expect(page.getByTestId(g.machine)).toContainText('x1');
+      expect(await headline(page)).toBeGreaterThanOrEqual(made);
+      expect(errors).toEqual([]);
+    });
   });
 }
