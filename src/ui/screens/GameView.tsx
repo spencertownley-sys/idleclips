@@ -127,6 +127,16 @@ function TopBar({ compact }: { compact: boolean }) {
       </button>
       <button
         type="button"
+        aria-label="Classic text view"
+        title="Classic text view"
+        data-testid="classic-view"
+        onClick={() => navigate(`${pack.id}/classic`)}
+        className="num flex h-11 min-w-11 items-center justify-center rounded-theme px-1 text-xs text-dim hover:text-ink"
+      >
+        TXT
+      </button>
+      <button
+        type="button"
         aria-label="Settings"
         data-testid="open-settings"
         onClick={() => setOverlay('settings')}

@@ -1,3 +1,4 @@
+import { Btn } from '../../ui/classic/ClassicWidgets';
 import { act } from '../../ui/store';
 import { useSnap } from '../../ui/hooks';
 import { SPECIES } from './species';
@@ -107,6 +108,52 @@ export function LibraryGrid() {
           </ul>
         </section>
       ))}
+    </div>
+  );
+}
+
+/** Classic view: the season as text. */
+export function SeasonText() {
+  const index = useSnap((s) => s.values['season.index'] ?? 0);
+  const left = useSnap((s) => Math.ceil(s.values['season.left'] ?? 0));
+  const year = useSnap((s) => s.values['season.year'] ?? 0);
+  return (
+    <span data-testid="season-text">
+      {SEASON_NAMES[index] ?? 'Spring'}, {left}s left, year {year + 1}
+    </span>
+  );
+}
+
+/** Classic view: the Species Library as a text list. */
+export function LibraryText() {
+  const view = useSnap((s) => s.minigames.library as LibraryView | undefined);
+  if (!view) return null;
+  const shelves = ['Pioneers', 'Grasses', 'Trees', 'Flowers'] as const;
+  return (
+    <div className="cl-block" data-testid="library">
+      {view.next && (
+        <div className="cl-line">
+          <Btn
+            onClick={() => act({ type: 'buy', id: 'species', amount: 1 })}
+            disabled={!view.canAfford}
+            testId="buy-species"
+          >
+            Discover {view.next.name}
+          </Btn>{' '}
+          <span className="cl-dim">
+            ({view.next.free ? 'a gift' : `${view.next.cost.toLocaleString('en-US')} dreams`})
+          </span>
+        </div>
+      )}
+      {shelves.map((shelf) => {
+        const found = SPECIES.filter((sp, i) => sp.shelf === shelf && i < view.discovered);
+        return (
+          <div key={shelf} className="cl-line">
+            {shelf}: {found.length ? found.map((sp) => sp.name).join(', ') : '-'}{' '}
+            <span className="cl-dim">({found.length}/6)</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

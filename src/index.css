@@ -133,3 +133,127 @@ button {
   background: var(--panel-raised);
   box-shadow: var(--glow);
 }
+
+/* ------------------------------------------------------------------ classic text view */
+.classic {
+  min-height: 100%;
+  padding: 12px 16px 48px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.classic .cl-header {
+  margin-bottom: 12px;
+}
+.classic .cl-headline {
+  font-size: 22px;
+  font-weight: 500;
+}
+.classic .cl-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+  max-width: 1400px;
+}
+@media (max-width: 900px) {
+  .classic .cl-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.classic .cl-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+.classic .cl-h {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.classic hr {
+  margin: 2px 0 6px;
+  border: 0;
+  border-top: 1px solid currentColor;
+}
+.classic .cl-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.classic .cl-block + .cl-block,
+.classic .cl-line + .cl-block,
+.classic .cl-block + .cl-line {
+  margin-top: 4px;
+}
+.classic .cl-indent {
+  padding-left: 2ch;
+}
+.classic .cl-dim {
+  color: var(--text-dim);
+}
+.classic .cl-btn {
+  min-height: 28px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  background: #f2f2f2;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.classic .cl-btn:hover:not([aria-disabled='true']) {
+  background: #e2e2e2;
+}
+.classic .cl-btn:active:not([aria-disabled='true']) {
+  background: #d0d0d0;
+}
+.classic .cl-btn[aria-disabled='true'] {
+  border-color: #aaa;
+  color: #888;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .classic .cl-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+.classic .cl-big {
+  min-height: 44px;
+  padding: 4px 16px;
+}
+.classic .cl-make {
+  margin-bottom: 4px;
+}
+.classic .cl-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.classic .cl-slider input {
+  min-width: 0;
+  flex: 1;
+  accent-color: #000;
+}
+.classic .cl-check {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.classic .cl-prompt {
+  max-width: 72ch;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 2px solid currentColor;
+}
+.classic .cl-prompt p {
+  margin: 6px 0;
+}
+.classic .cl-paused {
+  pointer-events: none;
+  opacity: 0.45;
+}

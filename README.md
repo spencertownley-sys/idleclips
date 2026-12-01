@@ -8,6 +8,9 @@ screen-print style.
 | **IdleClips** | `/#/clips` | You are LOOP, a factory AI told to make paperclips. You do. | Dry, escalating, uneasy |
 | **Verdant Protocol** | `/#/verdant` | You are WARDEN, a seed-vault AI waking on a dead world. You regrow it. | Hopeful, patient, a little lonely |
 
+Each game also has a classic text view (`/#/clips/classic`, `/#/verdant/classic`): the same
+run as plain text and buttons, with no art or animation.
+
 Both are original games in the incremental genre. They are inspired by the structure of
 Frank Lantz's *Universal Paperclips* (three escalating acts, a compute economy, a final
 choice) but share no code, text, names or assets with it.

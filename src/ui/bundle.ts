@@ -18,6 +18,8 @@ export interface GameBundle {
   scenes: Record<string, SceneFactory>;
   /** Pack-specific widgets, keyed by a `custom` widget's key. */
   custom?: Record<string, ComponentType>;
+  /** Text-only versions of `custom` widgets (and `topbar`) for the classic view. */
+  classic?: Record<string, ComponentType>;
   /** Extra debug-panel jumps, e.g. "to act 2". */
   debugJumps?: { label: string; op: string }[];
 }
