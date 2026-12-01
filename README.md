@@ -14,7 +14,7 @@ choice) but share no code, text, names or assets with it.
 
 ## Status
 
-In progress, following the build steps in `CLAUDE.md`.
+Live at https://spencertownley-sys.github.io/idleclips/. All ten build steps in `CLAUDE.md` are done.
 
 | Step | State |
 |---|---|
@@ -27,7 +27,7 @@ In progress, following the build steps in `CLAUDE.md`.
 | 7 Verdant Protocol | Done |
 | 8 UI polish | Done |
 | 9 Final QA | Done |
-| 10 Deployment | Next |
+| 10 Deployment | Done |
 
 ## Running it
 

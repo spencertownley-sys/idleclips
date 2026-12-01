@@ -6,7 +6,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 
 ### Code Quality
 
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on `main` (pass on the PR branch and in CI; tick after merge)
+- [x] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass on `main` (CI on the merge commit)
 - [x] No game-specific ids or strings in `src/engine` or `src/ui` (grep for `clip`, `sprout`, `u_`, `v_`) (only the `PackId` type and a test fixture name the packs)
 - [x] Every number in the design docs traces to a key in a `balance.ts` file (content tests check every upgrade has a cost row; tuned values recorded in each GAME_DESIGN §12)
 - [x] Content tests pass: 66 and 63 upgrades, 8 events each, 32 and 28 achievements, unique ids, all reachable
@@ -27,7 +27,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 - [ ] 30 fps or better on a mid-range phone with particles set to low (both) (needs a real phone)
 - [x] Engine step under 1 ms at Act 3 scale (both) (0.010 ms IdleClips, 0.015 ms Verdant per 50 ms step)
 - [x] CPU near idle when the tab is hidden (engine drops to a 1 s interval and the scene stops drawing; not profiled)
-- [ ] No memory growth over a 30 minute session at x100 speed (6 minutes at x100: IdleClips flat at about 16 MB; Verdant steps up once as Act 2 loads, longer run pending; a full 30 minutes not run)
+- [ ] No memory growth over a 30 minute session at x100 speed (IdleClips flat at about 16 MB over 6 minutes; Verdant flat at about 17 MB over 14 minutes, after one earlier run stepped up once by about 6 MB as later content loaded; a full 30 minutes not run)
 
 ### Saves
 
@@ -73,11 +73,11 @@ One checklist for the site. Items marked (both) must be checked once per game.
 
 ## Pre-Launch: Infrastructure
 
-- [ ] GitHub Pages source set to GitHub Actions
-- [ ] Deploy workflow succeeds from a clean clone
-- [ ] Site loads at `https://spencertownley-sys.github.io/idleclips/` with correct asset paths
-- [ ] Deep links `/#/clips` and `/#/verdant` load directly
-- [ ] Favicon, page title, description and a social preview image are set
+- [x] GitHub Pages source set to GitHub Actions
+- [x] Deploy workflow succeeds from a clean clone (CI checks out fresh on every run; the first deploy from `main` succeeded)
+- [x] Site loads at `https://spencertownley-sys.github.io/idleclips/` with correct asset paths (no 404s, no console errors, desktop and 390 px)
+- [x] Deep links `/#/clips` and `/#/verdant` load directly
+- [x] Favicon, page title, description and a social preview image are set
 - [ ] Optional: custom domain `CNAME` and HTTPS enforced
 
 ## Launch Day
