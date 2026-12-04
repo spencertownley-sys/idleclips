@@ -17,7 +17,7 @@ choice) but share no code, text, names or assets with it.
 
 ## Status
 
-Live at https://spencertownley-sys.github.io/idleclips/. All ten build steps in `CLAUDE.md` are done.
+Live at https://idleclips.straydartstudios.com/. All ten build steps in `CLAUDE.md` are done.
 
 | Step | State |
 |---|---|
@@ -55,6 +55,14 @@ grant resources, jump to act).
 | `npm run build` | Production build into `dist/` |
 | `npm run sim:clips` | Headless balance run for IdleClips; add `-- --until act1 --trace 600` for detail |
 | `npm run e2e` | Playwright smoke tests (added in Step 9) |
+
+## Hosting
+
+Every push to `main` publishes to GitHub Pages (`.github/workflows/deploy.yml`). Cloudflare
+Workers Builds also builds and deploys it to https://idleclips.straydartstudios.com/, the address
+the Stray Dart Studios site links to. `wrangler.jsonc` names the Worker (`idleclips`), serves
+`dist/` as static files and attaches the custom domain. In the Cloudflare dashboard the build
+command is `npm run build` and the deploy command is `npx wrangler deploy`.
 
 ## Document set
 
