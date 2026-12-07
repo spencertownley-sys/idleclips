@@ -66,14 +66,20 @@ renders from the store. Scenes read engine state directly each frame because the
    with timestamps, it always produces the same result. All randomness goes through a
    seeded PRNG stored in state. This makes the balance simulator and unit tests possible.
 3. **Fixed timestep.** The loop accumulates real time and runs 50 ms steps. If more than
-   60 s has accumulated (throttled tab), it runs 60 s worth and discards the rest. No
-   offline progress in v1.
-4. **Decimal everywhere a number can grow.** Resource amounts, costs and rates are
+   60 s has accumulated (throttled tab), it runs 60 s worth and discards the rest.
+4. **Offline progress by playback.** On load, if the save is more than 60 s old, the time
+   away (capped at 4 hours) is played back through the same fixed steps before the live loop
+   starts, in 120 s chunks that yield to the page between them, behind a "catching up"
+   screen (`src/engine/offline.ts`). Nothing is estimated: the run is exactly what would
+   have happened with the tab open and the player idle. Story events still pause the game,
+   so playback stops at one. A welcome-back summary lists what grew, achievements earned, an
+   act change, and when growth stalled (an input ran out).
+5. **Decimal everywhere a number can grow.** Resource amounts, costs and rates are
    `Decimal`. Counts that stay small (levels, flags, timers) are plain numbers.
-5. **Content is data plus small functions.** Upgrades are objects with `visible(state)`,
+6. **Content is data plus small functions.** Upgrades are objects with `visible(state)`,
    `cost`, and `apply(state)`. Formulas in the design docs map one-to-one to functions in
    `balance.ts`.
-6. **Scenes never own state.** A scene is `(ctx, state, dt, theme) => void` plus its own
+7. **Scenes never own state.** A scene is `(ctx, state, dt, theme) => void` plus its own
    cosmetic particle list. Turning scenes off must not change the game.
 
 ## 2. Data Model

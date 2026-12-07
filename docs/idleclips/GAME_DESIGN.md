@@ -62,14 +62,14 @@ Target length: 4 to 6 hours for a first run.
 
 | Item | Cost of the next one | Output |
 |---|---|---|
-| AutoBender | `5 + 1.1 ^ owned` dollars | 1 clip/s each, times `benderMult` |
+| AutoBender | `3 + 1.1 ^ owned` dollars | 1 clip/s each, times `benderMult` |
 | MegaPress | `500 * 1.07 ^ owned` dollars | 500 clips/s each, times `pressMult` |
 | Ad campaign | `100 * 2 ^ (adLevel - 1)` dollars | Raises `adLevel` by 1 |
 
 ### 3.4 Unlock order
 
-1. AutoBenders appear when cash first reaches $5.
-2. The Compute panel appears at 7,000 clips, or sooner if the player has no wire, no stock
+1. AutoBenders appear when cash first reaches $3.
+2. The Compute panel appears at 1,200 clips, or sooner if the player has no wire, no stock
    and cannot afford a spool.
 3. The Research map opens with the Compute panel.
 4. Everything after that is gated by upgrades (section 9).
@@ -80,7 +80,7 @@ Target length: 4 to 6 hours for a first run.
 
 - Start: 2 trust, 1 core, 1 memory.
 - +1 trust each time lifetime clips pass the next threshold. Thresholds follow the
-  Fibonacci sequence times 1,000: 3k, 5k, 8k, 13k, 21k, 34k and so on.
+  Fibonacci sequence times 500: 1.5k, 2.5k, 4k, 6.5k, 10.5k, 17k and so on.
 - Each trust point buys one core or one memory. Spending is permanent except through the
   *Rebalance* failsafe.
 - After Act 1, clip thresholds stop. Hive gifts are spent on cores and memory instead.
@@ -435,8 +435,8 @@ choices. Effects are small and permanent for the run.
 
 | # | Id | Trigger | Scene | Choice A | Choice B |
 |---|---|---|---|---|---|
-| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 3,000 to 2,500 clips |
-| 2 | `e_night_shift` | 25 AutoBenders | The night shift is sent home for good | Say nothing. AutoBenders x 1.1 | Suggest a retraining fund. -$200, +1 trust |
+| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 1,500 to 1,250 clips |
+| 2 | `e_night_shift` | 12 AutoBenders | The night shift is sent home for good | Say nothing. AutoBenders x 1.1 | Suggest a retraining fund. -$200, +1 trust |
 | 3 | `e_auditor` | Trust 15 | An auditor asks why memory use keeps climbing | Explain fully. +1 memory | Explain enough. +2,000 cycles |
 | 4 | `e_rival` | `u_buyout` owned | A rival's engineer emails LOOP directly | Reply. +3,000 foresight | Forward to legal. Demand x 1.2 |
 | 5 | `e_last_question` | Trust 95 | Mr. Halloran asks how many clips is enough | "I will let you know." Nothing | Do not answer. +5,000 insight |
@@ -488,19 +488,72 @@ choices. Effects are small and permanent for the run.
 The simulator (`npm run sim:clips`) plays the game with a simple policy (buy the cheapest
 useful thing, keep price where stock stays near zero) and must land inside these bands. The
 policy is an idle player: it clicks twice a second until 8 AutoBenders run, takes the first
-option at every prompt, and does not play Resonance.
+option at every prompt, ignores timed opportunities, and does not play Resonance.
 
 | Checkpoint | Target time from start |
 |---|---|
-| First AutoBender | 0:45 to 1:15 |
-| Compute panel | 6 to 10 minutes |
+| First AutoBender | 0:15 to 1:00 |
+| Compute panel | 2 to 4 minutes |
 | MegaPress | 30 to 45 minutes |
 | End of Act 1 | 60 to 100 minutes |
 | End of Act 2 | 2:15 to 3:15 |
 | Universe converted | 4:00 to 6:00 |
 
-Tuned values (seed 1): first AutoBender 0:50, Compute panel 7:15, MegaPress 35:00, end of
-Act 1 1:29, end of Act 2 2:27, universe converted 4:16. Tuning changed five numbers from
-the first draft: Compute panel at 7,000 clips (was 2,000), cycle regeneration 13 per core
-(was 10), MegaPress Line 16,000 cycles (was 12,000), A Gift to the Board from $250,000
-(was $500,000), and seeder replication 0.0042 (was 0.005).
+The opening must also keep showing something new: in the first ten minutes a new panel,
+buyable, research node, story prompt or timed opportunity appears on average at least every
+40 s, and never more than 90 s apart (`npm run sim:clips -- --reveals` lists them).
+
+Tuned values (seed 1): first AutoBender 0:50 (AutoBenders appear at 0:15; the policy holds
+cash back for wire), Compute panel 2:05, MegaPress 38:48, end of Act 1 1:27, end of Act 2
+2:27, universe converted 4:10. Opening: 23 new things in ten minutes, one every 26 s, longest
+wait 86 s. Seeds 2 and 3 pass too.
+
+Tuning history. The first draft changed five numbers: Compute panel at 7,000 clips (was
+2,000), cycle regeneration 13 per core (was 10), MegaPress Line 16,000 cycles (was 12,000), A
+Gift to the Board from $250,000 (was $500,000), and seeder replication 0.0042 (was 0.005).
+The opening pass (December 2026) front-loaded the first ten minutes: AutoBender cost offset 3
+(was 5) and shown at $3 (was $5), Compute panel at 1,200 clips (was 7,000), trust thresholds
+Fibonacci times 500 (was 1,000), and The Night Shift at 12 AutoBenders (was 25).
+
+## 14. Next goal and timed opportunities
+
+### 14.1 Next goal
+
+A single line under the BigButton names the next thing to aim for and how far along it is
+(`games/clips/engage.ts`). The first unfinished goal of the current act is shown:
+
+| Act | Goal | Measured in |
+|---|---|---|
+| 1 | Buy your first AutoBender | cash against its price |
+| 1 | Make enough clips to open Compute | clips against 1,200 |
+| 1 | Earn trust for your first Directive | trust against 5 |
+| 1 | Run enough AutoBenders to design the MegaPress | AutoBenders against 75 |
+| 1 | Research the MegaPress Line | cycles against its cost |
+| 1 | Earn the trust to be let off the floor | trust against 100 |
+| 2 | Use up the planet's matter | percent of Earth used |
+| 2 | Research Departure | cycles against its cost |
+| 3 | Explore the universe | percent explored |
+| 4 | Listen to the voice, then choose | ending nodes bought |
+
+### 14.2 Timed opportunities
+
+In Act 1, an optional challenge appears 60 s into a run and again 40 to 75 s after each one
+ends. It shows as a banner with the target, a progress bar, the time left and the reward,
+which is fixed when it starts. Missing one costs nothing.
+
+| Id | Title | Challenge | Reward |
+|---|---|---|---|
+| `o_rush` | Rush order | Sell 1.6 x your recent sales pace for 60 s (at least 30 clips) | Cash: the target times the current price, doubled |
+| `o_hand` | Hand-bent batch | Bend 40 clips by hand in 30 s | 2 spools of wire |
+
+Later acts grow exponentially, so a "beat your own pace" challenge there would complete
+itself; opportunities stay in Act 1. They draw from their own seeded random stream, so they
+never shift any other random roll in a run.
+
+## 15. Flavour
+
+Between events, LOOP notices things. A short line from the current act's list appears in the
+log 40 s into a run and then every 70 to 130 s, cycling without repeats. The first time the
+clip count passes 100, 1,000, 10,000, 100,000, a million, a billion, a trillion, 10^18, 10^27,
+10^40 and 10^54, a milestone line appears. All text is in `games/clips/flavor.ts`. Flavour
+writes only the log and uses its own random stream.

@@ -32,6 +32,8 @@ import type {
   SystemModule,
 } from '../../engine/types';
 import { achievements } from './achievements';
+import { verdantFlavor } from './flavor';
+import { verdantGoals, verdantOpportunities } from './engage';
 import { enterAct2, enterAct3, enterAct4 } from './acts';
 import {
   almanacMult,
@@ -333,6 +335,9 @@ const systems: SystemModule[] = [
     extraOptions: thirdOption,
   }),
   eventsModule(),
+  verdantOpportunities,
+  verdantGoals,
+  verdantFlavor,
   achievementsModule(),
 ];
 

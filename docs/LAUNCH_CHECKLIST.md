@@ -92,7 +92,7 @@ One checklist for the site. Items marked (both) must be checked once per game.
 - [ ] Collect feedback from at least 5 players per game: where they stalled, where they quit
 - [ ] Compare reported times with the simulation bands and retune `balance.ts`
 - [ ] Fix any save bug before anything else; add a migration test for it
-- [ ] Decide on Phase 2 order: offline progress, sound, contracts
+- [ ] Decide on Phase 2 order: sound, challenge runs (offline progress and timed contracts shipped)
 
 ## Ongoing
 

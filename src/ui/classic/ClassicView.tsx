@@ -8,6 +8,8 @@ import { Settings } from '../screens/Settings';
 import { act, askConfirm, buyUpgrade, setOverlay, toast, useUi } from '../store';
 import { themeVars } from '../theme';
 import { navigate } from '../useHashRoute';
+import { useGoal, useGoalNumbers, useOffer } from '../components/Engage';
+import { ClassicWelcome } from '../components/WelcomeBack';
 import { Btn, ClassicPanel, useCostText } from './ClassicWidgets';
 import { classicTheme } from './theme';
 
@@ -164,6 +166,40 @@ function MakeButton() {
   );
 }
 
+function asciiBar(fraction: number, width = 20): string {
+  const full = Math.round(Math.max(0, Math.min(1, fraction)) * width);
+  return `[${'#'.repeat(full)}${'.'.repeat(width - full)}]`;
+}
+
+function ClassicGoal() {
+  const goal = useGoal();
+  const numbers = useGoalNumbers();
+  if (!goal) return null;
+  return (
+    <div className="cl-line" data-testid="goal">
+      Next: {goal.text} <span className="cl-dim">{numbers(goal.have, goal.need, goal.unit)}</span>{' '}
+      {asciiBar(goal.fraction)}
+    </div>
+  );
+}
+
+function ClassicOffer() {
+  const offer = useOffer();
+  const format = useFormat();
+  if (!offer) return null;
+  return (
+    <div className="cl-prompt" role="status" data-testid="opportunity">
+      <div className="cl-line">
+        * {offer.title.toUpperCase()}: {offer.text}
+      </div>
+      <div className="cl-line">
+        {format(Math.floor(offer.have), 'int')} / {format(offer.need, 'int')}{' '}
+        {asciiBar(offer.fraction)} {Math.ceil(offer.left)} s left · reward {offer.reward}
+      </div>
+    </div>
+  );
+}
+
 /** Research as a plain list: whatever can be researched now, failsafes first. */
 function Research() {
   const { pack } = useBundle();
@@ -266,10 +302,13 @@ export function ClassicView(_props: { engine: Engine }) {
       data-pack={pack.id}
     >
       <Header />
+      <ClassicWelcome />
       <Prompt />
       <main className={`cl-columns ${paused ? 'cl-paused' : ''}`} aria-hidden={paused || undefined}>
         <div className="cl-col">
           <MakeButton />
+          <ClassicOffer />
+          <ClassicGoal />
           <Column tabs={['make']} />
         </div>
         <div className="cl-col">

@@ -176,5 +176,29 @@ for (const g of GAMES) {
       expect(await headline(page)).toBeGreaterThanOrEqual(made);
       expect(errors).toEqual([]);
     });
+
+    test('shows the next goal, and plays back time away with a welcome-back card', async ({
+      page,
+      context,
+    }) => {
+      await page.goto(`./#/${g.id}`);
+      await expect(page.getByTestId('goal')).toContainText(/\d/);
+      await press(page, 6);
+      await clearPrompts(page);
+      await page.close(); // saves on the way out
+      const next = await context.newPage();
+      await next.goto('./#/');
+      await next.evaluate((id) => {
+        const key = `idleclips.save.${id}.v1`;
+        const save = JSON.parse(localStorage.getItem(key) ?? '{}') as { savedAt: number };
+        save.savedAt -= 3 * 3600;
+        localStorage.setItem(key, JSON.stringify(save));
+      }, g.id);
+      await next.goto(`./#/${g.id}`);
+      await expect(next.getByTestId('welcome-back')).toBeVisible({ timeout: 30_000 });
+      await expect(next.getByTestId('welcome-back')).toContainText('away');
+      await next.getByTestId('welcome-continue').click();
+      await expect(next.getByTestId('welcome-back')).toHaveCount(0);
+    });
   });
 }

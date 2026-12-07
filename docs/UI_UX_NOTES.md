@@ -98,7 +98,10 @@ Desktop, 1280 px and wider:
 - **Top bar** (56 px): game title, act name, headline resource with a large ticker, season
   ring (verdant only), trophy button with badge, settings, save indicator.
 - **Scene** (left, 58% width, 16:10): the live canvas. A console strip sits under it.
-- **Primary column** (right, 42%): BigButton, then panels for the current act in unlock order.
+- **Primary column** (right, 42%): BigButton, then a running timed opportunity (a gold-bordered
+  banner: title, task, progress bar, seconds left, reward), then the "Next" goal line (the
+  next thing to aim for, "have / need" and a thin bar), then panels for the current act in
+  unlock order. The classic view shows the same two as text lines with ASCII bars.
 - **Lower deck** (full width, tabs): Research, Compute/Mind, Mini-games, Build card.
 
 Tablet, 768 to 1279 px: scene on top at full width, panels in two columns below.
@@ -124,6 +127,16 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 | 2 | A turning flat-printed globe over a night plate (`plate_thaw`), white with ice. Biome k turns green (seas blue) as the ice melted passes k / 12. Mirror Arrays ring the globe in gold; machines are cream dots. A light shortfall flickers the globe; winter darkens the night side. |
 | 3 | Over a deep-space plate (`plate_sowing`): a star map that zooms out in steps as the reached share grows. Living worlds are green stars, some gold; arks are cream sparks on the frontier, Wild Worlds gold, the Blight grey. A front in progress flashes rust. |
 | End | A white page, a line of soil and one sprout, swaying. After Let It Grow Wild the last litre of water is shown until the sprout is planted. |
+
+### Screen: Welcome back
+
+When a save is more than a minute old, a "catching up" line with a progress bar shows while
+the time away is played back (up to 4 hours, usually a second or two). Then a card titled
+"While you were away" lists how long it was, each resource that visibly grew (before → after),
+achievements earned, a new act if one began, and, when growth stopped early, a plain note that
+something ran out and that automating it keeps progress going. If a story event is waiting,
+the card says the game paused for it. One button, Continue. The classic view shows the same
+lines as a text box.
 
 ### Screen: Classic text view (`/#/clips/classic`, `/#/verdant/classic`)
 
