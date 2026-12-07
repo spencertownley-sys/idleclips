@@ -211,8 +211,25 @@ interface StepContext { rng: Rng; bus: Bus; pack: GamePack; meta: MetaState }
 
 Shared modules exported by the engine: `generators`, `supply`, `compute`, `upgrades`,
 `choices`, `chain`, `power`, `swarm`, `probes`, `battles`, `market`, `tournament`,
-`resonance`, `events`, `achievements`, `prestige`. Each takes a config object so a pack can
-rename resources and set constants.
+`resonance`, `events`, `achievements`, `prestige`, `goals`, `opportunities`, `flavor`. Each
+takes a config object so a pack can rename resources and set constants.
+
+Three of them shape pacing and feedback without touching balance:
+
+- `goals`: an ordered list of `GoalDef { id, acts, text, unit, progress(s) -> [have, need],
+  done(s) }`. The first unfinished goal of the current act is published as
+  `snapshot.minigames.goals` (`GoalView`). Read-only.
+- `opportunities`: optional timed challenges, `OpportunityDef { id, title, text, acts,
+  available?, kind: 'pace' | 'count', counter: { stat | resource }, factor, minimum?,
+  duration, reward(s, target) -> { resource, amount, text } }`, published as
+  `snapshot.minigames.opportunities` (`OpportunityView`) and `texts['opportunities.key']`.
+  It keeps its own PRNG state in its slice, so it never advances `GameState.seed`.
+- `flavor`: ambient log lines per act and one-off milestone lines. It writes only the log and
+  its own flags, and has its own PRNG state like `opportunities`.
+
+Offline progress lives outside the loop: `offlineSeconds(savedAt, now)` and
+`catchUp(engine, pack, seconds, { onProgress, yieldNow })` in `src/engine/offline.ts` play
+back time away (capped at 4 hours) and return an `OfflineSummary` for the welcome-back card.
 
 ## 5. Event Bus
 

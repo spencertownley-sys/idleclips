@@ -82,20 +82,20 @@ describe('GAME_DESIGN §3: the Shop', () => {
     expect(engine.snapshot().values.price).toBeCloseTo(0.01, 9);
   });
 
-  it('costs: AutoBender 5 + 1.1^n, MegaPress 500 * 1.07^n, ads 100 * 2^(level - 1)', () => {
+  it('costs: AutoBender 3 + 1.1^n, MegaPress 500 * 1.07^n, ads 100 * 2^(level - 1)', () => {
     const { engine, s } = fresh();
     s.resources.cash = D(1e9);
     s.upgrades.u_mega_press = 1;
     s.flags['sales.first'] = true;
     engine.step(0.05);
     const costOf = (id: string) => Number(engine.snapshot().buyables[id].cost[0].amount);
-    expect(costOf('autobender')).toBeCloseTo(6, 9);
+    expect(costOf('autobender')).toBeCloseTo(4, 9);
     expect(costOf('megapress')).toBeCloseTo(500, 9);
     expect(costOf('ads')).toBeCloseTo(100, 9);
     s.counts.autobender = 10;
     s.counts.megapress = 4;
     s.counts.ads = 3;
-    expect(costOf('autobender')).toBeCloseTo(5 + 1.1 ** 10, 9);
+    expect(costOf('autobender')).toBeCloseTo(3 + 1.1 ** 10, 9);
     expect(costOf('megapress')).toBeCloseTo(500 * 1.07 ** 4, 9);
     expect(costOf('ads')).toBeCloseTo(800, 9);
   });
@@ -136,18 +136,18 @@ describe('GAME_DESIGN §3: the Shop', () => {
     expect(B.reveal.vacuumDrawSpool).toBeLessThanOrEqual(15750);
   });
 
-  it('unlocks AutoBenders at $5 and Compute at 7,000 clips', () => {
+  it('unlocks AutoBenders at $3 and Compute at 1,200 clips', () => {
     const { engine, s } = fresh();
     quiet(s);
     expect(engine.snapshot().buyables.autobender.visible).toBe(false);
-    s.resources.cash = D(5);
+    s.resources.cash = D(3);
     engine.step(0.05);
     expect(engine.snapshot().buyables.autobender.visible).toBe(true);
     expect(engine.snapshot().panels['panel.compute']).toBeUndefined();
-    s.resources.clips = D(6999);
+    s.resources.clips = D(1199);
     engine.step(0.05);
     expect(engine.snapshot().panels['panel.compute']).toBeUndefined();
-    s.resources.clips = D(7000);
+    s.resources.clips = D(1200);
     engine.step(0.05);
     expect(engine.snapshot().panels['panel.compute']).toBe(true);
     expect(engine.snapshot().panels['panel.research']).toBe(true);
@@ -191,11 +191,11 @@ describe('GAME_DESIGN §4: compute', () => {
     expect(insightRate(s)).toBeCloseTo((Math.log10(30) * 30 ** 1.1 + 29) / 4, 9);
   });
 
-  it('the first trust threshold is 3,000 clips, or 2,500 after "Define working."', () => {
+  it('the first trust threshold is 1,500 clips, or 1,250 after "Define working."', () => {
     const { s } = fresh();
-    expect(firstTrustThreshold(s)).toBe(3000);
+    expect(firstTrustThreshold(s)).toBe(1500);
     s.eventsSeen.e_first_day = 'b';
-    expect(firstTrustThreshold(s)).toBe(2500);
+    expect(firstTrustThreshold(s)).toBe(1250);
   });
 
   it('desk: edge 0.50 plus 0.01 per goodwill work; level cost floor((n + 1)^2.718 * 100)', () => {

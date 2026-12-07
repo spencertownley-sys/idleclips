@@ -201,8 +201,8 @@ export const upgrades: UpgradeDef[] = [
     'Dreaming',
     'mind',
     'Full sap turns into dreams.',
-    (s) => !!s.flags['compute.full'],
-    { hint: 'Fill your sap once' },
+    // Shown as soon as the Mind wakes, so the road to the Library is visible from the start.
+    () => true,
   ),
   up(
     21,

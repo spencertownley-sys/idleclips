@@ -74,7 +74,7 @@ setting, and growth multiplier in 5 minutes at the current setting.
 
 | Item | Cost of the next one | Output |
 |---|---|---|
-| Grow Rack | `5 + 1.1 ^ owned` supplies | 1 sprout/s each, times `rackMult` and the growth multiplier |
+| Grow Rack | `3 + 1.1 ^ owned` supplies | 1 sprout/s each, times `rackMult` and the growth multiplier |
 | Hydro Tower | `500 * 1.07 ^ owned` supplies | 500 sprouts/s each, times `towerMult` and the growth multiplier |
 | Beacon | `100 * 2 ^ (beaconLevel - 1)` supplies | Raises `beaconLevel` by 1; a new settlement lights up on the valley map |
 
@@ -94,8 +94,8 @@ The intended play: plant in spring, share in autumn, think in winter.
 
 ### 3.6 Unlock order
 
-1. Grow Racks appear when supplies first reach 5.
-2. The Mind panel appears at 2,000 sprouts, or sooner if the player has no water, an empty
+1. Grow Racks appear when supplies first reach 3.
+2. The Mind panel appears at 700 sprouts, or sooner if the player has no water, an empty
    nursery and cannot afford a run.
 3. The Research map opens with the Mind panel.
 
@@ -104,8 +104,8 @@ The intended play: plant in spring, share in autumn, think in winter.
 ### 4.1 Goodwill
 
 - Start: 2 goodwill, 1 root, 1 ring.
-- +1 goodwill each time lifetime sprouts pass a Fibonacci threshold times 1,000 (3k, 5k,
-  8k, 13k and so on).
+- +1 goodwill each time lifetime sprouts pass a Fibonacci threshold times 500 (1.5k, 2.5k,
+  4k, 6.5k and so on).
 - Each point buys one root (speed) or one ring (capacity).
 - After Act 1, Mycelium spores are spent on roots and rings instead.
 
@@ -242,7 +242,7 @@ reach: 3 x 10^55 units.
 |---|---|
 | Sail | Multiplies Chart |
 | Chart | Barren matter reached: `n * 1.75e20 * sail * chart` |
-| Budding | New arks: `n * 0.0025 * budding`, each costing the launch price |
+| Budding | New arks: `n * 0.0023 * budding`, each costing the launch price |
 | Hull | Lost in transit: `n * 1 / (3 * hull ^ 1.6 + 1)`, halved by `v_bark_hulls` |
 | Gardeners | Builds Thaw Engines and Soil Crawlers at `n * 0.0002 * gardeners` each, and Groves at `n * 0.0001 * gardeners` |
 | Resolve | Strength against the Blight. Locked until `v_resolve`. |
@@ -335,7 +335,7 @@ points. A chain of nodes appears, each costing 1 sap:
 
 | # | Id | Name | Cost | Appears when | Effect |
 |---|---|---|---|---|---|
-| 20 | `v_dreaming` | Dreaming | 1,000 sap | Sap reaches capacity once | Turns on dreams |
+| 20 | `v_dreaming` | Dreaming | 1,000 sap | Mind panel open | Turns on dreams |
 | 21 | `v_sunwell` | Sunwell | 10,000 sap | 5 roots | Opens the Sunwell with 1 mirror |
 | 22 | `v_sunwell_mirror` | Extra Mirror | 10,000 sap, +5,000 each | #21 owned | +1 mirror. Repeatable 9 times. |
 | 23 | `v_library` | Species Library | 100 dr | Dreams on | Opens the library |
@@ -456,13 +456,13 @@ The simulator (`npm run sim:verdant`) plays the game with a simple idle policy a
 inside these bands. It germinates twice a second until 3 Grow Racks run, shares Need plus 20
 dial points and plants the rest (all share when water runs low), keeps the price of a water
 run in hand, builds racks only while output stays under 3 x Need, takes the first option at
-every prompt, and does not play the Sunwell.
+every prompt, ignores timed opportunities, and does not play the Sunwell.
 
 | Checkpoint | Target time from start |
 |---|---|
-| First Grow Rack | 0:45 to 1:15 |
-| Mind panel | 6 to 10 minutes |
-| Library opened | 12 to 18 minutes |
+| First Grow Rack | 0:15 to 1:00 |
+| Mind panel | 2 to 4 minutes |
+| Library opened | 5 to 10 minutes |
 | End of Act 1 | 60 to 100 minutes |
 | End of Act 2 | 2:15 to 3:15 |
 | Every world alive | 4:00 to 6:00 |
@@ -474,13 +474,24 @@ The sweep is sampled every 30 s through Act 1: for the vault as it stands, the s
 that shares all of Need is found for spring and for autumn, and the median difference must
 be at least 20 points.
 
-Tuned values (seed 1): first Grow Rack 0:50, Mind panel 6:22, Library 15:32, end of Act 1
-1:36, end of Act 2 2:37, every world alive 4:16; dial sweep median 20 points (25 on seeds 2
-and 3). Tuning changed seven numbers from the first draft: water run base 40 easing to 32
-(was 20 and 15, so water caps output at a few times Need), beacon growth 1.25 (was 1.1;
-Verdant has no price lever, so beacons carry Need), sap regeneration 13 per root (was 10),
-dreams divisor 3 (was 4), Hydro Towers 16,000 sap (was 12,000), Harvest Festival from
-250,000 supplies (was 500,000), and ark budding 0.0025 (was 0.005).
+The opening must also keep showing something new: in the first ten minutes a new panel,
+buyable, research node, story prompt or timed opportunity appears on average at least every
+40 s, and never more than 90 s apart (`npm run sim:verdant -- --reveals` lists them).
+
+Tuned values (seed 1): first Grow Rack 0:37, Mind panel 2:14, Library 6:18, end of Act 1
+1:20, end of Act 2 2:22, every world alive 4:13; dial sweep median 20 points (25 on seeds 2
+and 3). Opening: 24 new things in ten minutes, one every 25 s, longest wait 74 s. Seeds 2
+and 3 pass too.
+
+Tuning history. The first draft changed seven numbers: water run base 40 easing to 32 (was 20
+and 15, so water caps output at a few times Need), beacon growth 1.25 (was 1.1; Verdant has no
+price lever, so beacons carry Need), sap regeneration 13 per root (was 10), dreams divisor 3
+(was 4), Hydro Towers 16,000 sap (was 12,000), Harvest Festival from 250,000 supplies (was
+500,000), and ark budding 0.0025 (was 0.005). The opening pass (December 2026) front-loaded
+the first ten minutes: Grow Rack cost offset 3 (was 5) and shown at 3 supplies (was 5), Mind
+panel at 700 sprouts (was 2,000), goodwill thresholds Fibonacci times 500 (was 1,000),
+Dreaming shown as soon as the Mind wakes (was: once sap first fills), and ark budding 0.0023
+to keep the whole run in its band.
 
 ## 13. Engine module map
 
@@ -500,3 +511,47 @@ dreams divisor 3 (was 4), Hydro Towers 16,000 sap (was 12,000), Harvest Festival
 | Arks, wilding | `probes` | Yes |
 | Blight fronts | `battles` | Yes |
 | Events, achievements, prestige, save | `events`, `achievements`, `prestige`, `save` | Yes |
+| Next goal | `goals` | Yes |
+| Harvest calls, hand sowing | `opportunities` | Yes (IdleClips: rush orders) |
+| Flavour lines and milestones | `flavor` | Yes |
+
+## 14. Next goal and timed opportunities
+
+### 14.1 Next goal
+
+A single line under the Germinate button names the next thing to aim for and how far along it
+is (`games/verdant/engage.ts`). The first unfinished goal of the current act is shown:
+
+| Act | Goal | Measured in |
+|---|---|---|
+| 1 | Build your first Grow Rack | supplies against its price |
+| 1 | Grow enough sprouts to wake the Mind | sprouts against 700 |
+| 1 | Fill your sap, then research Dreaming | sap against capacity |
+| 1 | Dream enough to open the Species Library | dreams against 100 |
+| 1 | Earn the goodwill to open the doors | goodwill against 100 |
+| 2 | Thaw the planet, one biome at a time | biomes restored against 12 |
+| 2 | Research The Sowing | sap against its cost |
+| 3 | Bring every world in reach to life | percent of the sky reached |
+| 4 | Hear the Wild Worlds out, then choose | ending nodes bought |
+
+### 14.2 Timed opportunities
+
+In Act 1, an optional challenge appears 60 s into a run and again 30 to 55 s after each one
+ends. It shows as a banner with the target, a progress bar, the time left and the reward,
+which is fixed when it starts. Missing one costs nothing.
+
+| Id | Title | Challenge | Reward |
+|---|---|---|---|
+| `o_harvest` | Harvest call | Grow 1.4 x your recent sprout pace for 40 s (at least 25) | Supplies: the target times supplies per shared sprout, doubled |
+| `o_hand` | Hand sowing | Germinate 40 sprouts by hand in 30 s | 2 water runs |
+
+Later acts grow exponentially, so opportunities stay in Act 1. They use their own seeded
+random stream, so they never shift any other random roll in a run.
+
+## 15. Flavour
+
+Between seasons, WARDEN notices things. A short line from the current act's list appears in
+the log 40 s into a run and then every 70 to 130 s, cycling without repeats. The first time
+the sprout count passes 100, 1,000, 10,000, 100,000, a million, a billion, a trillion, 10^18,
+10^27, 10^40 and 10^54, a milestone line appears. All text is in `games/verdant/flavor.ts`.
+Flavour writes only the log and uses its own random stream.

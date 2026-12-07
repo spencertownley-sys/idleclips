@@ -32,6 +32,8 @@ import type {
   SystemModule,
 } from '../../engine/types';
 import { achievements } from './achievements';
+import { clipsFlavor } from './flavor';
+import { clipsGoals, clipsOpportunities } from './engage';
 import {
   arenaEntry,
   arenaRoster,
@@ -366,6 +368,9 @@ const systems: SystemModule[] = [
     extraOptions: fourthOption,
   }),
   eventsModule(),
+  clipsOpportunities,
+  clipsGoals,
+  clipsFlavor,
   achievementsModule(),
 ];
 

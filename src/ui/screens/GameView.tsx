@@ -29,6 +29,8 @@ import { Achievements } from './Achievements';
 import { Settings } from './Settings';
 import { CostChips } from '../components/CostChips';
 import { Finale } from '../components/Finale';
+import { GoalLine, OfferBanner } from '../components/Engage';
+import { WelcomeBack } from '../components/WelcomeBack';
 import { PanelBulk, PanelWidgets } from './Widgets';
 
 const DebugPanel = import.meta.env.VITE_DEBUG
@@ -404,6 +406,7 @@ function Overlays() {
           {confirm.body}
         </ConfirmDialog>
       )}
+      <WelcomeBack />
       <ActTransition />
       <ToastStack />
       {DebugPanel && (
@@ -490,6 +493,8 @@ export function GameView({ engine }: { engine: Engine }) {
           />
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden p-3">
             <Primary />
+            <OfferBanner />
+            <GoalLine />
             <FailsafeBanner />
             {tab === 'make' && (
               <>
@@ -522,6 +527,8 @@ export function GameView({ engine }: { engine: Engine }) {
           <Scene engine={engine} className="aspect-[16/8] w-full" />
           <ConsoleStrip />
           <Primary />
+          <OfferBanner />
+          <GoalLine />
           <FailsafeBanner />
           <PanelList tabs={['make']} className="grid grid-cols-2 items-start gap-3" />
           <Deck />
@@ -545,6 +552,8 @@ export function GameView({ engine }: { engine: Engine }) {
           <div className="relative min-h-[420px] self-stretch">
             <div className="absolute inset-0 flex flex-col gap-3">
               <Primary />
+              <OfferBanner />
+              <GoalLine />
               <FailsafeBanner />
               <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1">
                 <PanelList tabs={['make']} />

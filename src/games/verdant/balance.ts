@@ -36,7 +36,7 @@ export const B = {
   },
 
   // §3.4 Racks and beacons
-  rack: { costOffset: 5, costBase: 1, costRatio: 1.1, rate: 1 },
+  rack: { costOffset: 3, costBase: 1, costRatio: 1.1, rate: 1 },
   tower: { costBase: 500, costRatio: 1.07, rate: 500 },
   beacon: { costBase: 100, costRatio: 2 },
 
@@ -55,10 +55,10 @@ export const B = {
   },
 
   // §3.6 Unlock order
-  unlock: { statRowAtSprouts: 5, racksAtSupplies: 5, waterPanelBelow: 800, mindAtSprouts: 2000 },
+  unlock: { statRowAtSprouts: 5, racksAtSupplies: 3, waterPanelBelow: 800, mindAtSprouts: 700 },
 
   // §4.1 Goodwill
-  goodwill: { fibA: 3, fibB: 5, scale: 1000, earlyFirstThreshold: 2500 },
+  goodwill: { fibA: 3, fibB: 5, scale: 500, earlyFirstThreshold: 1250 },
 
   // §4.2 Sap
   sap: { perRing: 1000, regenPerRoot: 13, overflowGrace: 8, overflowDecay: 0.05 },
@@ -168,7 +168,7 @@ export const B = {
     capVigor: 91_118,
     capStep: 10,
     chartRate: 1.75e20,
-    budding: 0.0025,
+    budding: 0.0023,
     hullCoef: 3,
     hullPower: 1.6,
     barkHullsMult: 0.5,
@@ -379,6 +379,17 @@ export const B = {
     halfShare: 0.5,
     halfPause: 90,
     halfBoost: 1.25,
+  },
+
+  // §15 Flavour lines in the log
+  flavor: { firstAfter: 40, every: [70, 130] as [number, number] },
+
+  // §14 Timed opportunities
+  opportunities: {
+    firstAfter: 60,
+    gap: [30, 55] as [number, number],
+    harvest: { factor: 1.4, minimum: 25, duration: 40, payMult: 2 },
+    handSowing: { clicks: 40, duration: 30, runs: 2 },
   },
 
   // §11 Achievements

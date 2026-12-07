@@ -28,15 +28,15 @@ export const B = {
   },
 
   // §3.3 Machines and ads
-  autobender: { costOffset: 5, costBase: 1, costRatio: 1.1, rate: 1 },
+  autobender: { costOffset: 3, costBase: 1, costRatio: 1.1, rate: 1 },
   megapress: { costBase: 500, costRatio: 1.07, rate: 500 },
   ads: { costBase: 100, costRatio: 2 },
 
   // §3.4 Unlock order
-  unlock: { statRowAtClips: 5, bendersAtCash: 5, wirePanelBelow: 800, computeAtClips: 7000 },
+  unlock: { statRowAtClips: 5, bendersAtCash: 3, wirePanelBelow: 800, computeAtClips: 1200 },
 
   // §4.1 Trust
-  trust: { fibA: 3, fibB: 5, scale: 1000, earlyFirstThreshold: 2500 },
+  trust: { fibA: 3, fibB: 5, scale: 500, earlyFirstThreshold: 1250 },
 
   // §4.2 Cycles
   cycles: { perMemory: 1000, regenPerCore: 13, overflowGrace: 8, overflowDecay: 0.05 },
@@ -369,6 +369,17 @@ export const B = {
   repeats: { u_resonator_coil: 9, u_arena_roster: 7 },
   releaseTrust: 100,
 
+  // §15 Flavour lines in the log
+  flavor: { firstAfter: 40, every: [70, 130] as [number, number] },
+
+  // §14 Timed opportunities
+  opportunities: {
+    firstAfter: 60,
+    gap: [40, 75] as [number, number],
+    rush: { factor: 1.6, minimum: 30, duration: 60, payMult: 2 },
+    handBatch: { clicks: 40, duration: 30, spools: 2 },
+  },
+
   // §9.9 Failsafes
   failsafes: {
     advanceTrust: 1,
@@ -380,7 +391,7 @@ export const B = {
   events: {
     firstDayClips: 100,
     firstDayCash: 20,
-    nightShiftBenders: 25,
+    nightShiftBenders: 12,
     nightShiftBenderMult: 1.1,
     nightShiftFund: 200,
     nightShiftTrust: 1,

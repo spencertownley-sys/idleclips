@@ -79,7 +79,9 @@ grant resources, jump to act).
   dashboard, with a live animated scene per act. See `docs/ART.md`.
 - Art: generated images are allowed and stored as WebP in the repo; icons stay inline SVG.
 - Extras in scope: achievements and illustrated story events with choices.
-- Out of scope for v1: offline progress, sound and music, cloud saves, leaderboards.
+- Out of scope for v1: sound and music, cloud saves, leaderboards.
+- Offline progress (added December 2026 at the owner's request): time away, up to 4 hours,
+  is played back on load, followed by a welcome-back summary.
 
 ## Credits and licences
 

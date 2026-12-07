@@ -39,7 +39,8 @@ Four changes make it a different game, not a reskin:
 
 - No multiplayer, accounts, cloud saves or leaderboards.
 - No monetization, ads or in-app purchases.
-- No offline progress in v1. The game advances only while the tab is open.
+- Offline progress is capped at 4 hours and plays back exactly what an idle player would have
+  done; it never estimates.
 - No sound or music in v1.
 - Not a faithful port. Balance and content differ from the original on purpose.
 
@@ -115,9 +116,9 @@ Four changes make it a different game, not a reskin:
 
 | # | Feature | Priority | Notes |
 |---|---|---|---|
-| 1 | Offline progress with a welcome-back summary | P2 | Needs a rate snapshot per system |
+| 1 | Offline progress with a welcome-back summary | Done | Shipped December 2026 (TECH_SPEC 1.3) |
 | 2 | Sound effects and an ambient track per act | P2 | |
-| 3 | Contracts: timed delivery orders in Act 1 | P2 | |
+| 3 | Contracts: timed delivery orders in Act 1 | Done | Shipped as timed opportunities (GAME_DESIGN §14) |
 | 4 | Challenge runs (no machines, fixed price) | P3 | |
 
 ### Out of Scope

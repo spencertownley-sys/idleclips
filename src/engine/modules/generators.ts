@@ -103,6 +103,7 @@ export function generators(config: GeneratorsConfig): SystemModule {
       const amount = limitByInput(s, click, wanted).floor();
       if (amount.lt(1)) return { ok: false, reason: 'cannot_afford' };
       deliver(s, click, amount);
+      addStat(s, 'clicks', 1);
       ctx.bus.emit('produced', {
         resource: click.outputs[0],
         amount: amount.toNumber(),

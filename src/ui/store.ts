@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { OfflineSummary } from '../engine/offline';
 import type { Action, ActionResult, Engine, LogTone, Settings, Snapshot } from '../engine/types';
 import {
   browserStorage,
@@ -45,6 +46,8 @@ export interface UiState {
   announcement: string;
   /** Bumped on the moments that shake the screen: act changes and the ending. */
   shake: number;
+  /** What happened while the player was away, shown once after loading. */
+  welcome: OfflineSummary | null;
   /** Debug speed multiplier. */
   speed: number;
 }
@@ -73,6 +76,7 @@ export const useUi = create<UiState>(() => ({
   savedAt: 0,
   announcement: '',
   shake: 0,
+  welcome: null,
   speed: 1,
 }));
 
@@ -197,6 +201,7 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     overlay: null,
     transition: null,
     speed: 1,
+    welcome: null,
   });
   const offs = [
     next.subscribe((snap) =>

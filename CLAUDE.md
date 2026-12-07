@@ -265,9 +265,8 @@ VITE_DEBUG=1              # shows the debug panel (speed, grant, jump to act)
 
 ## Out of Scope for This Build
 
-- Offline progress and welcome-back summaries
 - Sound effects and music
 - Accounts, cloud saves, leaderboards, analytics
-- Contracts, challenge runs, photo mode
+- Challenge runs, photo mode
 - Translations
 - Native app wrappers

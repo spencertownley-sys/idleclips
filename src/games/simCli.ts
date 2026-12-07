@@ -1,4 +1,11 @@
-import { formatReport, runSim } from '../engine/sim/run';
+import { formatReport, OPENING_SECONDS, runSim } from '../engine/sim/run';
+
+/**
+ * GAME_DESIGN §12, the opening: in the first ten minutes something new appears on average at least
+ * every `OPENING_AVERAGE_MAX` seconds, and never more than `OPENING_GAP_MAX` seconds apart.
+ */
+export const OPENING_AVERAGE_MAX = 40;
+export const OPENING_GAP_MAX = 90;
 import type { Checkpoint, Policy } from '../engine/sim/policy';
 import type { GamePack, GameState } from '../engine/types';
 import { clipsPack } from './clips/pack';
@@ -51,13 +58,22 @@ export async function main(packId: string, args: string[]): Promise<number> {
     maxSeconds: (last?.max ?? 3600) * 1.5,
     onProgress: (line) => console.log(line),
     logPurchases: args.includes('--purchases'),
+    logReveals: args.includes('--reveals'),
     trace: flag('--trace') ? { every: Number(flag('--trace')), line: entry.trace } : undefined,
   });
   console.log('');
   console.log(formatReport(checkpoints, result));
   const extra = until ? undefined : policy.report?.();
   if (extra) for (const line of extra.lines) console.log(line);
-  const passed = result.passed && (extra?.passed ?? true);
+  // GAME_DESIGN §12: something new at least once a minute through the first ten minutes.
+  const average = OPENING_SECONDS / Math.max(1, result.openingCount);
+  const openingOk =
+    until !== undefined || (result.openingGap <= OPENING_GAP_MAX && average <= OPENING_AVERAGE_MAX);
+  if (!until)
+    console.log(
+      `Opening: ${result.openingCount} new things in the first 10 minutes, one every ${Math.round(average)} s on average (target at most ${OPENING_AVERAGE_MAX} s); longest wait ${Math.round(result.openingGap)} s (target at most ${OPENING_GAP_MAX} s) ${openingOk ? 'ok' : 'LONG'}`,
+    );
+  const passed = result.passed && (extra?.passed ?? true) && openingOk;
   console.log(
     `Simulated ${Math.round(result.elapsed)} s in ${((Date.now() - started) / 1000).toFixed(1)} s.`,
   );
