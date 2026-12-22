@@ -380,7 +380,7 @@ function Scene({ engine, className }: { engine: Engine; className?: string }) {
 }
 
 function Overlays() {
-  const { art } = useBundle();
+  const { art, choiceArt } = useBundle();
   const { pack } = useBundle();
   const choice = useSnap((s) => s.pending.choice);
   const event = useSnap((s) => s.pending.event);
@@ -395,6 +395,7 @@ function Overlays() {
         <ChoiceModal
           key={choice.pointId}
           prompt={choice}
+          art={choiceArt}
           onPick={(optionId) => act({ type: 'choose', pointId: choice.pointId, optionId })}
         />
       )}

@@ -5,9 +5,12 @@ import type { ChoicePrompt } from '../../engine/types';
 /** 2 to 4 option cards side by side (stacked on phones). Requires a pick; cannot be dismissed. */
 export function ChoiceModal({
   prompt,
+  art,
   onPick,
 }: {
   prompt: ChoicePrompt;
+  /** Pictures by option id; cards without one show text only. */
+  art?: Record<string, string>;
   onPick(optionId: string): void;
 }) {
   const first = useRef<HTMLButtonElement>(null);
@@ -39,10 +42,19 @@ export function ChoiceModal({
               type="button"
               onClick={() => onPick(o.id)}
               data-testid={`choice-${o.id}`}
-              className="min-h-[96px] rounded-theme border border-line bg-panel p-4 text-left transition-[border-color,box-shadow,transform] duration-theme ease-theme hover:border-accent hover:shadow-glow active:scale-[0.98]"
+              className="flex min-h-[96px] items-center gap-3 rounded-theme border border-line bg-panel p-4 text-left md:flex-col md:items-stretch md:justify-start transition-[border-color,box-shadow,transform] duration-theme ease-theme hover:border-accent hover:shadow-glow active:scale-[0.98]"
             >
-              <span className="block font-heading text-lg font-semibold text-ink">{o.name}</span>
-              <span className="mt-1 block text-sm text-dim">{o.description}</span>
+              {art?.[o.id] && (
+                <img
+                  src={art[o.id]}
+                  alt=""
+                  className="h-20 w-20 shrink-0 rounded-theme md:mx-auto md:h-auto md:w-full md:max-w-[220px]"
+                />
+              )}
+              <span className="block">
+                <span className="block font-heading text-lg font-semibold text-ink">{o.name}</span>
+                <span className="mt-1 block text-sm text-dim">{o.description}</span>
+              </span>
             </button>
           ))}
         </div>

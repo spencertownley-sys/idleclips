@@ -42,7 +42,7 @@ export interface UiState {
   dots: Record<string, boolean>;
   overlay: Overlay;
   confirm: ConfirmRequest | null;
-  transition: { key: number; title: string; subtitle: string } | null;
+  transition: { key: number; title: string; subtitle: string; art?: string } | null;
   savedAt: number;
   /** Polite announcements for screen readers. */
   announcement: string;
@@ -297,6 +297,7 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
           key: (s.transition?.key ?? 0) + 1,
           title: def?.name ?? '',
           subtitle: pack.text[`act.${to}.subtitle`] ?? '',
+          art: bundle.actArt?.[to],
         },
       }));
     }),

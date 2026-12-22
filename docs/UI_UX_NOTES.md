@@ -200,6 +200,11 @@ Grid of medallions, earned first. Hidden ones show "???" and a lock. Header show
 Sound effects, music, reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
 spends, Export save, Import save, Wipe save (type the game's name to confirm).
 
+### Choice and act pictures
+
+IdleClips puts a picture on each Directive card (beside the text on phones, above it on wider
+screens) and on each act-change screen, above the title (`games/clips/pictures.ts`).
+
 ### LOOP's portrait
 
 IdleClips shows LOOP's camera eye beside the console log (`games/clips/mascot.ts`): curious in

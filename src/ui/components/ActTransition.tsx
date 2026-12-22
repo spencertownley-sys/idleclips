@@ -8,6 +8,11 @@ const DURATION_MS = 2500;
 export function ActTransition() {
   const transition = useUi((s) => s.transition);
   const reduced = useUi((s) => s.settings.reducedMotion);
+  const pictures = useUi((s) => s.bundle?.actArt);
+  // Fetch ahead of time, so a picture is there when its act opens.
+  useEffect(() => {
+    for (const src of Object.values(pictures ?? {})) new Image().src = src;
+  }, [pictures]);
   useEffect(() => {
     if (!transition) return;
     const id = window.setTimeout(() => useUi.setState({ transition: null }), DURATION_MS);
@@ -25,6 +30,14 @@ export function ActTransition() {
           exit={{ opacity: 0 }}
           transition={{ duration: reduced ? 0.12 : 0.5, ease: [0.2, 0, 0, 1] }}
         >
+          {transition.art && (
+            <img
+              src={transition.art}
+              alt=""
+              data-testid="act-picture"
+              className="mb-6 max-h-[55vh] w-[min(92vw,56rem)] object-contain"
+            />
+          )}
           <motion.p
             className="text-sm uppercase tracking-[0.4em] text-dim"
             initial={{ opacity: 0 }}

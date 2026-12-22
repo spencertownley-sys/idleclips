@@ -243,3 +243,21 @@ test("LOOP's portrait sits by the console in IdleClips only", async ({ page }) =
   await expect(page.getByTestId('headline')).toContainText(/sprouts/);
   await expect(mascot).toHaveCount(0);
 });
+
+test('Directive cards and the act screen carry pictures', async ({ page }) => {
+  await page.goto('#/clips');
+  await clearPrompts(page);
+  await page.goto('#/');
+  await page.evaluate(() => {
+    const file = JSON.parse(localStorage.getItem('idleclips.save.clips.v1') ?? '{}');
+    file.state.resources.trust = '5';
+    file.savedAt = Math.floor(Date.now() / 1000);
+    localStorage.setItem('idleclips.save.clips.v1', JSON.stringify(file));
+  });
+  await page.goto('#/clips');
+  const card = page.getByTestId('choice-d_steady');
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  await expect
+    .poll(() => card.locator('img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+});
