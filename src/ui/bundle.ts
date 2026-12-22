@@ -34,6 +34,10 @@ export interface GameBundle {
   /** Text-only versions of `custom` widgets (and `topbar`) for the classic view. */
   classic?: Record<string, ComponentType>;
   mascot?: Mascot;
+  /** Pictures on choice cards, by option id. */
+  choiceArt?: Record<string, string>;
+  /** The picture on each act-change screen, by act number. */
+  actArt?: Record<number, string>;
   /** Music for each act. */
   score?: Score;
   /** Extra debug-panel jumps, e.g. "to act 2". */

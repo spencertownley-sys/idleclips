@@ -96,6 +96,23 @@ rogue probe pointing right (the same shape in violet with dented plates, crooked
 cream eye), a jagged battle burst (red star, mustard inner star, cream centre, shards) and a
 clip factory station (cream ring, navy hub, two wire paperclips hanging from it).
 
+### Directive cards and act screens
+
+`d_<name>` (320 px, one per Directive) and `act2`, `act3`, `act4` (1280 px). Same model and
+settings as the sprites, reference `a10e91e8`, "no text, letters or numbers".
+
+- Directives: four 2 by 2 sheets of navy panels on a cream gutter, one centred object each, cut
+  apart. Sheet 1: a red robot hand bending a paperclip; three wire spools with a price tag; an
+  alarm clock before a sunrise; a speed gauge past its end. Sheet 2: filing drawers of punch
+  cards; a camera eye with a light-bulb thought; a shop window of paperclips; a caliper on a
+  paperclip. Sheet 3: a magnifying glass over a rising chart and ticker tape; a top hat and cane
+  in a spotlight; a ringing tuning fork; a book with gear, compass and flask. Sheet 4: drones
+  round a honeycomb; a chained and padlocked anvil; an armed rocket with a shield; one spare.
+- Act 2: drones stream from the factory roof toward a horizon going to wire mesh.
+- Act 3: rocket probes fan out from a wire-wrapped planet toward galaxies.
+- Act 4: one console with a camera eye and a last coil of wire in empty space, a violet light
+  far off.
+
 ### LOOP portraits
 
 `loop_curious`, `loop_busy`, `loop_pleased`, `loop_cold` (192 px). One generation, same model,
