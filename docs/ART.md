@@ -87,6 +87,15 @@ a 2 by 2 grid: a harvester drone (cream body, red rotor cap, two navy claws), a 
 roof, two cream chimneys, lit windows) and a solar collector satellite (wide mustard panels,
 thin navy frame, cream hub).
 
+### Deep space sprites
+
+`spr_seeder`, `spr_rogue`, `spr_station`, `spr_burst`. One generation, the planet sprite
+settings, cut into quarters. Prompt: the same style sentence and four objects in a 2 by 2 grid:
+a seeder probe pointing right (cream retro rocket, red nose, navy porthole, mustard fins), a
+rogue probe pointing right (the same shape in violet with dented plates, crooked antenna and one
+cream eye), a jagged battle burst (red star, mustard inner star, cream centre, shards) and a
+clip factory station (cream ring, navy hub, two wire paperclips hanging from it).
+
 ### LOOP portraits
 
 `loop_curious`, `loop_busy`, `loop_pleased`, `loop_cold` (192 px). One generation, same model,

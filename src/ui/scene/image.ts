@@ -63,3 +63,21 @@ export function standSprite(
   ctx.drawImage(sprite.img, x - width / 2, y - height, width, height);
   return height;
 }
+
+/** Draws a sprite `width` wide, centred on (x, y) and turned `angle` radians from upright. */
+export function turnSprite(
+  ctx: CanvasRenderingContext2D,
+  sprite: Plate,
+  x: number,
+  y: number,
+  width: number,
+  angle = 0,
+): void {
+  if (!sprite.ready) return;
+  const height = (width * sprite.img.naturalHeight) / sprite.img.naturalWidth;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.drawImage(sprite.img, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
