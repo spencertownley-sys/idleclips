@@ -44,6 +44,10 @@ export interface Settings {
   numberFormat: 'short' | 'scientific' | 'words';
   sceneFps: 30 | 60;
   confirmBigSpends: boolean;
+  /** Sound effects and music; `muted` silences both without losing the two choices. */
+  sound: boolean;
+  music: boolean;
+  muted: boolean;
 }
 
 /* ---------------------------------------------------------------- actions */

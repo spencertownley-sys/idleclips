@@ -202,3 +202,31 @@ for (const g of GAMES) {
     });
   });
 }
+
+test('sound: effects and music start on the first click, and mute sticks', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { tones: number };
+    w.tones = 0;
+    const make = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function (this: AudioContext) {
+      w.tones += 1;
+      return make.call(this);
+    };
+  });
+  const tones = () => page.evaluate(() => (window as unknown as { tones: number }).tones);
+  await page.goto('#/clips');
+  await clearPrompts(page);
+  await press(page, 3);
+  await expect.poll(tones).toBeGreaterThan(5);
+
+  await page.getByTestId('mute').click();
+  await expect(page.getByTestId('mute')).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(1500);
+  const muted = await tones();
+  await press(page, 3);
+  await page.waitForTimeout(1500);
+  expect(await tones()).toBe(muted);
+
+  await page.reload();
+  await expect(page.getByTestId('mute')).toHaveAttribute('aria-pressed', 'true');
+});

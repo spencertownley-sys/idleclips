@@ -125,6 +125,9 @@ interface Settings {
   numberFormat: 'short' | 'scientific' | 'words';
   sceneFps: 30 | 60;
   confirmBigSpends: boolean;
+  sound: boolean;               // effects
+  music: boolean;
+  muted: boolean;               // silences both, keeps the two choices
 }
 ```
 

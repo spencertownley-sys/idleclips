@@ -91,6 +91,20 @@ export function Settings({ onClose }: { onClose?: () => void }) {
 
   return (
     <Sheet title="Settings" onClose={close} testId="settings">
+      <Row label="Sound effects" hint={settings.muted ? 'Muted. Press M to unmute.' : undefined}>
+        <Switch
+          label="Sound effects"
+          on={settings.sound}
+          onChange={(v) => set({ sound: v, muted: false })}
+        />
+      </Row>
+      <Row label="Music">
+        <Switch
+          label="Music"
+          on={settings.music}
+          onChange={(v) => set({ music: v, muted: false })}
+        />
+      </Row>
       <Row label="Reduced motion" hint="No particles or shake; scenes update once per second.">
         <Switch
           label="Reduced motion"

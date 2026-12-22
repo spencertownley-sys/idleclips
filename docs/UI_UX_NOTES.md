@@ -96,7 +96,9 @@ time, act and prestige count. Footer: Settings, About. No other chrome.
 Desktop, 1280 px and wider:
 
 - **Top bar** (56 px): game title, act name, headline resource with a large ticker, season
-  ring (verdant only), trophy button with badge, settings, save indicator.
+  ring (verdant only), trophy button with badge, mute, settings, save indicator. On phones the
+  classic-view button moves to the More tab, and Verdant drops the unit label to keep the count
+  readable.
 - **Scene** (left, 58% width, 16:10): the live canvas. A console strip sits under it.
 - **Primary column** (right, 42%): BigButton, then a running timed opportunity (a gold-bordered
   banner: title, task, progress bar, seconds left, reward), then the "Next" goal line (the
@@ -114,7 +116,7 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 
 | Act | Scene |
 |---|---|
-| 1 | A generated screen-print factory hall (`plate_shop`) with the machines drawn over its empty floor in flat inks. A wire spool at left unwinds in proportion to wire held. Each AutoBender is a small arm at a bench (up to 40 drawn, then a "x N" plate). MegaPresses are larger machines on a back row. Clips arc from machines into a bin at right; a click throws one from the foreground. A sales chute drains the bin at the sales rate. Lights dim in rows as trust rises past 50, 75 and 90. |
+| 1 | A generated screen-print factory hall (`plate_shop`) with printed machine sprites (`spr_*`) on its floor, animated in code. A spool at left turns, its wire thinning as it is used. Each AutoBender is a motor housing with a swinging arm at a bench (up to 12 drawn, then a "x N" plate). MegaPresses stamp on a back row (up to 4). Clips arc from machines into a bin that heaps up; a click throws one from the foreground. Sold clips fly to a delivery truck, which makes a run every few seconds while selling. Lights dim in rows as trust rises past 50, 75 and 90. |
 | 2 | A flat-printed globe drawn over a generated starfield (`plate_planet`), 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
 | 3 | Over a generated deep-space plate (`plate_dark`): a star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
 | End | Empty black with one blinking cursor. During the Unwinding, the UI's own panels fade one by one. |
@@ -195,8 +197,16 @@ Grid of medallions, earned first. Hidden ones show "???" and a lock. Header show
 
 ### Screen: Settings
 
-Reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
+Sound effects, music, reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
 spends, Export save, Import save, Wipe save (type the game's name to confirm).
+
+### Sound
+
+Everything is synthesised with Web Audio (`src/ui/audio`), starting at the player's first click
+or key press and pausing while the tab is hidden. Effects answer the player's own actions
+(press, buy, research, choice) and mark achievements, new panels, opportunities, story cards,
+battles, act changes and the ending. Automatic production is silent. Each act has its own slow
+generative loop (`games/<pack>/score.ts`). The top bar mutes both; M does the same.
 
 ## 4. Navigation Structure
 

@@ -265,7 +265,8 @@ VITE_DEBUG=1              # shows the debug panel (speed, grant, jump to act)
 
 ## Out of Scope for This Build
 
-- Sound effects and music
+- Recorded audio files (sound and music are synthesised in `src/ui/audio`; scores in each
+  pack's `score.ts`)
 - Accounts, cloud saves, leaderboards, analytics
 - Challenge runs, photo mode
 - Translations

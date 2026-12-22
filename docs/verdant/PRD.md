@@ -39,7 +39,7 @@ It is a different game from IdleClips in mechanics as well as theme:
 ### 1.4 Non-Goals
 
 - Not a simulation. Ecology is a theme and a set of multipliers, not a model.
-- No accounts, backend, monetization or sound in v1. Offline growth is capped at 4 hours.
+- No accounts, backend, or monetization in v1. Sound is synthesised in the browser. Offline growth is capped at 4 hours.
 - No combat framed as violence. Act 3 conflict is growth against a spreading Blight.
 
 ## 2. Target Users
@@ -109,7 +109,7 @@ It is a different game from IdleClips in mechanics as well as theme:
 | # | Feature | Priority | Notes |
 |---|---|---|---|
 | 1 | Offline growth with a "while you were away" card | Done | Shipped December 2026 (TECH_SPEC 1.3) |
-| 2 | Ambient sound per season | P2 | |
+| 2 | Ambient sound per season | P2 | A loop per act shipped December 2026; per season still open |
 | 3 | Photo mode for the planet | P3 | |
 
 ### Out of Scope

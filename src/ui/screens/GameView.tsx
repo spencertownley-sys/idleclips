@@ -6,7 +6,7 @@ import { BigButton } from '../components/BigButton';
 import { ChoiceModal } from '../components/ChoiceModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ConsoleStrip } from '../components/ConsoleStrip';
-import { BackIcon, GearIcon, TrophyIcon } from '../components/icons';
+import { BackIcon, GearIcon, SpeakerIcon, TrophyIcon } from '../components/icons';
 import { NumberTicker } from '../components/NumberTicker';
 import { Panel } from '../components/Panel';
 import { StoryCard } from '../components/StoryCard';
@@ -20,6 +20,7 @@ import {
   setDeck,
   setOverlay,
   setTab,
+  updateSettings,
   useUi,
   type UiState,
 } from '../store';
@@ -81,10 +82,11 @@ function TopBar({ compact }: { compact: boolean }) {
   const amount = useSnap((s) => (headline ? (s.resources[headline.id]?.amount ?? '0') : '0'));
   const earned = useSnap((s) => Object.keys(s.achievements).length);
   const savedAt = useUi((s) => s.savedAt);
+  const muted = useUi((s) => s.settings.muted);
   const Icon = headline ? icons[headline.icon] : undefined;
   const TopSlot = custom?.topbar;
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-panel px-2 md:gap-3 md:px-4">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-line bg-panel px-2 md:gap-3 md:px-4">
       <button
         type="button"
         aria-label="Back to launcher"
@@ -108,9 +110,12 @@ function TopBar({ compact }: { compact: boolean }) {
         <NumberTicker
           value={amount}
           kind={resourceKind(headline)}
-          className="truncate text-xl text-ink md:text-2xl"
+          className={`truncate text-ink md:text-2xl ${compact && TopSlot ? 'text-base' : 'text-xl'}`}
         />
-        <span className="shrink-0 text-xs text-dim">{headline?.name.toLowerCase()}</span>
+        {/* Phones with a season ring have no room for the unit; the icon names it. */}
+        <span className={compact && TopSlot ? 'sr-only' : 'shrink-0 text-xs text-dim'}>
+          {headline?.name.toLowerCase()}
+        </span>
       </div>
       {TopSlot && <TopSlot />}
       <button
@@ -127,15 +132,27 @@ function TopBar({ compact }: { compact: boolean }) {
           </span>
         )}
       </button>
+      {!compact && (
+        <button
+          type="button"
+          aria-label="Classic text view"
+          title="Classic text view"
+          data-testid="classic-view"
+          onClick={() => navigate(`${pack.id}/classic`)}
+          className="num flex h-11 min-w-11 items-center justify-center rounded-theme px-1 text-xs text-dim hover:text-ink"
+        >
+          TXT
+        </button>
+      )}
       <button
         type="button"
-        aria-label="Classic text view"
-        title="Classic text view"
-        data-testid="classic-view"
-        onClick={() => navigate(`${pack.id}/classic`)}
-        className="num flex h-11 min-w-11 items-center justify-center rounded-theme px-1 text-xs text-dim hover:text-ink"
+        aria-label={muted ? 'Unmute sound' : 'Mute sound'}
+        aria-pressed={muted}
+        data-testid="mute"
+        onClick={() => updateSettings({ muted: !muted })}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-theme text-dim hover:text-ink"
       >
-        TXT
+        <SpeakerIcon muted={muted} />
       </button>
       <button
         type="button"
@@ -317,6 +334,7 @@ function PhoneTabs() {
 }
 
 function MoreMenu() {
+  const { pack } = useBundle();
   return (
     <div className="grid grid-cols-2 gap-3">
       <button
@@ -332,6 +350,14 @@ function MoreMenu() {
         className="min-h-[48px] rounded-theme border border-line bg-panel text-sm text-ink"
       >
         Settings
+      </button>
+      <button
+        type="button"
+        data-testid="classic-view"
+        onClick={() => navigate(`${pack.id}/classic`)}
+        className="col-span-2 min-h-[48px] rounded-theme border border-line bg-panel text-sm text-ink"
+      >
+        Classic text view
       </button>
     </div>
   );
@@ -429,6 +455,10 @@ function useShortcuts(phone: boolean) {
       if (e.key === 'Escape') {
         if (state.overlay) setOverlay(null);
         window.dispatchEvent(new CustomEvent('ui:escape'));
+        return;
+      }
+      if (e.key === 'm' || e.key === 'M') {
+        if (!e.repeat) updateSettings({ muted: !state.settings.muted });
         return;
       }
       if (blocked || state.overlay) return;

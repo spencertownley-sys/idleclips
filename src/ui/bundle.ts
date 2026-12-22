@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { GamePack } from '../engine/types';
+import type { Score } from './audio/types';
 import type { SceneFactory } from './scene/types';
 
 export interface IconProps {
@@ -20,6 +21,8 @@ export interface GameBundle {
   custom?: Record<string, ComponentType>;
   /** Text-only versions of `custom` widgets (and `topbar`) for the classic view. */
   classic?: Record<string, ComponentType>;
+  /** Music for each act. */
+  score?: Score;
   /** Extra debug-panel jumps, e.g. "to act 2". */
   debugJumps?: { label: string; op: string }[];
 }

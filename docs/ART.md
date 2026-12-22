@@ -58,6 +58,25 @@ rejected; round 2's **1960s screen-print** won.
 | `plate_dark.webp` | Act 3 scene | Deep space with galaxies in the corners |
 | `public/social.jpg` | Social preview | Key art with the IDLECLIPS title |
 
+### Shop floor sprites
+
+Parts, not animation frames: code moves them. Model `gpt_image_2_6`, quality `high`, `1k`,
+`1:1`, reference `ffdc17c6`; the output has a transparent background. Each was trimmed, its
+faint halo cut at alpha 110, and saved as `spr_<name>.webp`. The spool's mustard panels were
+cut out so the wire behind shows through.
+
+Each prompt is the style sentence from the template ("…flat limited palette of deep navy,
+cream, signal red and mustard yellow, simplified geometric shapes, subtle print grain, no
+gradients, no text or letters. Background: one perfectly flat solid pure bright green, no
+shadows, no texture, no border.") followed by:
+
+| Files | Prompt |
+|---|---|
+| `spr_bender_base`, `spr_bender_arm` | Two separate parts of a small bench-top wire bending machine, strict flat side view, widely spaced. Left: the squat base only, a navy and cream motor housing with a mustard dial and a round pivot joint on top. Right: the detached arm only, horizontal, a chunky red lever with a pivot hole at its left end and a navy claw at its right end. |
+| `spr_press_frame`, `spr_press_die` | Two separate parts of a heavy stamping press, flat front view. Left: the frame only, a tall red arch with a navy base plate and an empty open centre. Right: the ram only, a mustard die block under a short thick navy piston rod. |
+| `spr_spool` | An empty industrial wire spool seen face-on: a round cream flange with a navy rim, six round-cornered spokes and a navy hub, no wire, no stand. |
+| `spr_truck`, `spr_bin` | Two separate objects, flat side view. Top: a 1960s delivery truck facing right, red cab, cream box body with a mustard stripe and a paperclip emblem. Bottom: a wide open-topped navy steel factory bin with riveted edges and mustard corner brackets. |
+
 Icons are not generated: they stay inline SVG (`src/games/<pack>/icons.tsx`) so they stay
 crisp at 20 px and take the theme colour.
 
