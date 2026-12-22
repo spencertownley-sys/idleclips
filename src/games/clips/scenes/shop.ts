@@ -1,6 +1,6 @@
 import { count, res } from '../../../engine/state';
 import type { EngineEvents, GameState } from '../../../engine/types';
-import { drawCover, loadPlate, type Plate } from '../../../ui/scene/image';
+import { drawCover, loadPlate, standSprite } from '../../../ui/scene/image';
 import type { Scene, SceneEnv } from '../../../ui/scene/types';
 import plateUrl from '../assets/plate_shop.webp';
 import armUrl from '../assets/spr_bender_arm.webp';
@@ -24,14 +24,6 @@ const CLIP = 0;
 const SOLD = 1;
 /** Where the cream floor starts in the background art (fraction of its height). */
 const FLOOR_V = 0.74;
-
-/** Draws a sprite `width` wide with its bottom centre at (x, y). Returns its height. */
-function stand(ctx: CanvasRenderingContext2D, sprite: Plate, x: number, y: number, width: number) {
-  if (!sprite.ready) return 0;
-  const height = (width * sprite.img.naturalHeight) / sprite.img.naturalWidth;
-  ctx.drawImage(sprite.img, x - width / 2, y - height, width, height);
-  return height;
-}
 
 /**
  * Act 1: the factory hall (Higgsfield background) with printed machine sprites on its floor.
@@ -166,8 +158,8 @@ export function shopScene(): Scene {
         const fw = Math.min(pw * 0.92, unit * 1.9);
         const fh = fw * 1.54;
         const stroke = working ? Math.abs(Math.sin(phase + i * 0.9)) : 0;
-        stand(ctx, sprites.die, x, g.press.y - fh * (0.3 - stroke * 0.22), fw * 0.46);
-        stand(ctx, sprites.frame, x, g.press.y, fw);
+        standSprite(ctx, sprites.die, x, g.press.y - fh * (0.3 - stroke * 0.22), fw * 0.46);
+        standSprite(ctx, sprites.frame, x, g.press.y, fw);
       }
 
       // AutoBenders: two benches of motor housings, each swinging its own arm.
@@ -185,7 +177,7 @@ export function shopScene(): Scene {
         ctx.fillRect(g.bench.x1 - outline * 1.6, y, outline * 1.6, unit * 0.5);
         for (let i = 0; i < inRow; i++) {
           const x = g.bench.x0 + (i + 0.5) * slot - size * 0.12;
-          const height = stand(ctx, sprites.base, x, y, size);
+          const height = standSprite(ctx, sprites.base, x, y, size);
           if (!sprites.arm.ready) continue;
           const swing = working ? Math.sin(env.time * 5 + (row * perRow + i) * 1.3) : 0.8;
           const ah = (arm * sprites.arm.img.naturalHeight) / sprites.arm.img.naturalWidth;
@@ -223,7 +215,7 @@ export function shopScene(): Scene {
           clipGlyph(ctx, mid + u * g.bin.w * 0.7, g.bin.y - g.bin.h * 0.86 - lift, unit * 0.13, i);
         }
       }
-      stand(ctx, sprites.bin, mid, g.bin.y, g.bin.w);
+      standSprite(ctx, sprites.bin, mid, g.bin.y, g.bin.w);
 
       // The truck waits at the right-hand door and makes a run while clips are selling.
       const sold = s.act === 1 ? salesSlice(s).rate : 0;
@@ -236,7 +228,7 @@ export function shopScene(): Scene {
       const run = Math.max(0, delivery - TRUCK_EVERY) / TRUCK_RUN;
       // Out of the door and back again.
       const out = Math.sin(run * Math.PI) ** 2;
-      stand(ctx, sprites.truck, park + out * tw * 1.3, g.bin.y + unit * 0.35, tw);
+      standSprite(ctx, sprites.truck, park + out * tw * 1.3, g.bin.y + unit * 0.35, tw);
 
       // "x N" plates, as printed tags.
       ctx.font = `700 ${Math.max(11, unit * 0.32)}px Inter, sans-serif`;

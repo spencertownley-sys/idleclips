@@ -1,15 +1,28 @@
-import { count, owns, res } from '../../../engine/state';
+import { count, res } from '../../../engine/state';
 import type { GameState } from '../../../engine/types';
 import type { PowerSlice } from '../../../engine/modules/power';
-import { drawCover, loadPlate } from '../../../ui/scene/image';
+import { drawCover, loadPlate, standSprite } from '../../../ui/scene/image';
 import type { Scene } from '../../../ui/scene/types';
 import plateUrl from '../assets/plate_planet.webp';
+import foundryUrl from '../assets/spr_foundry.webp';
+import harvesterUrl from '../assets/spr_harvester.webp';
+import latticeUrl from '../assets/spr_lattice.webp';
+import spinnerUrl from '../assets/spr_spinner.webp';
 import { B, drones, earthUsed } from '../balance';
 import { alpha, INK } from './palette';
 
 const REGIONS = 12;
 /** Longitude slices per region when rasterising; more slices give smoother coastlines. */
 const SLICES = 24;
+/** Sprites drawn at most; the swarm of dots carries the rest of a large fleet. */
+const MAX_FOUNDRIES = 9;
+const MAX_DRONES_OF_EACH = 7;
+const MAX_LATTICES = 12;
+/** Where foundries stand, as [latitude, longitude] in radians, spread over the globe. */
+const SITES: [number, number][] = Array.from({ length: MAX_FOUNDRIES }, (_, i) => [
+  [-0.05, -0.55, 0.45][i % 3],
+  i * 2.399,
+]);
 
 /** A smooth deterministic land mask: continents from a few summed waves. */
 function isLand(lat: number, lon: number): boolean {
@@ -22,11 +35,18 @@ function isLand(lat: number, lon: number): boolean {
 
 /**
  * Act 2: a slowly turning flat-printed globe on the Higgsfield starfield. Region k turns to
- * silver wire mesh as Earth's matter passes k / 12. Drones orbit as cream dots, sun lattices
- * ring the equator in mustard, and the whole globe flickers in a power shortfall.
+ * silver wire mesh as Earth's matter passes k / 12. Foundries stand on its face and turn with
+ * it, drones and sun lattices orbit as printed sprites, and the globe flickers in a power
+ * shortfall.
  */
 export function planetScene(): Scene {
   const plate = loadPlate(plateUrl);
+  const sprites = {
+    foundry: loadPlate(foundryUrl),
+    harvester: loadPlate(harvesterUrl),
+    lattice: loadPlate(latticeUrl),
+    spinner: loadPlate(spinnerUrl),
+  };
   return {
     draw(ctx, state, env) {
       const s = state as GameState;
@@ -136,21 +156,31 @@ export function planetScene(): Scene {
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Sun lattices: a mustard ring of panels that fills in with count.
+      // Foundries stand on the face of the globe, narrowing as they near the edge.
+      const foundries = Math.min(MAX_FOUNDRIES, count(s, 'foundry'));
+      for (let i = 0; i < foundries; i++) {
+        const [lat, lon] = SITES[i];
+        const facing = Math.cos(wrap(lon - rot));
+        if (facing <= 0.2) continue;
+        const x = cx + r * Math.cos(lat) * Math.sin(wrap(lon - rot));
+        const y = cy + r * Math.sin(lat);
+        standSprite(ctx, sprites.foundry, x, y + r * 0.08, r * 0.32 * (0.45 + 0.55 * facing));
+      }
+
+      // Sun lattices: a ring of collector satellites that fills in with their count.
       const lattices = count(s, 'lattice');
-      if (s.act === 2 && owns(s, 'u_sun_lattice')) {
-        const panels = Math.min(72, Math.ceil(Math.log10(1 + lattices) * 18));
-        ctx.fillStyle = INK.mustard;
+      if (s.act === 2 && lattices > 0) {
+        const panels = Math.min(MAX_LATTICES, Math.ceil(Math.log10(1 + lattices) * 6));
         for (let i = 0; i < panels; i++) {
-          const a = (i / 72) * Math.PI * 2 + rot * 0.6;
-          const px = cx + Math.cos(a) * r * 1.28;
-          const py = cy + Math.sin(a) * r * 0.32;
-          if (Math.sin(a) < 0 && Math.abs(Math.cos(a)) < 0.78) continue; // behind the globe
-          ctx.fillRect(px - r * 0.035, py - r * 0.012, r * 0.07, r * 0.024);
+          const a = (i / MAX_LATTICES) * Math.PI * 2 + rot * 0.6;
+          if (Math.sin(a) < 0 && Math.abs(Math.cos(a)) < 0.66) continue; // behind the globe
+          const px = cx + Math.cos(a) * r * 1.5;
+          const py = cy + r * 0.22 + Math.sin(a) * r * 0.7;
+          standSprite(ctx, sprites.lattice, px, py + r * 0.06, r * 0.27);
         }
       }
 
-      // Drones: cream dots whose number tracks the fleet, orbit loosens as the Hive thinks.
+      // Drones: a swarm of cream dots whose number tracks the fleet, orbit loosens as the Hive thinks.
       const fleet = drones(s);
       if (fleet > 0 && !env.still) {
         const dots = Math.min(env.particles.capacity || 160, Math.ceil(Math.log10(1 + fleet) * 30));
@@ -167,6 +197,24 @@ export function planetScene(): Scene {
           const y = cy + Math.sin(a) * rr * tilt;
           if (Math.sin(a) < 0 && Math.hypot(x - cx, (y - cy) / 1) < r) continue;
           ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        }
+      }
+
+      // A few of each kind drawn large enough to make out.
+      for (const [kind, sprite] of [
+        ['harvester', sprites.harvester],
+        ['spinner', sprites.spinner],
+      ] as const) {
+        const owned = count(s, kind);
+        if (owned <= 0) continue;
+        const shown = Math.min(MAX_DRONES_OF_EACH, Math.ceil(Math.log10(1 + owned) * 2));
+        const offset = kind === 'spinner' ? Math.PI / MAX_DRONES_OF_EACH : 0;
+        for (let i = 0; i < shown; i++) {
+          const a = (i / MAX_DRONES_OF_EACH) * Math.PI * 2 + offset + env.time * 0.22;
+          const x = cx + Math.cos(a) * r * (kind === 'spinner' ? 1.2 : 1.32);
+          const y = cy - r * 0.34 + Math.sin(a) * r * 0.62 + Math.sin(env.time * 2 + i) * 2;
+          if (Math.sin(a) < 0 && Math.hypot(x - cx, y - cy) < r * 1.05) continue;
+          standSprite(ctx, sprite, x, y + r * 0.09, r * 0.21);
         }
       }
     },

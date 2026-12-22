@@ -49,3 +49,17 @@ export function drawCover(
   ctx.drawImage(plate.img, dx, dy, dw, dh);
   return { x: (u) => dx + u * dw, y: (v) => dy + v * dh, scale };
 }
+
+/** Draws a sprite `width` wide with its bottom centre at (x, y). Returns its height. */
+export function standSprite(
+  ctx: CanvasRenderingContext2D,
+  sprite: Plate,
+  x: number,
+  y: number,
+  width: number,
+): number {
+  if (!sprite.ready) return 0;
+  const height = (width * sprite.img.naturalHeight) / sprite.img.naturalWidth;
+  ctx.drawImage(sprite.img, x - width / 2, y - height, width, height);
+  return height;
+}

@@ -77,6 +77,16 @@ shadows, no texture, no border.") followed by:
 | `spr_spool` | An empty industrial wire spool seen face-on: a round cream flange with a navy rim, six round-cornered spokes and a navy hub, no wire, no stand. |
 | `spr_truck`, `spr_bin` | Two separate objects, flat side view. Top: a 1960s delivery truck facing right, red cab, cream box body with a mustard stripe and a paperclip emblem. Bottom: a wide open-topped navy steel factory bin with riveted edges and mustard corner brackets. |
 
+### Planet sprites
+
+`spr_harvester`, `spr_spinner`, `spr_foundry`, `spr_lattice`. One generation, the shop sprite
+settings with reference `a10e91e8` and a transparent background, cut into quarters. Prompt: the
+style sentence ("very bold simplified shapes that stay readable when tiny") and four objects in
+a 2 by 2 grid: a harvester drone (cream body, red rotor cap, two navy claws), a spinner drone
+(mustard body carrying a spool of silver wire), a squat clip foundry (navy walls, sawtooth red
+roof, two cream chimneys, lit windows) and a solar collector satellite (wide mustard panels,
+thin navy frame, cream hub).
+
 ### LOOP portraits
 
 `loop_curious`, `loop_busy`, `loop_pleased`, `loop_cold` (192 px). One generation, same model,
