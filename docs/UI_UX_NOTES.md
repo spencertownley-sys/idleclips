@@ -117,8 +117,8 @@ Make, Research, Mind, More. The BigButton stays within thumb reach.
 | Act | Scene |
 |---|---|
 | 1 | A generated screen-print factory hall (`plate_shop`) with printed machine sprites (`spr_*`) on its floor, animated in code. A spool at left turns, its wire thinning as it is used. Each AutoBender is a motor housing with a swinging arm at a bench (up to 12 drawn, then a "x N" plate). MegaPresses stamp on a back row (up to 4). Clips arc from machines into a bin that heaps up; a click throws one from the foreground. Sold clips fly to a delivery truck, which makes a run every few seconds while selling. Lights dim in rows as trust rises past 50, 75 and 90. |
-| 2 | A flat-printed globe drawn over a generated starfield (`plate_planet`), 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Drones are a dot swarm whose density tracks drone count. A thin ring of sun lattices grows around the equator. Power shortfall flickers the whole globe. |
-| 3 | Over a generated deep-space plate (`plate_dark`): a star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. Seeders are cyan sparks on the frontier; the Unbent are violet sparks. A battle strip slides up from the bottom when a battle starts. |
+| 2 | A flat-printed globe drawn over a generated starfield (`plate_planet`), 12 regions. Converted regions turn to silver wire-mesh with a bright edge that sweeps as conversion advances. Foundry sprites (up to 9) stand on the globe and turn with it. A few harvester and spinner drone sprites orbit over a dot swarm whose density tracks drone count. Sun lattice satellites (up to 12) ring the globe. Power shortfall flickers the whole globe. |
+| 3 | Over a generated deep-space plate (`plate_dark`): a star map that zooms out in steps as explored share passes 0.0001%, 0.01%, 1%, 10% and 50%. Explored space fills with a fine silver lattice spreading from the centre. A station marks home. Seeder probe sprites (up to 9) fly outward over cream sparks on the frontier; rogue probe sprites (up to 7) turn back from beyond it over violet sparks. Bursts pulse on the frontier during a battle. A battle strip slides up from the bottom when a battle starts. |
 | End | Empty black with one blinking cursor. During the Unwinding, the UI's own panels fade one by one. |
 
 ### Screen: Verdant scenes
@@ -199,6 +199,13 @@ Grid of medallions, earned first. Hidden ones show "???" and a lock. Header show
 
 Sound effects, music, reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
 spends, Export save, Import save, Wipe save (type the game's name to confirm).
+
+### LOOP's portrait
+
+IdleClips shows LOOP's camera eye beside the console log (`games/clips/mascot.ts`): curious in
+the shop, busy on the planet and while an opportunity runs, cold in the dark. For a few seconds
+it reacts to story choices and Directives, and looks pleased on an achievement. The classic
+view and Verdant have no portrait.
 
 ### Sound
 

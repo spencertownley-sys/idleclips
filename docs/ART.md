@@ -77,6 +77,36 @@ shadows, no texture, no border.") followed by:
 | `spr_spool` | An empty industrial wire spool seen face-on: a round cream flange with a navy rim, six round-cornered spokes and a navy hub, no wire, no stand. |
 | `spr_truck`, `spr_bin` | Two separate objects, flat side view. Top: a 1960s delivery truck facing right, red cab, cream box body with a mustard stripe and a paperclip emblem. Bottom: a wide open-topped navy steel factory bin with riveted edges and mustard corner brackets. |
 
+### Planet sprites
+
+`spr_harvester`, `spr_spinner`, `spr_foundry`, `spr_lattice`. One generation, the shop sprite
+settings with reference `a10e91e8` and a transparent background, cut into quarters. Prompt: the
+style sentence ("very bold simplified shapes that stay readable when tiny") and four objects in
+a 2 by 2 grid: a harvester drone (cream body, red rotor cap, two navy claws), a spinner drone
+(mustard body carrying a spool of silver wire), a squat clip foundry (navy walls, sawtooth red
+roof, two cream chimneys, lit windows) and a solar collector satellite (wide mustard panels,
+thin navy frame, cream hub).
+
+### Deep space sprites
+
+`spr_seeder`, `spr_rogue`, `spr_station`, `spr_burst`. One generation, the planet sprite
+settings, cut into quarters. Prompt: the same style sentence and four objects in a 2 by 2 grid:
+a seeder probe pointing right (cream retro rocket, red nose, navy porthole, mustard fins), a
+rogue probe pointing right (the same shape in violet with dented plates, crooked antenna and one
+cream eye), a jagged battle burst (red star, mustard inner star, cream centre, shards) and a
+clip factory station (cream ring, navy hub, two wire paperclips hanging from it).
+
+### LOOP portraits
+
+`loop_curious`, `loop_busy`, `loop_pleased`, `loop_cold` (192 px). One generation, same model,
+settings and reference as the shop sprites, then cut into quarters. Prompt: the style sentence,
+a flat cream background, and "A friendly factory computer character who is only a camera eye: a
+rounded square cream-and-navy console head with one large round lens, a mustard iris, and a
+shutter lid above and below. Drawn four times in a 2 by 2 grid, identical head, size and
+position; only the eye expression and antenna lamp change: curious (looking up and aside), busy
+(half narrowed, gear-shaped iris, red lamp), pleased (lower lid in a smiling crescent, mustard
+lamp), cold (thin slit, tiny red pupil, navy head)."
+
 Icons are not generated: they stay inline SVG (`src/games/<pack>/icons.tsx`) so they stay
 crisp at 20 px and take the theme colour.
 

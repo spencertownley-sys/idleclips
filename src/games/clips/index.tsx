@@ -1,6 +1,7 @@
 import type { GameBundle } from '../../ui/bundle';
 import { clipsArt } from './art';
 import { clipsIcons } from './icons';
+import { loop } from './mascot';
 import { clipsPack } from './pack';
 import { darkScene } from './scenes/dark';
 import { endingScene } from './scenes/ending';
@@ -15,6 +16,7 @@ export const clipsBundle: GameBundle = {
   art: clipsArt,
   scenes: { shop: shopScene, planet: planetScene, dark: darkScene, ending: endingScene },
   score: clipsScore,
+  mascot: loop,
   debugJumps: [
     { label: 'Jump to Act 2', op: 'act2' },
     { label: 'Jump to Act 3', op: 'act3' },
