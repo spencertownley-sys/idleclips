@@ -7,6 +7,7 @@ import { ChoiceModal } from '../components/ChoiceModal';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ConsoleStrip } from '../components/ConsoleStrip';
 import { BackIcon, GearIcon, SpeakerIcon, TrophyIcon } from '../components/icons';
+import { MascotPortrait } from '../components/MascotPortrait';
 import { NumberTicker } from '../components/NumberTicker';
 import { Panel } from '../components/Panel';
 import { StoryCard } from '../components/StoryCard';
@@ -492,6 +493,16 @@ function useShortcuts(phone: boolean) {
   }, [phone]);
 }
 
+/** The log, with the narrator's portrait beside it where a game has one. */
+function Console({ lines }: { lines?: number }) {
+  return (
+    <div className="flex items-stretch gap-2">
+      <MascotPortrait className="h-[72px] w-[72px] self-start" />
+      <ConsoleStrip lines={lines} className="min-w-0 flex-1" />
+    </div>
+  );
+}
+
 export function GameView({ engine }: { engine: Engine }) {
   const { pack } = useBundle();
   const bp = useBreakpoint();
@@ -528,7 +539,7 @@ export function GameView({ engine }: { engine: Engine }) {
             <FailsafeBanner />
             {tab === 'make' && (
               <>
-                <ConsoleStrip lines={2} />
+                <Console lines={2} />
                 <PanelList tabs={['make']} />
               </>
             )}
@@ -555,7 +566,7 @@ export function GameView({ engine }: { engine: Engine }) {
         <TopBar compact={false} />
         <div ref={shakeRef} className="flex flex-col gap-3 p-3">
           <Scene engine={engine} className="aspect-[16/8] w-full" />
-          <ConsoleStrip />
+          <Console />
           <Primary />
           <OfferBanner />
           <GoalLine />
@@ -576,7 +587,7 @@ export function GameView({ engine }: { engine: Engine }) {
         <div className="grid grid-cols-[58fr_42fr] gap-3">
           <div className="flex flex-col gap-3">
             <Scene engine={engine} className="aspect-[16/10] w-full" />
-            <ConsoleStrip />
+            <Console />
           </div>
           {/* The primary column is exactly as tall as the scene and scrolls inside itself. */}
           <div className="relative min-h-[420px] self-stretch">

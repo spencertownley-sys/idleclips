@@ -200,6 +200,13 @@ Grid of medallions, earned first. Hidden ones show "???" and a lock. Header show
 Sound effects, music, reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
 spends, Export save, Import save, Wipe save (type the game's name to confirm).
 
+### LOOP's portrait
+
+IdleClips shows LOOP's camera eye beside the console log (`games/clips/mascot.ts`): curious in
+the shop, busy on the planet and while an opportunity runs, cold in the dark. For a few seconds
+it reacts to story choices and Directives, and looks pleased on an achievement. The classic
+view and Verdant have no portrait.
+
 ### Sound
 
 Everything is synthesised with Web Audio (`src/ui/audio`), starting at the player's first click

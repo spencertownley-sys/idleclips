@@ -230,3 +230,16 @@ test('sound: effects and music start on the first click, and mute sticks', async
   await page.reload();
   await expect(page.getByTestId('mute')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test("LOOP's portrait sits by the console in IdleClips only", async ({ page }) => {
+  await page.goto('#/clips');
+  await clearPrompts(page);
+  const mascot = page.getByTestId('mascot');
+  await expect(mascot).toBeVisible();
+  await expect(mascot).toHaveAttribute('data-mood', /curious|pleased/);
+  expect(await mascot.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+
+  await page.goto('#/verdant');
+  await expect(page.getByTestId('headline')).toContainText(/sprouts/);
+  await expect(mascot).toHaveCount(0);
+});

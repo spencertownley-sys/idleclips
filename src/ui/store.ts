@@ -50,6 +50,8 @@ export interface UiState {
   shake: number;
   /** What happened while the player was away, shown once after loading. */
   welcome: OfflineSummary | null;
+  /** A short-lived mascot reaction; `key` restarts the timer. */
+  flash: { mood: string; key: number } | null;
   /** Debug speed multiplier. */
   speed: number;
 }
@@ -79,6 +81,7 @@ export const useUi = create<UiState>(() => ({
   announcement: '',
   shake: 0,
   welcome: null,
+  flash: null,
   speed: 1,
 }));
 
@@ -99,7 +102,15 @@ export function act(action: Action): ActionResult {
       ? 'deny'
       : undefined;
   if (sound) sfx(sound);
+  if (result.ok && action.type === 'choose') {
+    react(useUi.getState().bundle?.mascot?.reaction(action.pointId, action.optionId));
+  }
   return result;
+}
+
+/** Shows a mascot mood for a few seconds. */
+function react(mood: string | undefined): void {
+  if (mood) useUi.setState((s) => ({ flash: { mood, key: (s.flash?.key ?? 0) + 1 } }));
 }
 
 /** Player actions that make a sound. Sliders and dials are left quiet. */
@@ -235,6 +246,7 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     transition: null,
     speed: 1,
     welcome: null,
+    flash: null,
   });
   setMix(useUi.getState().settings);
   const playAct = (act: number) => setScore(bundle.score?.[act] ?? null);
@@ -270,6 +282,8 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
       if (!def) return;
       toast(def.name, 'trophy', def.description);
       sfx('achievement');
+      // A choice's reaction outranks the cheer for any achievement it unlocks.
+      if (!useUi.getState().flash) react(bundle.mascot?.cheer);
       useUi.setState({ announcement: `Achievement: ${def.name}` });
     }),
     next.on('log', ({ text }) => useUi.setState({ announcement: text })),
