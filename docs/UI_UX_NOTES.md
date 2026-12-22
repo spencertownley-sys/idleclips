@@ -96,7 +96,9 @@ time, act and prestige count. Footer: Settings, About. No other chrome.
 Desktop, 1280 px and wider:
 
 - **Top bar** (56 px): game title, act name, headline resource with a large ticker, season
-  ring (verdant only), trophy button with badge, settings, save indicator.
+  ring (verdant only), trophy button with badge, mute, settings, save indicator. On phones the
+  classic-view button moves to the More tab, and Verdant drops the unit label to keep the count
+  readable.
 - **Scene** (left, 58% width, 16:10): the live canvas. A console strip sits under it.
 - **Primary column** (right, 42%): BigButton, then a running timed opportunity (a gold-bordered
   banner: title, task, progress bar, seconds left, reward), then the "Next" goal line (the
@@ -195,8 +197,16 @@ Grid of medallions, earned first. Hidden ones show "???" and a lock. Header show
 
 ### Screen: Settings
 
-Reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
+Sound effects, music, reduced motion, particles (off, low, high), scene frame rate, number format, confirm big
 spends, Export save, Import save, Wipe save (type the game's name to confirm).
+
+### Sound
+
+Everything is synthesised with Web Audio (`src/ui/audio`), starting at the player's first click
+or key press and pausing while the tab is hidden. Effects answer the player's own actions
+(press, buy, research, choice) and mark achievements, new panels, opportunities, story cards,
+battles, act changes and the ending. Automatic production is silent. Each act has its own slow
+generative loop (`games/<pack>/score.ts`). The top bar mutes both; M does the same.
 
 ## 4. Navigation Structure
 

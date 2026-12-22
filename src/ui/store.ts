@@ -7,6 +7,8 @@ import {
   readSettings,
   writeSettings,
 } from '../engine/save/storage';
+import { setMix, setScore, sfx } from './audio/player';
+import type { SfxName } from './audio/synth';
 import type { GameBundle } from './bundle';
 
 export interface ToastItem {
@@ -90,8 +92,28 @@ export function getEngine(): Engine | null {
 /** Dispatches a player action to the bound engine. */
 export function act(action: Action): ActionResult {
   if (!engine) return { ok: false, reason: 'invalid' };
-  return engine.dispatch(action);
+  const result = engine.dispatch(action);
+  const sound = result.ok
+    ? ACTION_SOUNDS[action.type]
+    : result.reason === 'cannot_afford'
+      ? 'deny'
+      : undefined;
+  if (sound) sfx(sound);
+  return result;
 }
+
+/** Player actions that make a sound. Sliders and dials are left quiet. */
+const ACTION_SOUNDS: Partial<Record<Action['type'], SfxName>> = {
+  click: 'click',
+  buy: 'buy',
+  buyUpgrade: 'research',
+  choose: 'choose',
+  allocate: 'choose',
+  recycle: 'choose',
+  toggle: 'choose',
+  minigame: 'choose',
+  prestigeBuy: 'research',
+};
 
 export function toast(text: string, tone: ToastItem['tone'] = 'info', detail?: string): void {
   const item: ToastItem = {
@@ -112,6 +134,7 @@ export function dismissToast(id: number): void {
 export function updateSettings(patch: Partial<Settings>): void {
   const settings = { ...useUi.getState().settings, ...patch };
   useUi.setState({ settings });
+  setMix(settings);
   writeSettings(browserStorage(), settings);
 }
 
@@ -184,6 +207,16 @@ export function setSpeed(speed: 1 | 10 | 100): void {
   useUi.setState({ speed });
 }
 
+/** Sounds for things that only show up by comparing two snapshots. */
+function snapshotSounds(before: Snapshot, after: Snapshot): void {
+  const offer = after.texts['opportunities.key'];
+  if (offer && offer !== before.texts['opportunities.key']) sfx('offer');
+  else if (!offer && before.texts['opportunities.key']) {
+    sfx(after.texts['opportunities.won'] !== before.texts['opportunities.won'] ? 'won' : 'missed');
+  }
+  if (after.pending.finale && !before.pending.finale) sfx('finale');
+}
+
 /**
  * Binds an engine to the store: snapshots arrive at 10 Hz, bus events become toasts, tab dots,
  * act transitions and announcements. Returns the unbind function.
@@ -203,16 +236,27 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     speed: 1,
     welcome: null,
   });
+  setMix(useUi.getState().settings);
+  const playAct = (act: number) => setScore(bundle.score?.[act] ?? null);
+  playAct(next.snapshot().act);
   const offs = [
-    next.subscribe((snap) =>
+    next.subscribe((snap) => {
+      const before = useUi.getState().snap;
+      if (before) snapshotSounds(before, snap);
       useUi.setState((s) => {
         const finale = !!snap.pending.finale && !s.snap?.pending.finale;
         return finale ? { snap, shake: s.shake + 1 } : { snap };
-      }),
-    ),
+      });
+    }),
+    next.on('eventOffered', () => sfx('story')),
+    next.on('choiceOffered', () => sfx('story')),
+    next.on('battle', ({ phase, data }) => {
+      if (phase === 'end') sfx((data as { won: boolean }).won ? 'won' : 'missed');
+    }),
     next.on('unlocked', ({ panel }) => {
       const def = pack.panels.find((p) => p.id === panel);
       if (!def) return;
+      sfx('unlock');
       useUi.setState((s) => {
         const dots = { ...s.dots };
         if (def.tab !== 'make' && s.deck !== def.tab) dots[def.tab] = true;
@@ -225,11 +269,14 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
       const def = pack.achievements.find((a) => a.id === id);
       if (!def) return;
       toast(def.name, 'trophy', def.description);
+      sfx('achievement');
       useUi.setState({ announcement: `Achievement: ${def.name}` });
     }),
     next.on('log', ({ text }) => useUi.setState({ announcement: text })),
     next.on('actChanged', ({ to }) => {
       const def = pack.acts.find((a) => a.id === to);
+      sfx('act');
+      playAct(to);
       useUi.setState((s) => ({
         shake: s.shake + 1,
         transition: {
@@ -241,7 +288,11 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     }),
     next.on('saved', ({ at }) => useUi.setState({ savedAt: at })),
     next.on('error', ({ message }) => toast(message, 'error')),
-    next.on('reset', () => useUi.setState({ snap: next.snapshot(), dots: {}, toasts: [] })),
+    next.on('reset', () => {
+      const snap = next.snapshot();
+      playAct(snap.act);
+      useUi.setState({ snap, dots: {}, toasts: [] });
+    }),
   ];
   const onHide = () => {
     if (document.hidden) next.save();
@@ -253,6 +304,7 @@ export function bindEngine(next: Engine, bundle: GameBundle): () => void {
     next.stop();
     next.save();
     for (const off of offs) off();
+    setScore(null);
     document.removeEventListener('visibilitychange', onHide);
     window.removeEventListener('pagehide', onHide);
     if (engine === next) engine = null;

@@ -199,6 +199,7 @@ export function opportunities(config: OpportunitiesConfig): SystemModule {
       const def = a ? config.defs.find((d) => d.id === a.defId) : undefined;
       if (!a || !def) {
         out.minigames[id] = null;
+        out.texts[`${id}.won`] = String(st.won);
         out.texts[`${id}.key`] = '';
         return;
       }
@@ -214,6 +215,7 @@ export function opportunities(config: OpportunitiesConfig): SystemModule {
         reward: a.reward.text,
       };
       out.minigames[id] = view;
+      out.texts[`${id}.won`] = String(st.won);
       out.texts[`${id}.key`] = view.key;
     },
   };

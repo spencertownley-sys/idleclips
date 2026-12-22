@@ -78,3 +78,16 @@ export function DotIcon(p: IconProps) {
     </Svg>
   );
 }
+
+export function SpeakerIcon({ muted, ...p }: IconProps & { muted?: boolean }) {
+  return (
+    <Svg {...p}>
+      <path d="M3 8h3l4-3.5v11L6 12H3V8Z" />
+      {muted ? (
+        <path d="m13 8 4 4M17 8l-4 4" />
+      ) : (
+        <path d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5.5a6.5 6.5 0 0 1 0 9" />
+      )}
+    </Svg>
+  );
+}

@@ -115,6 +115,9 @@ export function defaultSettings(prefersReducedMotion = false): Settings {
     numberFormat: 'short',
     sceneFps: 60,
     confirmBigSpends: true,
+    sound: true,
+    music: true,
+    muted: false,
   };
 }
 
@@ -138,6 +141,9 @@ export function readSettings(
   }
   if (raw.sceneFps === 30 || raw.sceneFps === 60) settings.sceneFps = raw.sceneFps;
   if (typeof raw.confirmBigSpends === 'boolean') settings.confirmBigSpends = raw.confirmBigSpends;
+  if (typeof raw.sound === 'boolean') settings.sound = raw.sound;
+  if (typeof raw.music === 'boolean') settings.music = raw.music;
+  if (typeof raw.muted === 'boolean') settings.muted = raw.muted;
   return settings;
 }
 

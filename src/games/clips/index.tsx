@@ -6,6 +6,7 @@ import { darkScene } from './scenes/dark';
 import { endingScene } from './scenes/ending';
 import { planetScene } from './scenes/planet';
 import { shopScene } from './scenes/shop';
+import { clipsScore } from './score';
 
 /** Everything the UI shell needs to run IdleClips. Lazy-loaded by the `/#/clips` route. */
 export const clipsBundle: GameBundle = {
@@ -13,6 +14,7 @@ export const clipsBundle: GameBundle = {
   icons: clipsIcons,
   art: clipsArt,
   scenes: { shop: shopScene, planet: planetScene, dark: darkScene, ending: endingScene },
+  score: clipsScore,
   debugJumps: [
     { label: 'Jump to Act 2', op: 'act2' },
     { label: 'Jump to Act 3', op: 'act3' },

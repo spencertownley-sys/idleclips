@@ -5,7 +5,7 @@ import { ToastStack } from '../components/Toast';
 import { resourceKind, useBundle, useFormat, useSnap } from '../hooks';
 import { Achievements } from '../screens/Achievements';
 import { Settings } from '../screens/Settings';
-import { act, askConfirm, buyUpgrade, setOverlay, toast, useUi } from '../store';
+import { act, askConfirm, buyUpgrade, setOverlay, toast, updateSettings, useUi } from '../store';
 import { themeVars } from '../theme';
 import { navigate } from '../useHashRoute';
 import { useGoal, useGoalNumbers, useOffer } from '../components/Engage';
@@ -38,6 +38,7 @@ function Header() {
   const headline = pack.resources.find((r) => r.id === actDef?.headline);
   const amount = useSnap((s) => (headline ? (s.resources[headline.id]?.amount ?? '0') : '0'));
   const earned = useSnap((s) => Object.keys(s.achievements).length);
+  const muted = useUi((s) => s.settings.muted);
   const format = useFormat();
   const Season = classic?.topbar;
   return (
@@ -61,6 +62,9 @@ function Header() {
         </Btn>{' '}
         <Btn onClick={() => setOverlay('achievements')}>
           achievements {earned}/{pack.achievements.length}
+        </Btn>{' '}
+        <Btn onClick={() => updateSettings({ muted: !muted })} testId="mute">
+          {muted ? 'sound: off' : 'sound: on'}
         </Btn>{' '}
         <Btn onClick={() => setOverlay('settings')}>settings</Btn>
       </nav>
