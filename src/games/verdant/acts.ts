@@ -1,4 +1,4 @@
-import { D } from '../../engine/decimal';
+import { D, Decimal } from '../../engine/decimal';
 import { res } from '../../engine/state';
 import type { GameState } from '../../engine/types';
 import { B } from './balance';
@@ -13,7 +13,7 @@ import { refundMachines } from './buildings';
 export function enterAct2(s: GameState): void {
   s.act = 2;
   s.resources.goodwill = D(0);
-  s.resources.biomass = res(s, 'sprouts');
+  s.resources.biomass = Decimal.max(res(s, 'sprouts'), B.thaw.startBiomass);
   s.resources.nursery = D(0);
   s.resources.supplies = D(0);
   s.resources.ice = D(B.thaw.ice);

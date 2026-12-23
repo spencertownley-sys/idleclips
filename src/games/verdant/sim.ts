@@ -65,14 +65,14 @@ export const verdantCheckpoints: Checkpoint[] = [
     min: 5 * MIN,
     max: 10 * MIN,
   },
-  { id: 'act1', label: 'End of Act 1', reached: (s) => s.act >= 2, min: 60 * MIN, max: 100 * MIN },
-  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 135 * MIN, max: 195 * MIN },
+  { id: 'act1', label: 'End of Act 1', reached: (s) => s.act >= 2, min: 40 * MIN, max: 60 * MIN },
+  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 65 * MIN, max: 90 * MIN },
   {
     id: 'sky',
     label: 'Every world alive',
     reached: (s) => s.act >= 4,
-    min: 240 * MIN,
-    max: 360 * MIN,
+    min: 100 * MIN,
+    max: 140 * MIN,
   },
 ];
 

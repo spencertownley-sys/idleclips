@@ -161,7 +161,7 @@ describe('IdleClips Act 1 play', () => {
     expect(s.act).toBe(2);
     expect(res(s, 'trust').toNumber()).toBe(0);
     expect(res(s, 'cash').toNumber()).toBe(0);
-    expect(res(s, 'spare').eq(res(s, 'clips'))).toBe(true);
+    expect(res(s, 'spare').toNumber()).toBe(B.planet.startSpare);
     expect(res(s, 'matter').toNumber()).toBe(6e27);
     expect(s.counts.autobender).toBe(0);
     expect(s.counts.megapress).toBe(0);

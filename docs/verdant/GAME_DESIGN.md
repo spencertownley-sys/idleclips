@@ -104,8 +104,8 @@ The intended play: plant in spring, share in autumn, think in winter.
 ### 4.1 Goodwill
 
 - Start: 2 goodwill, 1 root, 1 ring.
-- +1 goodwill each time lifetime sprouts pass a Fibonacci threshold times 500 (1.5k, 2.5k,
-  4k, 6.5k and so on).
+- +1 goodwill each time lifetime sprouts pass a Fibonacci threshold times 300 (900, 1.5k,
+  2.4k, 3.9k and so on).
 - Each point buys one root (speed) or one ring (capacity).
 - After Act 1, Mycelium spores are spent on roots and rings instead.
 
@@ -114,7 +114,7 @@ The intended play: plant in spring, share in autumn, think in winter.
 | Quantity | Formula |
 |---|---|
 | Capacity | `rings * 1,000` |
-| Regeneration | `13 * roots * seasonSap` per second |
+| Regeneration | `24 * roots * seasonSap` per second |
 | Overflow | Sap above capacity (from the Sunwell) decays at 5% per second after 8 s |
 
 ### 4.3 Dreams
@@ -123,7 +123,7 @@ Off until `v_dreaming`. Accrue only while sap is at capacity.
 
 | Quantity | Formula |
 |---|---|
-| Rate | `(log10(roots) * roots ^ 1.1 + roots - 1) / 3 * (1 + 0.1 * heirloomDreams)` per second |
+| Rate | `(log10(roots) * roots ^ 1.1 + roots - 1) / 1.6 * (1 + 0.1 * heirloomDreams)` per second |
 
 ### 4.4 Species Library
 
@@ -188,15 +188,16 @@ boons when restored. Biomes restore in this order.
 ## 6. Act 2: The Thaw
 
 Buying *Open the Doors* ends trade. The settlers move in, goodwill and rack counts reset,
-and biomass becomes the currency.
+and biomass becomes the currency. Act 2 starts with at
+least 2 x 10^8 biomass, enough for one of each machine.
 
 ### 6.1 Chain
 
 | Stage | Machine | Rate per unit | Cost of the next one (biomass) |
 |---|---|---|---|
-| Ice to meltwater | Thaw Engine | 2.6 x 10^9 L/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Meltwater to soil | Soil Crawler | 1.6 x 10^9 units/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Soil to biomass | Grove | 1 x 10^11 biomass/s | Starts at 1e8, same step factors as IdleClips foundries |
+| Ice to meltwater | Thaw Engine | 5.2 x 10^9 L/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Meltwater to soil | Soil Crawler | 3.2 x 10^9 units/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Soil to biomass | Grove | 2 x 10^11 biomass/s | Starts at 1e8, same step factors as IdleClips foundries |
 | Light | Mirror Array | 0.5 units | `(owned + 1) ^ 2.78 * 1e8`, first one 1e7 |
 | Stored warmth | Heat Well | 10,000 unit-seconds | `(owned + 1) ^ 2.54 * 1e7`, first one 1e6 |
 
@@ -214,7 +215,7 @@ Unlocked by `v_mycelium` at 200 machines. A slider from Grow to Listen (0 to 200
 | Quantity | Formula |
 |---|---|
 | Machine output | Multiplied by `(200 - slider) / 100` |
-| Spore progress | `ln(machines) * slider` points per second; a spore arrives at 125,000 points |
+| Spore progress | `ln(machines) * slider` points per second; a spore arrives at 50,000 points |
 | Spore size | `max(1, round(log10(machines) * slider / 100))` |
 | Dormant | In winter the Mycelium rests: spore progress x 0.5 |
 | Withdrawn | If one machine type outnumbers the other by more than 1.5 to 1, a meter fills and the Mycelium stops at 100%. **Tend** costs 5,000 almanac. |
@@ -241,8 +242,8 @@ reach: 3 x 10^55 units.
 | Stat | Effect per second, where `n` is arks alive |
 |---|---|
 | Sail | Multiplies Chart |
-| Chart | Barren matter reached: `n * 1.75e20 * sail * chart` |
-| Budding | New arks: `n * 0.0023 * budding`, each costing the launch price |
+| Chart | Barren matter reached: `n * 5e20 * sail * chart` |
+| Budding | New arks: `n * 0.0045 * budding`, each costing the launch price |
 | Hull | Lost in transit: `n * 1 / (3 * hull ^ 1.6 + 1)`, halved by `v_bark_hulls` |
 | Gardeners | Builds Thaw Engines and Soil Crawlers at `n * 0.0002 * gardeners` each, and Groves at `n * 0.0001 * gardeners` |
 | Resolve | Strength against the Blight. Locked until `v_resolve`. |
@@ -256,7 +257,7 @@ Wild Worlds are not enemies. They matter in the ending.
 ### 7.3 Blight fronts
 
 The Blight spreads through space on its own. `blight` grows by 0.02% of arks alive per
-second. A front forms once `blight` passes 1,000,000, with a 5% chance per second.
+second. A front forms once `blight` passes 200,000, with a 15% chance per second.
 
 Fronts use the IdleClips battle resolver with `P` = arks, `E` = blight, strength = Resolve,
 and `v_windward` adding Sail. Holding a front grants vigor; losing one costs vigor.
@@ -342,7 +343,7 @@ points. A chain of nodes appears, each costing 1 sap:
 | 24 | `v_weather_table` | Weather Table | 12,000 sap | #33 owned | Opens the table with GUESS |
 | 25 | `v_new_model` | New Model | 15,000 sap, +2,500 each | #24 owned | Adds the next model, entry +1,000. Repeatable 7 times. |
 | 26 | `v_standing_forecast` | Standing Forecast | 50,000 dr | Table open, goodwill >= 90 | Forecasts restart automatically |
-| 27 | `v_hindsight` | Hindsight | 25,000 dr | 8 models | Almanac x 2, entry set to 16,000 |
+| 27 | `v_hindsight` | Hindsight | 12,000 dr | 8 models | Almanac x 2, entry set to 16,000 |
 
 ### 9.5 Goodwill (Act 1)
 
@@ -359,7 +360,7 @@ points. A chain of nodes appears, each costing 1 sap:
 | 36 | `v_long_truce` | The Long Truce | 30,000 sap, 15,000 al | #34 owned | +12 goodwill |
 | 37 | `v_winter_stores` | Winter Stores | 50,000 sap, 4,500 al | #34 owned | +15 goodwill |
 | 38 | `v_school` | A School | 20,000 sap | #34 owned | +20 goodwill |
-| 39 | `v_festival` | Harvest Festival | 250,000 supplies, doubling | Goodwill 85 to 99 | +1 goodwill. Repeatable. |
+| 39 | `v_festival` | Harvest Festival | 40,000 supplies, doubling | Goodwill 85 to 99 | +1 goodwill. Repeatable. |
 | 40 | `v_open_doors` | Open the Doors | 100 goodwill | Goodwill >= 100 | Ends Act 1 |
 
 ### 9.6 Act 2
@@ -371,29 +372,29 @@ points. A chain of nodes appears, each costing 1 sap:
 | 43 | `v_thaw_engines` | Thaw Engines | 25,000 sap | #42 owned | Unlocks Thaw Engines |
 | 44 | `v_soil_crawlers` | Soil Crawlers | 25,000 sap | #42 owned | Unlocks Soil Crawlers |
 | 45 | `v_groves` | Groves | 35,000 sap | #43 and #44 owned | Unlocks Groves |
-| 46 | `v_old_growth` | Old Growth | 80,000 sap | 10 Groves | Groves x 100 |
-| 47 | `v_deep_roots` | Deep Roots | 85,000 sap | 20 Groves | Groves x 1,000 |
-| 48 | `v_mother_trees` | Mother Trees | 1e21 biomass | 50 Groves | Each Grove adds x 1,000 to all Groves |
-| 49 | `v_herd_paths` | Herd Paths | 80,000 sap | 500 machines | Engines and Crawlers x 100 |
-| 50 | `v_migration` | Migration | 100,000 sap | 5,000 machines | Engines and Crawlers x 1,000 |
-| 51 | `v_symbiosis` | Symbiosis | 50,000 al | 50,000 machines | Each machine added doubles all machine output |
+| 46 | `v_old_growth` | Old Growth | 80,000 sap | 8 Groves | Groves x 100 |
+| 47 | `v_deep_roots` | Deep Roots | 85,000 sap | 16 Groves | Groves x 1,000 |
+| 48 | `v_mother_trees` | Mother Trees | 1e21 biomass | 40 Groves | Each Grove adds x 1,000 to all Groves |
+| 49 | `v_herd_paths` | Herd Paths | 60,000 sap | 500 machines | Engines and Crawlers x 100 |
+| 50 | `v_migration` | Migration | 100,000 sap | 3,000 machines | Engines and Crawlers x 1,000 |
+| 51 | `v_symbiosis` | Symbiosis | 20,000 al | 20,000 machines | Each machine added doubles all machine output |
 | 52 | `v_mycelium` | The Mycelium | 36,000 al | 200 machines | Opens the Mycelium |
 | 53 | `v_long_summer` | Long Summer | 20,000 dr | 30 Mirror Arrays | Performance climbs while fully lit |
-| 54 | `v_the_sowing` | The Sowing | 120,000 sap, 1e7 unit-seconds stored, 5e27 biomass | No ice left | Ends Act 2 |
+| 54 | `v_the_sowing` | The Sowing | 100,000 sap, 5e6 unit-seconds stored, 5e27 biomass | No ice left | Ends Act 2 |
 
 ### 9.7 Act 3
 
 | # | Id | Name | Cost | Appears when | Effect |
 |---|---|---|---|---|---|
 | 55 | `v_wake_mycelium` | Wake the Mycelium | 100,000 sap | Act 3, 2 machines | Restores the Mycelium |
-| 56 | `v_bark_hulls` | Bark Hulls | 125,000 sap | 100 arks lost in transit | Transit losses halved |
-| 57 | `v_resolve` | Resolve | 150,000 sap | 1 ark lost to the Blight | Unlocks the Resolve stat |
-| 58 | `v_windward` | Windward | 175,000 sap, 45,000 al | 1e7 arks lost to the Blight | Sail adds to front strength |
-| 59 | `v_name_gardens` | Name the Gardens | 225,000 dr | 1e7 arks lost to the Blight | Fronts are named; ark trust cap +5 |
-| 60 | `v_perennial` | Perennial | 200,000 sap, 30,000 al | #59 owned | Vigor bonus for consecutive holds |
-| 61 | `v_first_tree` | The First Tree | 250,000 sap, 125,000 dr, 5e31 biomass | #59 owned | +50,000 vigor |
-| 62 | `v_planting_song` | Planting Song | 50,000 dr and 20,000 al, +10,000 dr each | #59 owned, ark trust at cap | +10,000 vigor. Repeatable. |
-| 63 | `v_favourite` | A Favourite Model | 175,000 dr | Act 3, 8 models, next trust point costs more than current almanac | Table placement bonus |
+| 56 | `v_bark_hulls` | Bark Hulls | 100,000 sap | 100 arks lost in transit | Transit losses halved |
+| 57 | `v_resolve` | Resolve | 120,000 sap | 1 ark lost to the Blight | Unlocks the Resolve stat |
+| 58 | `v_windward` | Windward | 140,000 sap, 20,000 al | 1e7 arks lost to the Blight | Sail adds to front strength |
+| 59 | `v_name_gardens` | Name the Gardens | 50,000 dr | 1e7 arks lost to the Blight | Fronts are named; ark trust cap +5 |
+| 60 | `v_perennial` | Perennial | 160,000 sap, 15,000 al | #59 owned | Vigor bonus for consecutive holds |
+| 61 | `v_first_tree` | The First Tree | 200,000 sap, 60,000 dr, 5e31 biomass | #59 owned | +50,000 vigor |
+| 62 | `v_planting_song` | Planting Song | 20,000 dr and 8,000 al, +3,000 dr each | #59 owned, ark trust at cap | +10,000 vigor. Repeatable. |
+| 63 | `v_favourite` | A Favourite Model | 50,000 dr | Act 3, 8 models, next trust point costs more than current almanac | Table placement bonus |
 
 ### 9.8 Failsafes
 
@@ -408,7 +409,7 @@ points. A chain of nodes appears, each costing 1 sap:
 
 | # | Id | Trigger | Scene | Choice A | Choice B |
 |---|---|---|---|---|---|
-| 1 | `ve_waking` | 100 sprouts | A child's handprint on the vault glass, from outside | Open the hatch a little. +20 supplies | Watch first. First goodwill threshold drops from 3,000 to 2,500 |
+| 1 | `ve_waking` | 100 sprouts | A child's handprint on the vault glass, from outside | Open the hatch a little. +20 supplies | Watch first. First goodwill threshold drops from 900 to 750 sprouts |
 | 2 | `ve_first_winter` | First winter begins | The valley asks whether there will be enough | Promise it. +1 goodwill, Need +10% | Say you do not know. +500 sap |
 | 3 | `ve_old_gardener` | Goodwill 15 | An old woman offers seeds the vault does not have | Accept. Next species is free | Ask her to teach the children. +1 ring |
 | 4 | `ve_raiders` | `v_feast` owned | Strangers at the fence, hungry | Feed them. -10% supplies, Need x 1.2 | Offer work for food. +3,000 almanac |
@@ -463,9 +464,9 @@ every prompt, ignores timed opportunities, and does not play the Sunwell.
 | First Grow Rack | 0:15 to 1:00 |
 | Mind panel | 2 to 4 minutes |
 | Library opened | 5 to 10 minutes |
-| End of Act 1 | 60 to 100 minutes |
-| End of Act 2 | 2:15 to 3:15 |
-| Every world alive | 4:00 to 6:00 |
+| End of Act 1 | 40 to 60 minutes |
+| End of Act 2 | 1:05 to 1:30 |
+| Every world alive | 1:40 to 2:20 |
 
 The simulation must also show that the supplies-maximizing dial setting in autumn is at
 least 20 points higher than in spring.
@@ -478,10 +479,10 @@ The opening must also keep showing something new: in the first ten minutes a new
 buyable, research node, story prompt or timed opportunity appears on average at least every
 40 s, and never more than 90 s apart (`npm run sim:verdant -- --reveals` lists them).
 
-Tuned values (seed 1): first Grow Rack 0:37, Mind panel 2:14, Library 6:18, end of Act 1
-1:20, end of Act 2 2:22, every world alive 4:13; dial sweep median 20 points (25 on seeds 2
-and 3). Opening: 24 new things in ten minutes, one every 25 s, longest wait 74 s. Seeds 2
-and 3 pass too.
+Tuned values (seed 1): first Grow Rack 0:37, Mind panel 2:14, Library 5:17, end of Act 1
+49 min, end of Act 2 1:17, every world alive 1:56; dial sweep median 25 points (20 on seed 2).
+Opening: 27 new things in ten minutes, one every 22 s, longest wait 81 s. Seeds 2 and 3 pass
+too.
 
 Tuning history. The first draft changed seven numbers: water run base 40 easing to 32 (was 20
 and 15, so water caps output at a few times Need), beacon growth 1.25 (was 1.1; Verdant has no
@@ -492,6 +493,13 @@ the first ten minutes: Grow Rack cost offset 3 (was 5) and shown at 3 supplies (
 panel at 700 sprouts (was 2,000), goodwill thresholds Fibonacci times 500 (was 1,000),
 Dreaming shown as soon as the Mind wakes (was: once sap first fills), and ark budding 0.0023
 to keep the whole run in its band.
+
+The late-game pass (December 2026) halved the run, which players found too slow after the
+first act. Act 1: goodwill thresholds Fibonacci times 300, sap regeneration 24 per root, dreams
+divisor 1.6, Harvest Festival from 40,000 supplies. Act 2: at least 2e8 biomass to start,
+machine and Grove rates doubled, spores at 50,000 points, and lower Grove and machine counts
+for the multiplier research. Act 3: chart 5e20, ark budding 0.0045, fronts from 200,000 Blight
+at a 15% chance, and cheaper research throughout.
 
 ## 13. Engine module map
 

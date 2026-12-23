@@ -32,7 +32,7 @@ It is a different game from IdleClips in mechanics as well as theme:
 ### 1.3 Goals
 
 - A calm game: no fail state, no timers that punish absence, no red warnings in Act 1.
-- A first full run takes 4 to 6 hours.
+- A first full run takes about 2 hours.
 - The planet scene visibly greens over the run and is worth leaving on screen.
 - Shares at least 80% of engine and UI code with IdleClips.
 
@@ -125,7 +125,7 @@ It is a different game from IdleClips in mechanics as well as theme:
 |---|---|---|
 | Time to first Grow Rack | Under 60 seconds | Playtest |
 | Time to Act 2 | 60 to 100 minutes | `npm run sim:verdant` |
-| Time to ending | 4 to 6 hours | Simulation |
+| Time to ending | 1:40 to 2:20 | Simulation |
 | Best share ratio differs by season | Yes, by at least 20 points between spring and autumn | Simulation sweep |
 | Shared code with IdleClips | 80% or more of `src/engine` and `src/ui` used by both | Import graph check |
 

@@ -1,4 +1,4 @@
-import { D } from '../../engine/decimal';
+import { D, Decimal } from '../../engine/decimal';
 import { addRes, res } from '../../engine/state';
 import type { GameState } from '../../engine/types';
 import { B, chose } from './balance';
@@ -17,7 +17,7 @@ function earlyRiser(s: GameState): void {
 export function enterAct2(s: GameState): void {
   s.act = 2;
   s.resources.trust = D(0);
-  s.resources.spare = res(s, 'clips');
+  s.resources.spare = Decimal.max(res(s, 'clips'), B.planet.startSpare);
   s.resources.stock = D(0);
   s.resources.cash = D(0);
   s.resources.matter = D(B.planet.matter);

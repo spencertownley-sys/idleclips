@@ -115,6 +115,8 @@ export const B = {
 
   // §6 Act 2: The Planet
   planet: {
+    /** Fewest spare clips Act 2 starts with: enough for the first foundry, drones and lattice. */
+    startSpare: 2e8,
     matter: 6e27,
     regions: 12,
     harvesterRate: 5.2e9,
