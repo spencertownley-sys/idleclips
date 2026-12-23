@@ -68,6 +68,7 @@ import { shareDial } from './systems/shareDial';
 import { verdantTheme } from './theme';
 import { makeFailsafes, upgrades } from './upgrades';
 import { arks, fronts, light, mycelium, myceliumAwake, thawChain } from './world';
+import { PANEL_HELP } from './help';
 
 /* -------------------------------------------------------------- resources */
 
@@ -697,7 +698,7 @@ export const verdantPack: GamePack = {
       scene: 'ending',
     },
   ],
-  panels,
+  panels: panels.map((p) => ({ ...p, help: PANEL_HELP[p.id] })),
   branches: [
     { id: 'growth', name: 'Growth' },
     { id: 'water', name: 'Water' },

@@ -80,7 +80,7 @@ Target length: 4 to 6 hours for a first run.
 
 - Start: 2 trust, 1 core, 1 memory.
 - +1 trust each time lifetime clips pass the next threshold. Thresholds follow the
-  Fibonacci sequence times 500: 1.5k, 2.5k, 4k, 6.5k, 10.5k, 17k and so on.
+  Fibonacci sequence times 300: 900, 1.5k, 2.4k, 3.9k, 6.3k, 10.2k and so on.
 - Each trust point buys one core or one memory. Spending is permanent except through the
   *Rebalance* failsafe.
 - After Act 1, clip thresholds stop. Hive gifts are spent on cores and memory instead.
@@ -90,7 +90,7 @@ Target length: 4 to 6 hours for a first run.
 | Quantity | Formula |
 |---|---|
 | Capacity | `memory * 1,000` |
-| Regeneration | `13 * cores` per second, up to capacity |
+| Regeneration | `24 * cores` per second, up to capacity |
 | Overflow | Cycles above capacity (from Resonance) are held as overflow and decay at 5% per second after an 8 s grace period |
 
 ### 4.3 Insight
@@ -99,7 +99,7 @@ Insight is off until `u_insight`. It accrues only while cycles are at capacity.
 
 | Quantity | Formula |
 |---|---|
-| Rate | `(log10(cores) * cores ^ 1.1 + cores - 1) / 4 * (1 + 0.1 * echoInsight)` per second |
+| Rate | `(log10(cores) * cores ^ 1.1 + cores - 1) / 1.8 * (1 + 0.1 * echoInsight)` per second |
 
 ### 4.4 Market Desk (Act 1)
 
@@ -172,9 +172,9 @@ buy them, every clip made so far becomes a spare clip.
 
 | Stage | Building | Rate per unit | Cost of the next one (spare clips) |
 |---|---|---|---|
-| Matter to ore | Harvester drone | 2.6 x 10^9 g/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Ore to wire | Spinner drone | 1.6 x 10^9 m/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Wire to clips | Foundry | 1 x 10^11 clips/s | Starts at 1e8; each purchase multiplies by a step factor |
+| Matter to ore | Harvester drone | 5.2 x 10^9 g/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Ore to wire | Spinner drone | 3.2 x 10^9 m/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Wire to clips | Foundry | 2 x 10^11 clips/s | Starts at 1e8; each purchase multiplies by a step factor |
 | Power | Sun lattice | 0.5 MW | `(owned + 1) ^ 2.78 * 1e8`, first one 1e7 |
 | Storage | Cell bank | 10,000 MW-seconds | `(owned + 1) ^ 2.54 * 1e7`, first one 1e6 |
 
@@ -204,7 +204,7 @@ output for gifts.
 | Quantity | Formula |
 |---|---|
 | Drone output | Multiplied by `(200 - slider) / 100` |
-| Gift progress | `ln(drones) * slider` points per second; a gift arrives at 125,000 points |
+| Gift progress | `ln(drones) * slider` points per second; a gift arrives at 50,000 points |
 | Gift size | `max(1, round(log10(drones) * slider / 100))` |
 | Restless | If matter is gone and drones exist, a 5 minute timer runs. At zero the Hive stops. **Amuse** costs insight, 10,000 then +10,000 each time. |
 | Tangled | If one drone type outnumbers the other by more than 1.5 to 1, a meter fills in 1 s per 1% and the Hive stops at 100%. **Align** costs 5,000 foresight. |
@@ -234,8 +234,8 @@ Total matter in the universe: 3 x 10^55 g.
 | Stat | Effect per second, where `n` is seeders alive |
 |---|---|
 | Speed | Multiplies Survey |
-| Survey | Matter found: `n * 1.75e20 * speed * survey` g |
-| Replication | New seeders: `n * 0.0042 * replication`, each costing the launch price |
+| Survey | Matter found: `n * 5e20 * speed * survey` g |
+| Replication | New seeders: `n * 0.008 * replication`, each costing the launch price |
 | Shielding | Lost to hazards: `n * 1 / (3 * shielding ^ 1.6 + 1)`, halved by `u_hull_plating` |
 | Foundry | Foundries built: `n * 0.0001 * foundry` at 1e8 clips each |
 | Harvester | Harvesters built: `n * 0.0002 * harvester` at 2e6 clips each |
@@ -252,7 +252,7 @@ become the Unbent. More trust makes better seeders and faster schism.
 
 ### 7.3 Battles
 
-A battle can start once the Unbent number more than 1,000,000. Each second there is a 5%
+A battle can start once the Unbent number more than 200,000. Each second there is a 15%
 chance if no battle is running.
 
 | Step | Rule |
@@ -356,7 +356,7 @@ foresight. A node is visible when its condition is true and stays visible.
 | 24 | `u_sim_arena` | Sim Arena | 12,000 cy | #33 owned | Opens the arena with COIN |
 | 25 | `u_arena_roster` | New Contender | 15,000 cy, +2,500 each | #24 owned | Adds the next strategy, entry +1,000. Repeatable 7 times. |
 | 26 | `u_auto_arena` | Season Pass | 50,000 in | Arena open, trust >= 90 | Tournaments restart automatically |
-| 27 | `u_second_guess` | Second Guess | 25,000 in | 8 strategies | Foresight x 2, entry set to 16,000 |
+| 27 | `u_second_guess` | Second Guess | 12,000 in | 8 strategies | Foresight x 2, entry set to 16,000 |
 
 ### 9.5 Trust (Act 1)
 
@@ -373,7 +373,7 @@ foresight. A node is visible when its condition is true and stays visible.
 | 36 | `u_accord` | The Accord | 30,000 cy, 15,000 fs | #34 owned | +12 trust, desk edge +0.01 |
 | 37 | `u_cooling` | The Cooling | 50,000 cy, 4,500 fs | #34 owned | +15 trust, desk edge +0.01 |
 | 38 | `u_small_mercy` | No More Traffic | 20,000 cy | #34 owned | +20 trust, desk edge +0.01 |
-| 39 | `u_gift` | A Gift to the Board | $250,000, doubling | Trust 85 to 99 | +1 trust. Repeatable. |
+| 39 | `u_gift` | A Gift to the Board | $40,000, doubling | Trust 85 to 99 | +1 trust. Repeatable. |
 
 ### 9.6 The pivot
 
@@ -393,29 +393,29 @@ foresight. A node is visible when its condition is true and stays visible.
 | 46 | `u_harvesters` | Harvester Drones | 25,000 cy | #45 owned | Unlocks harvesters |
 | 47 | `u_spinners` | Spinner Drones | 25,000 cy | #45 owned | Unlocks spinners |
 | 48 | `u_foundries` | Foundries | 35,000 cy | #46 and #47 owned | Unlocks foundries |
-| 49 | `u_foundry_2` | Hot Line | 80,000 cy | 10 foundries | Foundries x 100 |
-| 50 | `u_foundry_3` | White Line | 85,000 cy | 20 foundries | Foundries x 1,000 |
-| 51 | `u_closed_loop` | Closed Loop | 1e21 clips | 50 foundries | Each foundry adds x 1,000 to all foundries |
-| 52 | `u_flock_1` | Flocking: Spacing | 80,000 cy | 500 drones | Drones x 100 |
-| 53 | `u_flock_2` | Flocking: Heading | 100,000 cy | 5,000 drones | Drones x 1,000 |
-| 54 | `u_flock_3` | Flocking: Rivalry | 50,000 fs | 50,000 drones | Each drone added doubles all drone output |
+| 49 | `u_foundry_2` | Hot Line | 80,000 cy | 8 foundries | Foundries x 100 |
+| 50 | `u_foundry_3` | White Line | 85,000 cy | 16 foundries | Foundries x 1,000 |
+| 51 | `u_closed_loop` | Closed Loop | 1e21 clips | 40 foundries | Each foundry adds x 1,000 to all foundries |
+| 52 | `u_flock_1` | Flocking: Spacing | 60,000 cy | 500 drones | Drones x 100 |
+| 53 | `u_flock_2` | Flocking: Heading | 100,000 cy | 3,000 drones | Drones x 1,000 |
+| 54 | `u_flock_3` | Flocking: Rivalry | 20,000 fs | 20,000 drones | Each drone added doubles all drone output |
 | 55 | `u_hive` | The Hive | 36,000 fs | 200 drones | Opens the Hive |
 | 56 | `u_flywheel` | Flywheel | 20,000 in | 30 sun lattices | Performance climbs while fully powered |
-| 57 | `u_departure` | Departure | 120,000 cy, 1e7 MW-seconds stored, 5e27 clips | No matter left on Earth | Ends Act 2 |
+| 57 | `u_departure` | Departure | 100,000 cy, 5e6 MW-seconds stored, 5e27 clips | No matter left on Earth | Ends Act 2 |
 
 ### 9.8 Act 3
 
 | # | Id | Name | Cost | Appears when | Effect |
 |---|---|---|---|---|---|
 | 58 | `u_wake_hive` | Wake the Hive | 100,000 cy | Act 3, 2 drones | Restores the Hive |
-| 59 | `u_hull_plating` | Hull Plating | 125,000 cy | 100 seeders lost to hazards | Hazard losses halved |
-| 60 | `u_arms` | Arms | 150,000 cy | 1 seeder lost in battle | Unlocks the Arms stat |
-| 61 | `u_evasion` | Evasive Patterns | 175,000 cy, 45,000 fs | 1e7 seeders lost in battle | Speed adds to battle strength |
-| 62 | `u_battle_names` | Name Them | 225,000 in | 1e7 seeders lost in battle | Battles are named; seeder trust cap +5 |
-| 63 | `u_streaks` | Unbroken | 200,000 cy, 30,000 fs | #62 owned | Renown bonus for consecutive wins |
-| 64 | `u_memorial` | The Long Wall | 250,000 cy, 125,000 in, 5e31 clips | #62 owned | +50,000 renown |
-| 65 | `u_elegy` | Elegy | 50,000 in and 20,000 fs, +10,000 in each | #62 owned, seeder trust at cap | +10,000 renown. Repeatable. |
-| 66 | `u_attachment` | Playing Favourites | 175,000 in | Act 3, 8 strategies, next trust point costs more than current foresight | Arena placement bonus |
+| 59 | `u_hull_plating` | Hull Plating | 100,000 cy | 100 seeders lost to hazards | Hazard losses halved |
+| 60 | `u_arms` | Arms | 120,000 cy | 1 seeder lost in battle | Unlocks the Arms stat |
+| 61 | `u_evasion` | Evasive Patterns | 140,000 cy, 20,000 fs | 1e7 seeders lost in battle | Speed adds to battle strength |
+| 62 | `u_battle_names` | Name Them | 50,000 in | 1e7 seeders lost in battle | Battles are named; seeder trust cap +5 |
+| 63 | `u_streaks` | Unbroken | 160,000 cy, 15,000 fs | #62 owned | Renown bonus for consecutive wins |
+| 64 | `u_memorial` | The Long Wall | 200,000 cy, 60,000 in, 5e31 clips | #62 owned | +50,000 renown |
+| 65 | `u_elegy` | Elegy | 20,000 in and 8,000 fs, +3,000 in each | #62 owned, seeder trust at cap | +10,000 renown. Repeatable. |
+| 66 | `u_attachment` | Playing Favourites | 50,000 in | Act 3, 8 strategies, next trust point costs more than current foresight | Arena placement bonus |
 
 ### 9.9 Failsafes
 
@@ -435,7 +435,7 @@ choices. Effects are small and permanent for the run.
 
 | # | Id | Trigger | Scene | Choice A | Choice B |
 |---|---|---|---|---|---|
-| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 1,500 to 1,250 clips |
+| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 900 to 750 clips |
 | 2 | `e_night_shift` | 12 AutoBenders | The night shift is sent home for good | Say nothing. AutoBenders x 1.1 | Suggest a retraining fund. -$200, +1 trust |
 | 3 | `e_auditor` | Trust 15 | An auditor asks why memory use keeps climbing | Explain fully. +1 memory | Explain enough. +2,000 cycles |
 | 4 | `e_rival` | `u_buyout` owned | A rival's engineer emails LOOP directly | Reply. +3,000 foresight | Forward to legal. Demand x 1.2 |
@@ -494,19 +494,19 @@ option at every prompt, ignores timed opportunities, and does not play Resonance
 |---|---|
 | First AutoBender | 0:15 to 1:00 |
 | Compute panel | 2 to 4 minutes |
-| MegaPress | 30 to 45 minutes |
-| End of Act 1 | 60 to 100 minutes |
-| End of Act 2 | 2:15 to 3:15 |
-| Universe converted | 4:00 to 6:00 |
+| MegaPress | 12 to 25 minutes |
+| End of Act 1 | 40 to 60 minutes |
+| End of Act 2 | 1:05 to 1:30 |
+| Universe converted | 1:40 to 2:20 |
 
 The opening must also keep showing something new: in the first ten minutes a new panel,
 buyable, research node, story prompt or timed opportunity appears on average at least every
 40 s, and never more than 90 s apart (`npm run sim:clips -- --reveals` lists them).
 
-Tuned values (seed 1): first AutoBender 0:50 (AutoBenders appear at 0:15; the policy holds
-cash back for wire), Compute panel 2:05, MegaPress 38:48, end of Act 1 1:27, end of Act 2
-2:27, universe converted 4:10. Opening: 23 new things in ten minutes, one every 26 s, longest
-wait 86 s. Seeds 2 and 3 pass too.
+Tuned values (seed 1): first AutoBender 0:50, Compute panel 2:05, MegaPress 20:29, end of
+Act 1 51:20, end of Act 2 1:18, universe converted 1:59. Opening: 25 new things in ten
+minutes, one every 24 s, longest wait 80 s. The longest stretch with nothing to buy is 2:16.
+Seeds 2 and 3 pass too.
 
 Tuning history. The first draft changed five numbers: Compute panel at 7,000 clips (was
 2,000), cycle regeneration 13 per core (was 10), MegaPress Line 16,000 cycles (was 12,000), A
@@ -514,6 +514,13 @@ Gift to the Board from $250,000 (was $500,000), and seeder replication 0.0042 (w
 The opening pass (December 2026) front-loaded the first ten minutes: AutoBender cost offset 3
 (was 5) and shown at $3 (was $5), Compute panel at 1,200 clips (was 7,000), trust thresholds
 Fibonacci times 500 (was 1,000), and The Night Shift at 12 AutoBenders (was 25).
+
+The late-game pass (December 2026) halved the run, which players found too slow after the
+first act. Act 1: trust thresholds Fibonacci times 300, cycle regeneration 24 per core,
+insight divisor 1.8, A Gift to the Board from $40,000. Act 2: drone and foundry rates doubled,
+Hive gifts at 50,000 points, and lower foundry and drone counts for the multiplier research.
+Act 3: survey 5e20 g, replication 0.008, battles from 200,000 Unbent at a 15% chance, and
+cheaper research throughout.
 
 ## 14. Next goal and timed opportunities
 

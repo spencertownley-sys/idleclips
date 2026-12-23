@@ -7,6 +7,7 @@ import type { TournamentView } from '../../engine/modules/tournament';
 import type { BuyAmount, PanelDef, SnapCost, WidgetDef } from '../../engine/types';
 import { resourceKind, useBundle, useFormat, useSnap } from '../hooks';
 import { act } from '../store';
+import { HelpButton } from '../components/HelpButton';
 
 /**
  * Text renderings of every declarative widget. Plain labels, numbers and buttons: no icons,
@@ -574,7 +575,10 @@ export function ClassicPanel({ panel }: { panel: PanelDef }) {
   if (!hasContent) return null;
   return (
     <section className="cl-panel" aria-label={panel.title} data-testid={`panel-${panel.id}`}>
-      <h2 className="cl-h">{panel.title}</h2>
+      <div className="cl-title">
+        <h2 className="cl-h">{panel.title}</h2>
+        <HelpButton topic={panel.title} lines={panel.help ?? []} plain />
+      </div>
       <hr />
       <Bulk panel={panel} />
       {panel.widgets.map((w, i) => (

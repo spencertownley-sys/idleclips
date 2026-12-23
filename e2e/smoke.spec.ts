@@ -177,6 +177,29 @@ for (const g of GAMES) {
       expect(errors).toEqual([]);
     });
 
+    test('explains each part behind a ? button, in both views', async ({ page, isMobile }) => {
+      for (const path of [`./#/${g.id}`, `./#/${g.id}/classic`]) {
+        await page.goto(path);
+        await clearPrompts(page);
+        const help = page.getByRole('button', { name: 'How it works: your next goal' });
+        if (isMobile) await help.tap();
+        else await help.hover();
+        const box = page.getByTestId('help');
+        await expect(box).toBeVisible();
+        // Fully on screen, whatever the width.
+        const rect = (await box.boundingBox())!;
+        const width = page.viewportSize()!.width;
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x + rect.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+        await expect(box).toHaveCount(0);
+        await help.click();
+        await expect(box).toBeVisible();
+        await help.click();
+        await expect(box).toHaveCount(0);
+      }
+    });
+
     test('shows the next goal, and plays back time away with a welcome-back card', async ({
       page,
       context,

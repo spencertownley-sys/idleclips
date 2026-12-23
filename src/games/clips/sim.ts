@@ -52,17 +52,17 @@ export const clipsCheckpoints: Checkpoint[] = [
     id: 'press',
     label: 'MegaPress',
     reached: (s) => owns(s, 'u_mega_press'),
-    min: 30 * MIN,
-    max: 45 * MIN,
+    min: 12 * MIN,
+    max: 25 * MIN,
   },
-  { id: 'act1', label: 'End of Act 1', reached: (s) => s.act >= 2, min: 60 * MIN, max: 100 * MIN },
-  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 135 * MIN, max: 195 * MIN },
+  { id: 'act1', label: 'End of Act 1', reached: (s) => s.act >= 2, min: 40 * MIN, max: 60 * MIN },
+  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 65 * MIN, max: 90 * MIN },
   {
     id: 'universe',
     label: 'Universe converted',
     reached: (s) => s.act >= 4,
-    min: 240 * MIN,
-    max: 360 * MIN,
+    min: 100 * MIN,
+    max: 140 * MIN,
   },
 ];
 

@@ -176,26 +176,26 @@ describe('GAME_DESIGN §4: compute', () => {
     expect(unspentTrust(s)).toBe(0);
   });
 
-  it('capacity is memory x 1,000 and regeneration 13 per core', () => {
+  it('capacity is memory x 1,000 and regeneration 24 per core', () => {
     const { s } = fresh();
     expect(capacityPerMemory(s)).toBe(1000);
-    expect(regenPerCore(s)).toBe(13);
+    expect(regenPerCore(s)).toBe(24);
   });
 
-  it('insight rate is (log10(c) * c^1.1 + c - 1) / 4', () => {
+  it('insight rate is (log10(c) * c^1.1 + c - 1) / 1.8', () => {
     const { s } = fresh();
     expect(insightRate(s)).toBe(0);
     s.counts.cores = 10;
-    expect(insightRate(s)).toBeCloseTo((10 ** 1.1 + 9) / 4, 9);
+    expect(insightRate(s)).toBeCloseTo((10 ** 1.1 + 9) / 1.8, 9);
     s.counts.cores = 30;
-    expect(insightRate(s)).toBeCloseTo((Math.log10(30) * 30 ** 1.1 + 29) / 4, 9);
+    expect(insightRate(s)).toBeCloseTo((Math.log10(30) * 30 ** 1.1 + 29) / 1.8, 9);
   });
 
-  it('the first trust threshold is 1,500 clips, or 1,250 after "Define working."', () => {
+  it('the first trust threshold is 900 clips, or 750 after "Define working."', () => {
     const { s } = fresh();
-    expect(firstTrustThreshold(s)).toBe(1500);
+    expect(firstTrustThreshold(s)).toBe(900);
     s.eventsSeen.e_first_day = 'b';
-    expect(firstTrustThreshold(s)).toBe(1250);
+    expect(firstTrustThreshold(s)).toBe(750);
   });
 
   it('desk: edge 0.50 plus 0.01 per goodwill work; level cost floor((n + 1)^2.718 * 100)', () => {
@@ -251,11 +251,11 @@ describe('GAME_DESIGN §5: directives', () => {
     };
     expect(clickAmount(pick('d_steady'))).toBe(5);
     expect(spoolPriceMult(pick('d_bulk'))).toBe(0.75);
-    expect(regenPerCore(pick('d_overclock'))).toBe(16.25);
+    expect(regenPerCore(pick('d_overclock'))).toBe(30);
     expect(capacityPerMemory(pick('d_deep'))).toBe(1250);
     const dream = pick('d_daydream');
     dream.counts.cores = 10;
-    expect(insightRate(dream)).toBeCloseTo(((10 ** 1.1 + 9) / 4) * 1.3, 9);
+    expect(insightRate(dream)).toBeCloseTo(((10 ** 1.1 + 9) / 1.8) * 1.3, 9);
     expect(demand(pick('d_storefront'), 0.25)).toBeCloseTo(4.8, 9);
     expect(benderMult(pick('d_tolerances'))).toBe(2);
     expect(deskEdge(pick('d_insider'))).toBeCloseTo(0.53, 9);
@@ -289,6 +289,6 @@ describe('GAME_DESIGN §8: echo perks at run start', () => {
     expect(unspentTrust(s)).toBe(2);
     expect(demand(s, 0.25)).toBeCloseTo(3.2 * 1.2, 9);
     s.counts.cores = 10;
-    expect(insightRate(s)).toBeCloseTo(((10 ** 1.1 + 9) / 4) * 1.3, 9);
+    expect(insightRate(s)).toBeCloseTo(((10 ** 1.1 + 9) / 1.8) * 1.3, 9);
   });
 });

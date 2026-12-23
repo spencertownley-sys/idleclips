@@ -11,6 +11,7 @@ import {
   suppliesPerShared,
 } from './balance';
 import { epilogue } from './ending';
+import { GOAL_HELP } from './help';
 
 const n = (d: { toNumber(): number }) => d.toNumber();
 const sapCost = (id: string) => B.upgradeCosts[id]?.sap ?? 0;
@@ -91,7 +92,9 @@ const GOALS: GoalDef[] = [
   },
 ];
 
-export const verdantGoals = goalsModule({ goals: GOALS });
+export const verdantGoals = goalsModule({
+  goals: GOALS.map((g) => ({ ...g, hint: GOAL_HELP[g.id] })),
+});
 
 const O = B.opportunities;
 

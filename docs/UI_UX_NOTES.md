@@ -161,6 +161,14 @@ button, and the classic header has a "modern view" button.
 - Settings, achievements, confirmations and toasts reuse the shared sheets with a black and
   white theme.
 
+### Directions ("?" buttons)
+
+Every panel title and the next goal line carry a "?" (44 px target in the game view, a square
+button in the classic view). The box opens on hover with a mouse, on tap with a finger and on
+keyboard focus; a click or tap keeps it open; Esc, a tap elsewhere or a scroll closes it. It
+uses the popover top layer so a panel cannot clip it. A panel's box says what the panel is,
+then what to do; the goal's box says how to reach it. The text is in each pack's `help.ts`.
+
 ### Screen: Research map
 
 Lanes run left to right by branch (Production, Wire, Sales, Compute, Trust, Planet, Dark for

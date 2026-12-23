@@ -30,7 +30,7 @@ Four changes make it a different game, not a reskin:
 ### 1.3 Goals
 
 - A new player understands what to do within 30 seconds without reading instructions.
-- A first full run takes 4 to 6 hours of mostly idle play.
+- A first full run takes about 2 hours of mostly idle play.
 - Something visibly new unlocks at least every 5 minutes for the first hour.
 - The game is fully playable on a phone in portrait.
 - Zero backend cost. The whole thing is static files.
@@ -137,7 +137,7 @@ There is no analytics backend in v1, so these are checked by playtest.
 |---|---|---|
 | Time to first machine | Under 60 seconds | Playtest with 3 new players |
 | Time to Act 2 | 60 to 100 minutes | Scripted balance simulation (`npm run sim:clips`) |
-| Time to ending | 4 to 6 hours | Same simulation with an idle-player policy |
+| Time to ending | 1:40 to 2:20 | Same simulation with an idle-player policy |
 | Longest stretch with nothing new to buy | Under 8 minutes | Simulation log |
 | Frame rate with scene running | 60 fps desktop, 30 fps mid-range phone | Browser performance panel |
 
@@ -145,7 +145,7 @@ There is no analytics backend in v1, so these are checked by playtest.
 
 | # | Assumption / Risk | Impact | Mitigation |
 |---|---|---|---|
-| 1 | Balance for a 4 to 6 hour run is hard to hit by hand | High | Headless simulator and tunable `balance.ts`; all numbers in one file |
+| 1 | Balance for a 2 hour run is hard to hit by hand | High | Headless simulator and tunable `balance.ts`; all numbers in one file |
 | 2 | Numbers exceed double precision in Act 3 | High | `break_infinity.js` Decimal for all resource amounts |
 | 3 | Background tabs are throttled to 1 tick per second or less | Med | Fixed-step loop with catch-up capped at 60 s per frame |
 | 4 | Too close to the original to feel new | Med | Original names and text, Directives, events, scene, new balance |
