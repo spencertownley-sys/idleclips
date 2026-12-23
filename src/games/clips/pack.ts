@@ -66,6 +66,7 @@ import { makeFailsafes, upgrades } from './upgrades';
 import { fleet, grid, hive, hiveAwake, planetChain, seeders } from './world';
 import { prestige as prestigeModule } from '../../engine/modules/prestige';
 import type { ChoiceOptionDef } from '../../engine/types';
+import { PANEL_HELP } from './help';
 
 /* -------------------------------------------------------------- resources */
 
@@ -739,7 +740,7 @@ export const clipsPack: GamePack = {
       scene: 'ending',
     },
   ],
-  panels,
+  panels: panels.map((p) => ({ ...p, help: PANEL_HELP[p.id] })),
   branches: [
     { id: 'production', name: 'Production' },
     { id: 'wire', name: 'Wire' },

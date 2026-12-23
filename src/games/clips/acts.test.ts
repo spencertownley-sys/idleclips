@@ -372,6 +372,6 @@ describe('GAME_DESIGN §10: later story events', () => {
     engine.step(2);
     const base = res(s, 'ore');
     engine.step(10);
-    expect(res(s, 'ore').sub(base).toNumber()).toBeCloseTo(2.6e9 * 1.25 * 10, -4);
+    expect(res(s, 'ore').sub(base).toNumber()).toBeCloseTo(B.planet.harvesterRate * 1.25 * 10, -4);
   });
 });

@@ -5,6 +5,7 @@ import type { GameState } from '../../engine/types';
 import { B, earthUsed, spoolSize, universeShare } from './balance';
 import { epilogue } from './ending';
 import { salesSlice } from './systems/sales';
+import { GOAL_HELP } from './help';
 
 const n = (d: { toNumber(): number }) => d.toNumber();
 const costOf = (id: string) => B.upgradeCosts[id]?.cy ?? 0;
@@ -93,7 +94,9 @@ const GOALS: GoalDef[] = [
   },
 ];
 
-export const clipsGoals = goalsModule({ goals: GOALS });
+export const clipsGoals = goalsModule({
+  goals: GOALS.map((g) => ({ ...g, hint: GOAL_HELP[g.id] })),
+});
 
 const O = B.opportunities;
 const money = (v: number) =>

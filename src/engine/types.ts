@@ -311,6 +311,8 @@ export interface PanelDef {
   hidden?(s: GameState): boolean;
   /** Console line printed when the panel first appears. */
   log?: string;
+  /** Directions behind the panel's "?" button: what it is first, then what to do. */
+  help?: string[];
   widgets: WidgetDef[];
 }
 

@@ -13,6 +13,8 @@ export interface GoalDef {
   progress(s: GameState): [number, number];
   /** Finished once this is true (it may run ahead of `progress`). */
   done(s: GameState): boolean;
+  /** How to get there, shown behind the goal's "?" button. */
+  hint?: string;
 }
 
 export interface GoalsConfig {
@@ -28,6 +30,7 @@ export interface GoalView {
   have: number;
   need: number;
   fraction: number;
+  hint: string;
 }
 
 /**
@@ -50,6 +53,7 @@ export function goals(
         have: Number.isFinite(have) ? have : 0,
         need: safeNeed,
         fraction: Math.max(0, Math.min(1, have / safeNeed)),
+        hint: g.hint ?? '',
       };
     }
     return null;

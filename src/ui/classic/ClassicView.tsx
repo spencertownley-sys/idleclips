@@ -12,6 +12,7 @@ import { useGoal, useGoalNumbers, useOffer } from '../components/Engage';
 import { ClassicWelcome } from '../components/WelcomeBack';
 import { Btn, ClassicPanel, useCostText } from './ClassicWidgets';
 import { classicTheme } from './theme';
+import { HelpButton } from '../components/HelpButton';
 
 const DebugPanel = import.meta.env.VITE_DEBUG
   ? lazy(() => import('../screens/DebugPanel').then((m) => ({ default: m.DebugPanel })))
@@ -182,7 +183,8 @@ function ClassicGoal() {
   return (
     <div className="cl-line" data-testid="goal">
       Next: {goal.text} <span className="cl-dim">{numbers(goal.have, goal.need, goal.unit)}</span>{' '}
-      {asciiBar(goal.fraction)}
+      {asciiBar(goal.fraction)}{' '}
+      {goal.hint && <HelpButton topic="your next goal" lines={[goal.text, goal.hint]} plain />}
     </div>
   );
 }
@@ -207,6 +209,7 @@ function ClassicOffer() {
 /** Research as a plain list: whatever can be researched now, failsafes first. */
 function Research() {
   const { pack } = useBundle();
+  const researchHelp = pack.panels.find((p) => p.id === 'research')?.help ?? [];
   const open = useSnap((s) =>
     pack.panels.some(
       (p) => p.widgets.some((w) => w.kind === 'research') && s.panels[`panel.${p.id}`],
@@ -236,7 +239,10 @@ function Research() {
     : [];
   return (
     <section className="cl-panel" aria-label="Research" data-testid="panel-research">
-      <h2 className="cl-h">Research</h2>
+      <div className="cl-title">
+        <h2 className="cl-h">Research</h2>
+        <HelpButton topic="Research" lines={researchHelp} plain />
+      </div>
       <hr />
       {rows.length === 0 && <div className="cl-line cl-dim">Nothing to research right now.</div>}
       {rows.map(({ def, state }) => (

@@ -9,6 +9,7 @@ import { ConsoleStrip } from '../components/ConsoleStrip';
 import { BackIcon, GearIcon, SpeakerIcon, TrophyIcon } from '../components/icons';
 import { MascotPortrait } from '../components/MascotPortrait';
 import { NumberTicker } from '../components/NumberTicker';
+import { HelpButton } from '../components/HelpButton';
 import { Panel } from '../components/Panel';
 import { StoryCard } from '../components/StoryCard';
 import { ToastStack } from '../components/Toast';
@@ -65,7 +66,12 @@ function PanelList({ tabs, className }: { tabs: TabId[]; className?: string }) {
         <Panel
           key={p.id}
           title={p.title}
-          actions={<PanelBulk panel={p} />}
+          actions={
+            <div className="flex items-center gap-2">
+              <PanelBulk panel={p} />
+              <HelpButton topic={p.title} lines={p.help ?? []} />
+            </div>
+          }
           testId={`panel-${p.id}`}
         >
           <PanelWidgets panel={p} />

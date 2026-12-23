@@ -1,6 +1,7 @@
 import type { GoalView } from '../../engine/modules/goals';
 import type { OpportunityView } from '../../engine/modules/opportunities';
 import { useFormat, useSnap } from '../hooks';
+import { HelpButton } from './HelpButton';
 
 /** "4,210 / 7,000 clips", "$2.10 / $4", "37% / 100%". */
 export function useGoalNumbers(): (have: number, need: number, unit: string) => string {
@@ -39,6 +40,12 @@ export function GoalLine() {
         <span className="num shrink-0 text-xs text-dim">
           {numbers(goal.have, goal.need, goal.unit)}
         </span>
+        {goal.hint && (
+          <HelpButton
+            topic="your next goal"
+            lines={[goal.text, goal.hint, 'Every box has its own ? with directions.']}
+          />
+        )}
       </div>
       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised" aria-hidden="true">
         <div
