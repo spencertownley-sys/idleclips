@@ -166,7 +166,8 @@ show on a build card in the Compute panel and are stored in the save.
 
 Buying *Sing Them to Sleep* sets trust and machine counts to 0, removes cash and the Shop
 panels, and plays a full-screen transition. Clips are now the currency: with nobody left to
-buy them, every clip made so far becomes a spare clip.
+buy them, every clip made so far becomes a spare clip. Act 2 starts with at least 2 x 10^8
+spare clips, enough for one of each machine.
 
 ### 6.1 Chain
 
