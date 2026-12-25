@@ -34,7 +34,7 @@ import type {
 import { achievements } from './achievements';
 import { clipsFlavor } from './flavor';
 import { BRIEFS, clipsAdvisor } from './advice';
-import { clipsGoals, clipsOpportunities } from './engage';
+import { clipsFrenzy, clipsGoals, clipsOpportunities } from './engage';
 import {
   arenaEntry,
   arenaRoster,
@@ -371,6 +371,7 @@ const systems: SystemModule[] = [
   }),
   eventsModule(),
   clipsOpportunities,
+  clipsFrenzy,
   clipsGoals,
   clipsAdvisor,
   clipsFlavor,
@@ -805,6 +806,8 @@ export const clipsPack: GamePack = {
     'resonance.pulse': 'Pulse',
     'resonance.unit': 'cycles',
     ...BRIEFS,
+    'frenzy.title': 'Clip rush',
+    'frenzy.offer': 'Catch clips before they vanish.',
     'probes.unit': 'seeders',
     'probes.enemy': 'Unbent',
     'probes.lost.hazard': 'Lost to hazards',

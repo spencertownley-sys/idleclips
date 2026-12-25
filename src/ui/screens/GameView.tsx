@@ -33,6 +33,7 @@ import { Settings } from './Settings';
 import { CostChips } from '../components/CostChips';
 import { Finale } from '../components/Finale';
 import { AdviceBar } from '../components/AdviceBar';
+import { ClipRush } from '../components/ClipRush';
 import { GoalLine, OfferBanner } from '../components/Engage';
 import { WelcomeBack } from '../components/WelcomeBack';
 import { PanelBulk, PanelWidgets } from './Widgets';
@@ -543,6 +544,7 @@ export function GameView({ engine }: { engine: Engine }) {
           />
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden p-3">
             <Primary />
+            <ClipRush />
             <OfferBanner />
             <GoalLine />
             <FailsafeBanner />
@@ -578,6 +580,7 @@ export function GameView({ engine }: { engine: Engine }) {
           <Scene engine={engine} className="aspect-[16/8] w-full" />
           <Console />
           <Primary />
+          <ClipRush />
           <OfferBanner />
           <GoalLine />
           <FailsafeBanner />
@@ -604,6 +607,7 @@ export function GameView({ engine }: { engine: Engine }) {
           <div className="relative min-h-[420px] self-stretch">
             <div className="absolute inset-0 flex flex-col gap-3">
               <Primary />
+              <ClipRush />
               <OfferBanner />
               <GoalLine />
               <FailsafeBanner />

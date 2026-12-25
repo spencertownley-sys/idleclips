@@ -383,6 +383,24 @@ export const B = {
   /** When the advice bar speaks up. */
   advice: { glutStock: 500, glutSeconds: 90, unbentShare: 0.25, startDesign: 8 },
 
+  /** Clip rush: clips of different values that must be caught quickly. */
+  frenzy: {
+    firstAfter: 180,
+    gap: [150, 240] as [number, number],
+    offerSeconds: 20,
+    duration: 12,
+    spawnEvery: 0.45,
+    lifetime: 1.8,
+    values: [
+      { value: 1, weight: 60 },
+      { value: 5, weight: 27 },
+      { value: 25, weight: 11 },
+      { value: 100, weight: 2 },
+    ],
+    unitSeconds: 0.5,
+    minimumUnit: 2,
+  },
+
   // §14 Timed opportunities
   opportunities: {
     firstAfter: 60,

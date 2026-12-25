@@ -14,6 +14,7 @@ import { Btn, ClassicPanel, useCostText } from './ClassicWidgets';
 import { classicTheme } from './theme';
 import { HelpButton } from '../components/HelpButton';
 import { AdviceBar } from '../components/AdviceBar';
+import { ClipRush } from '../components/ClipRush';
 
 const DebugPanel = import.meta.env.VITE_DEBUG
   ? lazy(() => import('../screens/DebugPanel').then((m) => ({ default: m.DebugPanel })))
@@ -319,6 +320,7 @@ export function ClassicView(_props: { engine: Engine }) {
         <div className="cl-col">
           <MakeButton />
           <AdviceBar />
+          <ClipRush />
           <ClassicOffer />
           <ClassicGoal />
           <Column tabs={['make']} />
