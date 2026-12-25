@@ -648,6 +648,7 @@ const panels: PanelDef[] = [
     visible: (s) => res(s, 'unbent').gte(1),
     log: 'Some seeders have stopped reporting',
     widgets: [
+      { kind: 'buy', id: 'picket', label: 'Picket line: destroy 75% of the Unbent' },
       { kind: 'stat', resource: 'unbent' },
       { kind: 'stat', resource: 'renown' },
       { kind: 'battle' },

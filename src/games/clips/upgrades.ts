@@ -669,7 +669,7 @@ export const upgrades: UpgradeDef[] = [
     'u_arms',
     'Arms',
     'dark',
-    'Unlocks the Arms stat.',
+    'Two free levels of Arms.',
     (s) => stat(s, 'lost.battle').gte(R.armsLost),
     {
       hint: 'Lose a seeder in battle',
@@ -777,6 +777,25 @@ export function makeFailsafes(spoolPrice: (s: GameState) => number): UpgradeDef[
       apply: (s) => {
         s.counts.memory = count(s, 'memory') - B.dark.coreDumpMemory;
         addRes(s, 'spare', B.dark.coreDumpClips);
+      },
+    },
+    {
+      ...base,
+      id: 'f_regroup',
+      name: 'Regroup',
+      description: 'Rally a new fleet of seeders and leave the Unbent behind.',
+      visible: (s) =>
+        s.act === 3 &&
+        !s.flags['gone.seeders'] &&
+        res(s, 'seeders').lt(B.dark.regroup.below) &&
+        stat(s, 'lost.hazard')
+          .add(stat(s, 'lost.battle'))
+          .add(stat(s, 'lost.schism'))
+          .gte(B.dark.regroup.lost),
+      cost: () => [],
+      apply: (s) => {
+        addRes(s, 'seeders', B.dark.regroup.fleet);
+        s.resources.unbent = D(0);
       },
     },
     {

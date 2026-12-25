@@ -190,6 +190,12 @@ export const B = {
     schism: 0.0001,
     schismPower: 1.2,
     namesCapBonus: 5,
+    /** The Unbent never number more than this share of your seeders (or the battle minimum). */
+    unbentRatio: 0.5,
+    picket: { cost: 1e18, fraction: 0.75 },
+    /** Regroup is offered under `below` seeders once `lost` have been lost; it returns `fleet`. */
+    regroup: { below: 1000, lost: 1000, fleet: 1e6 },
+    armsBonus: 2,
     wakeHiveDrones: 2,
     coreDumpMemory: 10,
     coreDumpClips: 1e22,
