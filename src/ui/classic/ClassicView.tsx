@@ -13,6 +13,7 @@ import { ClassicWelcome } from '../components/WelcomeBack';
 import { Btn, ClassicPanel, useCostText } from './ClassicWidgets';
 import { classicTheme } from './theme';
 import { HelpButton } from '../components/HelpButton';
+import { AdviceBar } from '../components/AdviceBar';
 
 const DebugPanel = import.meta.env.VITE_DEBUG
   ? lazy(() => import('../screens/DebugPanel').then((m) => ({ default: m.DebugPanel })))
@@ -317,6 +318,7 @@ export function ClassicView(_props: { engine: Engine }) {
       <main className={`cl-columns ${paused ? 'cl-paused' : ''}`} aria-hidden={paused || undefined}>
         <div className="cl-col">
           <MakeButton />
+          <AdviceBar />
           <ClassicOffer />
           <ClassicGoal />
           <Column tabs={['make']} />

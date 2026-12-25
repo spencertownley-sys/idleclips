@@ -508,7 +508,7 @@ function Custom({ w }: { w: Extract<WidgetDef, { kind: 'custom' }> }) {
   return Component ? <Component /> : null;
 }
 
-function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+function WidgetBody({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
   const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
   if (!shown) return null;
   switch (w.kind) {
@@ -553,6 +553,17 @@ function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
     case 'bulk':
       return null;
   }
+}
+
+function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+  const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
+  if (!w.caption || !shown) return <WidgetBody w={w} panel={panel} />;
+  return (
+    <>
+      <WidgetBody w={w} panel={panel} />
+      <div className="cl-line cl-dim">({w.caption})</div>
+    </>
+  );
 }
 
 function TextLine({ w }: { w: Extract<WidgetDef, { kind: 'text' }> }) {

@@ -297,6 +297,8 @@ export type WidgetDef = (
 ) & {
   /** Only shown while this flag is set. */
   flag?: string;
+  /** A plain line under the widget saying what it is. */
+  caption?: string;
 };
 
 export type TabId = 'make' | 'research' | 'mind' | 'games' | 'build';

@@ -380,6 +380,9 @@ export const B = {
   // §15 Flavour lines in the log
   flavor: { firstAfter: 40, every: [70, 130] as [number, number] },
 
+  /** When the advice bar speaks up. */
+  advice: { glutStock: 500, glutSeconds: 90, unbentShare: 0.25, startDesign: 8 },
+
   // §14 Timed opportunities
   opportunities: {
     firstAfter: 60,

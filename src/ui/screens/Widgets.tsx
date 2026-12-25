@@ -272,7 +272,7 @@ function CustomWidget({ w }: { w: Extract<WidgetDef, { kind: 'custom' }> }) {
   return Component ? <Component /> : null;
 }
 
-function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+function WidgetBody({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
   const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
   if (!shown) return null;
   switch (w.kind) {
@@ -323,6 +323,18 @@ function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
     case 'bulk':
       return null;
   }
+}
+
+/** A widget, with its plain-words caption when it has one. */
+function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+  const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
+  if (!w.caption || !shown) return <WidgetBody w={w} panel={panel} />;
+  return (
+    <div>
+      <WidgetBody w={w} panel={panel} />
+      <p className="text-xs text-dim">{w.caption}</p>
+    </div>
+  );
 }
 
 /** Renders a panel's declarative widget list. */

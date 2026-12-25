@@ -32,6 +32,7 @@ import { Achievements } from './Achievements';
 import { Settings } from './Settings';
 import { CostChips } from '../components/CostChips';
 import { Finale } from '../components/Finale';
+import { AdviceBar } from '../components/AdviceBar';
 import { GoalLine, OfferBanner } from '../components/Engage';
 import { WelcomeBack } from '../components/WelcomeBack';
 import { PanelBulk, PanelWidgets } from './Widgets';
@@ -534,6 +535,7 @@ export function GameView({ engine }: { engine: Engine }) {
         data-layout="phone"
       >
         <TopBar compact />
+        <AdviceBar className="shrink-0 rounded-none border-x-0" />
         <div ref={shakeRef} className="flex min-h-0 flex-1 flex-col">
           <Scene
             engine={engine}
@@ -571,6 +573,7 @@ export function GameView({ engine }: { engine: Engine }) {
     return (
       <div className={`${rootClass} min-h-full`} style={themeVars(pack.theme)} data-layout="tablet">
         <TopBar compact={false} />
+        <AdviceBar className="sticky top-14 z-20 mx-3 mt-2" />
         <div ref={shakeRef} className="flex flex-col gap-3 p-3">
           <Scene engine={engine} className="aspect-[16/8] w-full" />
           <Console />
@@ -590,6 +593,7 @@ export function GameView({ engine }: { engine: Engine }) {
   return (
     <div className={`${rootClass} min-h-full`} style={themeVars(pack.theme)} data-layout="desktop">
       <TopBar compact={false} />
+      <AdviceBar className="sticky top-14 z-20 mx-auto mt-2 w-[calc(100%-1.5rem)] max-w-[1656px]" />
       <div ref={shakeRef} className="mx-auto flex max-w-[1680px] flex-col gap-3 p-3">
         <div className="grid grid-cols-[58fr_42fr] gap-3">
           <div className="flex flex-col gap-3">
