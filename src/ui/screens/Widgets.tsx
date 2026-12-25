@@ -15,6 +15,7 @@ import { RadialDesigner } from '../probes/RadialDesigner';
 import { ResonanceRing } from '../minigames/ResonanceRing';
 import { TournamentBoard } from '../minigames/TournamentBoard';
 import { act } from '../store';
+import { HoldButton } from '../components/HoldButton';
 
 const ResearchMap = lazy(() =>
   import('../research/ResearchMap').then((m) => ({ default: m.ResearchMap })),
@@ -210,12 +211,11 @@ function AllocateWidget({ w }: { w: Extract<WidgetDef, { kind: 'allocate' }> }) 
       <span className="num text-lg text-ink" data-testid={`level-${w.stat}`}>
         {level}
       </span>
-      <button
-        type="button"
+      <HoldButton
         aria-label={`Add ${w.label}`}
         aria-disabled={!can}
         data-testid={`allocate-${w.stat}`}
-        onClick={() => act({ type: 'allocate', stat: w.stat, delta: 1 })}
+        onPress={() => act({ type: 'allocate', stat: w.stat, delta: 1 })}
         className={`num h-11 w-11 rounded-theme border text-lg transition-transform active:scale-95 ${
           can
             ? 'border-accent bg-raised font-bold text-accent shadow-glow'
@@ -223,7 +223,7 @@ function AllocateWidget({ w }: { w: Extract<WidgetDef, { kind: 'allocate' }> }) 
         }`}
       >
         +
-      </button>
+      </HoldButton>
     </div>
   );
 }

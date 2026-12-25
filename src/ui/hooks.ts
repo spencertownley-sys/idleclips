@@ -67,19 +67,26 @@ export function useBreakpoint(): Breakpoint {
   return bp;
 }
 
+/** Milliseconds before the next repeat: 125 (8 a second), falling to 33 as the button stays held. */
+export function repeatDelay(repeats: number): number {
+  return Math.max(33, 125 - repeats * 4);
+}
+
 /**
- * Press handlers that fire once immediately, then repeat at `rate` per second after `delay` ms
- * while held. Keyboard activation still works through the click handler.
+ * Press and hold to repeat, faster the longer it is held. The release is watched on the window,
+ * because a button that disables or unmounts mid-hold never gets its own pointerup.
  */
-export function useHoldRepeat(fn: () => void, opts: { delay?: number; rate?: number } = {}) {
-  const { delay = 300, rate = 8 } = opts;
+export function useHoldRepeat(fn: () => void, opts: { delay?: number } = {}) {
+  const { delay = 300 } = opts;
   const latest = useRef(fn);
   latest.current = fn;
-  const timers = useRef<{ wait?: number; repeat?: number }>({});
+  const timer = useRef<number | undefined>(undefined);
   const stop = useCallback(() => {
-    window.clearTimeout(timers.current.wait);
-    window.clearInterval(timers.current.repeat);
-    timers.current = {};
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    window.removeEventListener('pointerup', stop);
+    window.removeEventListener('pointercancel', stop);
+    window.removeEventListener('blur', stop);
   }, []);
   useEffect(() => stop, [stop]);
   return {
@@ -87,9 +94,15 @@ export function useHoldRepeat(fn: () => void, opts: { delay?: number; rate?: num
       if (e.button !== 0) return;
       stop();
       latest.current();
-      timers.current.wait = window.setTimeout(() => {
-        timers.current.repeat = window.setInterval(() => latest.current(), 1000 / rate);
-      }, delay);
+      let repeats = 0;
+      const again = () => {
+        latest.current();
+        timer.current = window.setTimeout(again, repeatDelay(++repeats));
+      };
+      timer.current = window.setTimeout(again, delay);
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+      window.addEventListener('blur', stop);
     },
     onPointerUp: stop,
     onPointerLeave: stop,
