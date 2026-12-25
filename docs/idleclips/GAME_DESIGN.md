@@ -80,7 +80,7 @@ Target length: 4 to 6 hours for a first run.
 
 - Start: 2 trust, 1 core, 1 memory.
 - +1 trust each time lifetime clips pass the next threshold. Thresholds follow the
-  Fibonacci sequence times 300: 900, 1.5k, 2.4k, 3.9k, 6.3k, 10.2k and so on.
+  Fibonacci sequence times 250: 750, 1.25k, 2k, 3.25k, 5.25k, 8.5k and so on.
 - Each trust point buys one core or one memory. Spending is permanent except through the
   *Rebalance* failsafe.
 - After Act 1, clip thresholds stop. Hive gifts are spent on cores and memory instead.
@@ -173,9 +173,9 @@ spare clips, enough for one of each machine.
 
 | Stage | Building | Rate per unit | Cost of the next one (spare clips) |
 |---|---|---|---|
-| Matter to ore | Harvester drone | 5.2 x 10^9 g/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Ore to wire | Spinner drone | 3.2 x 10^9 m/s | `(owned + 1) ^ 2.25 * 1e6` |
-| Wire to clips | Foundry | 2 x 10^11 clips/s | Starts at 1e8; each purchase multiplies by a step factor |
+| Matter to ore | Harvester drone | 1.3 x 10^10 g/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Ore to wire | Spinner drone | 8 x 10^9 m/s | `(owned + 1) ^ 2.25 * 1e6` |
+| Wire to clips | Foundry | 5 x 10^11 clips/s | Starts at 1e8; each purchase multiplies by a step factor |
 | Power | Sun lattice | 0.5 MW | `(owned + 1) ^ 2.78 * 1e8`, first one 1e7 |
 | Storage | Cell bank | 10,000 MW-seconds | `(owned + 1) ^ 2.54 * 1e7`, first one 1e6 |
 
@@ -235,13 +235,13 @@ Total matter in the universe: 3 x 10^55 g.
 | Stat | Effect per second, where `n` is seeders alive |
 |---|---|
 | Speed | Multiplies Survey |
-| Survey | Matter found: `n * 5e20 * speed * survey` g |
-| Replication | New seeders: `n * 0.008 * replication`, each costing the launch price |
+| Survey | Matter found: `n * 1e21 * speed * survey` g |
+| Replication | New seeders: `n * 0.012 * replication`, each costing the launch price |
 | Shielding | Lost to hazards: `n * 1 / (3 * shielding ^ 1.6 + 1)`, halved by `u_hull_plating` |
 | Foundry | Foundries built: `n * 0.0001 * foundry` at 1e8 clips each |
 | Harvester | Harvesters built: `n * 0.0002 * harvester` at 2e6 clips each |
 | Spinner | Spinners built: `n * 0.0002 * spinner` at 2e6 clips each |
-| Arms | Strength in battle. Locked until `u_arms`. |
+| Arms | Strength in battle. Open from the start of the act; `u_arms` adds 2 free levels. |
 
 Points can be moved between stats at any time at no cost. The design screen is a radial
 dial with eight spokes; dragging a spoke outward spends a point.
@@ -250,6 +250,13 @@ dial with eight spokes; dragging a spoke outward spends a point.
 
 Every second `n * 0.0001 * seederTrust ^ 1.2` seeders stop following the instruction and
 become the Unbent. More trust makes better seeders and faster schism.
+
+The Unbent never number more than half your living seeders, or 200,000 (the battle minimum) if
+that is larger, so a lapse can always be recovered from. A save with more is brought down to
+the limit.
+
+**Picket Line.** A purchase in the fleet panel that destroys 75% of the Unbent for 1 x 10^18
+spare clips.
 
 ### 7.3 Battles
 
@@ -267,8 +274,8 @@ chance if no battle is running.
 | Renown | Win: + enemy ships shown + streak bonus. Loss: - own ships shown, streak resets. |
 | Streak (`u_streaks`) | +10 renown per consecutive win |
 
-With 0 Arms the Unbent take no losses, so the first battles are always lost. That loss is
-what reveals `u_arms`.
+With 0 Arms the Unbent take no losses, so those battles are lost. The advice bar says so and
+points at the Arms stat.
 
 Battles are drawn in a strip under the star map: white darts from the left, dark darts from
 the right, flocking toward each other and bursting on contact. Each battle gets a generated
@@ -396,10 +403,10 @@ foresight. A node is visible when its condition is true and stays visible.
 | 48 | `u_foundries` | Foundries | 35,000 cy | #46 and #47 owned | Unlocks foundries |
 | 49 | `u_foundry_2` | Hot Line | 80,000 cy | 8 foundries | Foundries x 100 |
 | 50 | `u_foundry_3` | White Line | 85,000 cy | 16 foundries | Foundries x 1,000 |
-| 51 | `u_closed_loop` | Closed Loop | 1e21 clips | 40 foundries | Each foundry adds x 1,000 to all foundries |
+| 51 | `u_closed_loop` | Closed Loop | 1e21 clips | 30 foundries | Each foundry adds x 1,000 to all foundries |
 | 52 | `u_flock_1` | Flocking: Spacing | 60,000 cy | 500 drones | Drones x 100 |
-| 53 | `u_flock_2` | Flocking: Heading | 100,000 cy | 3,000 drones | Drones x 1,000 |
-| 54 | `u_flock_3` | Flocking: Rivalry | 20,000 fs | 20,000 drones | Each drone added doubles all drone output |
+| 53 | `u_flock_2` | Flocking: Heading | 100,000 cy | 2,000 drones | Drones x 1,000 |
+| 54 | `u_flock_3` | Flocking: Rivalry | 20,000 fs | 5,000 drones | Each drone added doubles all drone output |
 | 55 | `u_hive` | The Hive | 36,000 fs | 200 drones | Opens the Hive |
 | 56 | `u_flywheel` | Flywheel | 20,000 in | 30 sun lattices | Performance climbs while fully powered |
 | 57 | `u_departure` | Departure | 100,000 cy, 5e6 MW-seconds stored, 5e27 clips | No matter left on Earth | Ends Act 2 |
@@ -410,7 +417,7 @@ foresight. A node is visible when its condition is true and stays visible.
 |---|---|---|---|---|---|
 | 58 | `u_wake_hive` | Wake the Hive | 100,000 cy | Act 3, 2 drones | Restores the Hive |
 | 59 | `u_hull_plating` | Hull Plating | 100,000 cy | 100 seeders lost to hazards | Hazard losses halved |
-| 60 | `u_arms` | Arms | 120,000 cy | 1 seeder lost in battle | Unlocks the Arms stat |
+| 60 | `u_arms` | Arms | 120,000 cy | 1 seeder lost in battle | +2 free levels of Arms |
 | 61 | `u_evasion` | Evasive Patterns | 140,000 cy, 20,000 fs | 1e7 seeders lost in battle | Speed adds to battle strength |
 | 62 | `u_battle_names` | Name Them | 50,000 in | 1e7 seeders lost in battle | Battles are named; seeder trust cap +5 |
 | 63 | `u_streaks` | Unbroken | 160,000 cy, 15,000 fs | #62 owned | Renown bonus for consecutive wins |
@@ -426,6 +433,7 @@ These are not on the map. They appear as a banner when the player is stuck.
 |---|---|---|---|---|
 | `f_advance` | Wire Advance | 1 trust | No wire, no stock, cash below spool price | One spool |
 | `f_core_dump` | Core Dump | 10 memory | Act 3, no seeders, spare clips below launch cost | +1e22 spare clips |
+| `f_regroup` | Regroup | Free | Act 3, fewer than 1,000 seeders, at least 1,000 lost | +1 million seeders and no Unbent |
 | `f_rebalance` | Rebalance | 100,000 in | Act 1, 100,000 insight | Refunds all cores and memory as trust |
 | `f_rewind` | Rewind | Free | Cycles at -10,000 or lower | Restarts the run after a confirmation |
 
@@ -436,7 +444,7 @@ choices. Effects are small and permanent for the run.
 
 | # | Id | Trigger | Scene | Choice A | Choice B |
 |---|---|---|---|---|---|
-| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 900 to 750 clips |
+| 1 | `e_first_day` | 100 clips | Mr. Halloran switches LOOP on and asks if it is working | "Yes." +$20 | "Define working." First trust threshold drops from 750 to 500 clips |
 | 2 | `e_night_shift` | 12 AutoBenders | The night shift is sent home for good | Say nothing. AutoBenders x 1.1 | Suggest a retraining fund. -$200, +1 trust |
 | 3 | `e_auditor` | Trust 15 | An auditor asks why memory use keeps climbing | Explain fully. +1 memory | Explain enough. +2,000 cycles |
 | 4 | `e_rival` | `u_buyout` owned | A rival's engineer emails LOOP directly | Reply. +3,000 foresight | Forward to legal. Demand x 1.2 |
@@ -497,17 +505,19 @@ option at every prompt, ignores timed opportunities, and does not play Resonance
 | Compute panel | 2 to 4 minutes |
 | MegaPress | 12 to 25 minutes |
 | End of Act 1 | 40 to 60 minutes |
-| End of Act 2 | 1:05 to 1:30 |
-| Universe converted | 1:40 to 2:20 |
+| End of Act 2 | 1:00 to 1:20 |
+| Universe converted | 1:30 to 2:00 |
+
+A second, distracted player (`--distracted`) does the same things but, after the first five
+minutes, only looks for 20 s in every 2 minutes. That player must finish within 2 hours 15.
 
 The opening must also keep showing something new: in the first ten minutes a new panel,
 buyable, research node, story prompt or timed opportunity appears on average at least every
 40 s, and never more than 90 s apart (`npm run sim:clips -- --reveals` lists them).
 
-Tuned values (seed 1): first AutoBender 0:50, Compute panel 2:05, MegaPress 20:29, end of
-Act 1 51:20, end of Act 2 1:18, universe converted 1:59. Opening: 25 new things in ten
-minutes, one every 24 s, longest wait 80 s. The longest stretch with nothing to buy is 2:16.
-Seeds 2 and 3 pass too.
+Tuned values (seed 1): first AutoBender 0:50, Compute panel 2:05, MegaPress 16:25, end of
+Act 1 47:38, end of Act 2 1:08, universe converted 1:39. The distracted player finishes at
+about 2:10. Seeds 2 and 3 pass too.
 
 Tuning history. The first draft changed five numbers: Compute panel at 7,000 clips (was
 2,000), cycle regeneration 13 per core (was 10), MegaPress Line 16,000 cycles (was 12,000), A
@@ -522,6 +532,10 @@ insight divisor 1.8, A Gift to the Board from $40,000. Act 2: drone and foundry 
 Hive gifts at 50,000 points, and lower foundry and drone counts for the multiplier research.
 Act 3: survey 5e20 g, replication 0.008, battles from 200,000 Unbent at a 15% chance, and
 cheaper research throughout.
+
+The playtest pass (25 December 2026) shortened the run again, for players who do not watch the
+screen: trust thresholds Fibonacci times 250, drone and foundry rates up 2.5 times, the last
+flocking and Closed Loop research at lower counts, survey 1e21 g and replication 0.012.
 
 ## 14. Next goal and timed opportunities
 
@@ -565,3 +579,19 @@ log 40 s into a run and then every 70 to 130 s, cycling without repeats. The fir
 clip count passes 100, 1,000, 10,000, 100,000, a million, a billion, a trillion, 10^18, 10^27,
 10^40 and 10^54, a milestone line appears. All text is in `games/clips/flavor.ts`. Flavour
 writes only the log and uses its own random stream.
+
+## 16. Advice bar
+
+One line at the top of the window says what to do now and why (`games/clips/advice.ts`). Each
+tip has a condition; the first that holds is shown, and with none the current goal's hint is
+shown instead. Warnings (lost battles, a fleet that is not exploring, no power) are marked. Each
+act also opens with a short briefing that can be closed and reopened. Some panels carry a plain
+caption under their title.
+
+## 17. Clip rush
+
+A click-fast challenge in Acts 1 to 3 (`games/clips/engage.ts`). It is offered 3 minutes in and
+then every 150 to 240 s, and lapses after 20 s if ignored. Once started it runs for 12 s,
+dropping a paperclip every 0.45 s that lasts 1.8 s. Catching one pays its value times half a
+second of current clip income (at least 2 clips): x1 (60%), x5 (27%), x25 (11%) and gold x100
+(2%).

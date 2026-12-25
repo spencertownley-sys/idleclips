@@ -12,6 +12,7 @@ import { clipsPack } from './clips/pack';
 import { clipsCheckpoints, clipsPolicy, clipsTrace } from './clips/sim';
 import { verdantPack } from './verdant/pack';
 import { verdantCheckpoints, verdantPolicy, verdantTrace } from './verdant/sim';
+import { distracted } from '../engine/sim/policy';
 
 interface SimEntry {
   pack: GamePack;
@@ -35,7 +36,7 @@ const entries: Record<string, SimEntry | undefined> = {
   },
 };
 
-/** `npm run sim:<pack> [-- --until <checkpoint>] [--seed N] [--trace seconds]`. Exit code 0 when every band passes. */
+/** `npm run sim:<pack> [-- --until <checkpoint>] [--seed N] [--trace seconds] [--distracted]`. Exit code 0 when every band passes. */
 export async function main(packId: string, args: string[]): Promise<number> {
   const entry = entries[packId];
   if (!entry) {
@@ -52,10 +53,11 @@ export async function main(packId: string, args: string[]): Promise<number> {
     : entry.checkpoints;
   const last = checkpoints[checkpoints.length - 1];
   const started = Date.now();
-  const policy = entry.policy();
+  const away = args.includes('--distracted');
+  const policy = away ? distracted(entry.policy()) : entry.policy();
   const result = runSim(entry.pack, policy, checkpoints, {
     seed: Number(flag('--seed') ?? 1),
-    maxSeconds: (last?.max ?? 3600) * 1.5,
+    maxSeconds: (last?.max ?? 3600) * (away ? 4 : 1.5),
     onProgress: (line) => console.log(line),
     logPurchases: args.includes('--purchases'),
     logReveals: args.includes('--reveals'),

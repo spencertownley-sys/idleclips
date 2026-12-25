@@ -1,6 +1,7 @@
 import type { MarketView } from '../../engine/modules/market';
 import { useBundle, useFormat, useSnap } from '../hooks';
 import { act } from '../store';
+import { HoldButton } from '../components/HoldButton';
 
 function Spark({ history }: { history: number[] }) {
   if (history.length < 2) return <span className="inline-block w-16" />;
@@ -80,14 +81,13 @@ export function MarketDesk() {
           ['Deposit half', 0.5],
           ['Deposit all', 1],
         ].map(([label, fraction]) => (
-          <button
+          <HoldButton
             key={label as string}
-            type="button"
-            onClick={() => op('deposit', { fraction })}
+            onPress={() => op('deposit', { fraction })}
             className="min-h-[44px] flex-1 rounded-theme border border-line bg-raised px-2 text-sm text-ink"
           >
             {label}
-          </button>
+          </HoldButton>
         ))}
         <button
           type="button"

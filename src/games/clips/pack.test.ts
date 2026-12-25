@@ -21,7 +21,7 @@ describe('IdleClips content', () => {
     expect(Object.keys(B.upgradeCosts).sort()).toEqual(clipsPack.upgrades.map((u) => u.id).sort());
   });
 
-  it('has 8 events, 32 achievements, 5 directive tiers and 4 failsafes', () => {
+  it('has 8 events, 32 achievements, 5 directive tiers and 5 failsafes', () => {
     expect(clipsPack.events.map((e) => e.id)).toEqual([
       'e_first_day',
       'e_night_shift',
@@ -45,6 +45,7 @@ describe('IdleClips content', () => {
     expect(clipsPack.failsafes.map((f) => f.id)).toEqual([
       'f_advance',
       'f_core_dump',
+      'f_regroup',
       'f_rebalance',
       'f_rewind',
     ]);
@@ -74,6 +75,7 @@ describe('IdleClips content', () => {
       'seeder',
       'ptrust',
       'pcap',
+      'picket',
     ]);
     const resources = new Set(clipsPack.resources.map((r) => r.id));
     for (const p of clipsPack.panels) {

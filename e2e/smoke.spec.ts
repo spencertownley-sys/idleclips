@@ -284,3 +284,48 @@ test('Directive cards and the act screen carry pictures', async ({ page }) => {
     .poll(() => card.locator('img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
 });
+
+test('advice and briefing show; holding a price arrow repeats; a clip rush pays', async ({
+  page,
+}) => {
+  await page.goto('#/clips');
+  await clearPrompts(page);
+  await expect(page.getByTestId('advice')).toBeVisible();
+  await expect(page.getByTestId('brief')).toBeVisible();
+  await page.goto('#/');
+  await page.evaluate(() => {
+    const file = JSON.parse(localStorage.getItem('idleclips.save.clips.v1') ?? '{}');
+    file.state.counts.autobender = 1;
+    file.state.systems.frenzy = { next: 0 };
+    file.savedAt = Math.floor(Date.now() / 1000);
+    localStorage.setItem('idleclips.save.clips.v1', JSON.stringify(file));
+  });
+  await page.goto('#/clips');
+  await clearPrompts(page);
+
+  // Holding the price arrow moves it several steps.
+  const raise = page.getByRole('button', { name: 'Raise Price', exact: true });
+  const price = async () =>
+    Number((await raise.locator('xpath=..').innerText()).replace(/[^\d.]/g, ''));
+  const before = await price();
+  await raise.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1200);
+  await page.mouse.up();
+  expect(await price()).toBeGreaterThan(before + 0.02);
+
+  await page.getByTestId('frenzy-start').click();
+  const start = await headline(page);
+  // The whole field is on screen, including on a phone.
+  await expect(page.getByTestId('frenzy')).toBeInViewport({ ratio: 0.95 });
+  // And nothing lies on top of it.
+  const uncovered = await page.getByTestId('frenzy').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return [r.top + 6, r.bottom - 6].every((y) =>
+      el.contains(document.elementFromPoint(r.left + 20, y)),
+    );
+  });
+  expect(uncovered).toBe(true);
+  await page.getByTestId('frenzy-item').first().click({ force: true });
+  await expect.poll(() => headline(page)).toBeGreaterThan(start);
+});

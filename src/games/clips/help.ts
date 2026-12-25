@@ -90,7 +90,7 @@ export const PANEL_HELP: Record<string, string[]> = {
   ],
   fleet: [
     'Seeders that stopped listening. Battles with them start on their own.',
-    'There is nothing to press. Arms (once researched) decides who wins.',
+    'Arms decides who wins them. The Picket Line button destroys most of the Unbent.',
     'Winning earns renown, which raises the limit on seeder trust.',
   ],
   directives: ['The permanent perks you have picked. They are always working.'],

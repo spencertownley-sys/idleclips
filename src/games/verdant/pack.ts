@@ -33,6 +33,7 @@ import type {
 } from '../../engine/types';
 import { achievements } from './achievements';
 import { verdantFlavor } from './flavor';
+import { verdantAdvisor } from './advice';
 import { verdantGoals, verdantOpportunities } from './engage';
 import { enterAct2, enterAct3, enterAct4 } from './acts';
 import {
@@ -338,6 +339,7 @@ const systems: SystemModule[] = [
   eventsModule(),
   verdantOpportunities,
   verdantGoals,
+  verdantAdvisor,
   verdantFlavor,
   achievementsModule(),
 ];

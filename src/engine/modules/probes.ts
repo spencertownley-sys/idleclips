@@ -54,6 +54,10 @@ export interface ProbesConfig {
   /** Resource the enemy grows into. Defaults to `drifted` (drift and enemy are one population). */
   enemy?: string;
   lostStats: { hazard: string; drift: string; battle: string };
+  /** The most the enemy can number for a population this size; any excess scatters. */
+  enemyLimit?(s: GameState, alive: Decimal): DecimalSource;
+  /** A purchase that destroys a share of the enemy. */
+  purge?: { buyId: string; currency: string; cost(s: GameState): DecimalSource; fraction: number };
   unlocked(s: GameState): boolean;
 }
 
@@ -119,6 +123,13 @@ export function probes(config: ProbesConfig): SystemModule & {
     return n;
   }
 
+  function limitEnemy(s: GameState): void {
+    if (!config.enemyLimit) return;
+    const enemy = config.enemy ?? config.drifted;
+    const limit = D(config.enemyLimit(s, res(s, config.population)));
+    if (res(s, enemy).gt(limit)) s.resources[enemy] = limit;
+  }
+
   return {
     id,
     levels,
@@ -132,6 +143,7 @@ export function probes(config: ProbesConfig): SystemModule & {
       if (!config.unlocked(s)) return;
       const st = slice(s);
       let n = res(s, config.population);
+      limitEnemy(s);
       if (config.enemyGrowth)
         addRes(s, config.enemy ?? config.drifted, D(config.enemyGrowth(s, n)).mul(dt));
       if (n.lte(0)) return;
@@ -149,6 +161,7 @@ export function probes(config: ProbesConfig): SystemModule & {
       n = Decimal.max(0, n.add(born).sub(toHazard).sub(toDrift));
       s.resources[config.population] = n;
       addRes(s, config.drifted, toDrift);
+      limitEnemy(s);
       addStat(s, config.lostStats.hazard, toHazard);
       addStat(s, config.lostStats.drift, toDrift);
 
@@ -186,6 +199,17 @@ export function probes(config: ProbesConfig): SystemModule & {
       }
       if (action.type !== 'buy') return undefined;
       const st = slice(s);
+      const purge = config.purge;
+      if (purge && action.id === purge.buyId) {
+        if (!config.unlocked(s)) return { ok: false, reason: 'locked' };
+        const enemy = config.enemy ?? config.drifted;
+        const price = D(purge.cost(s));
+        if (res(s, enemy).lt(1)) return { ok: false, reason: 'invalid' };
+        if (res(s, purge.currency).lt(price)) return { ok: false, reason: 'cannot_afford' };
+        addRes(s, purge.currency, price.neg());
+        s.resources[enemy] = res(s, enemy).mul(1 - purge.fraction);
+        return { ok: true };
+      }
       if (action.id === config.launch.buyId) {
         if (!config.unlocked(s)) return { ok: false, reason: 'locked' };
         const each = D(config.launch.cost(s));
@@ -271,6 +295,15 @@ export function probes(config: ProbesConfig): SystemModule & {
         st.trust < cap,
       );
       simple(config.cap.buyId, config.cap.currency, config.cap.cost, st.capBought);
+      const purge = config.purge;
+      if (purge)
+        simple(
+          purge.buyId,
+          purge.currency,
+          purge.cost(s),
+          0,
+          res(s, config.enemy ?? config.drifted).gte(1),
+        );
       out.values[`${id}.explored`] = view.explored;
     },
   };

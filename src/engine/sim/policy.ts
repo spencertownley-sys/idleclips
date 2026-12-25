@@ -65,3 +65,18 @@ export function largestPendingCost(snap: Snapshot, resource: string): number {
 export function amount(snap: Snapshot, resource: string): number {
   return Number(snap.resources[resource]?.amount ?? 0);
 }
+
+/**
+ * The same player, but distracted: after the first `warmup` seconds they only look for `look`
+ * seconds in every `every`. Story cards are still answered, since the game waits for them.
+ */
+export function distracted(policy: Policy, { warmup = 300, look = 20, every = 120 } = {}): Policy {
+  return {
+    ...policy,
+    act(engine, snap) {
+      const away = snap.time > warmup && snap.time % every >= look;
+      if (away && !snap.pending.choice && !snap.pending.event) return;
+      policy.act(engine, snap);
+    },
+  };
+}

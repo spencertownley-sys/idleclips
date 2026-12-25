@@ -6,6 +6,7 @@ import { B, earthUsed, spoolSize, universeShare } from './balance';
 import { epilogue } from './ending';
 import { salesSlice } from './systems/sales';
 import { GOAL_HELP } from './help';
+import { frenzy } from '../../engine/modules/frenzy';
 
 const n = (d: { toNumber(): number }) => d.toNumber();
 const costOf = (id: string) => B.upgradeCosts[id]?.cy ?? 0;
@@ -140,4 +141,15 @@ export const clipsOpportunities = opportunitiesModule({
       },
     },
   ],
+});
+
+export const clipsFrenzy = frenzy({
+  ...B.frenzy,
+  enabled: (s) => s.act <= 3 && !s.flags['gone.seeders'],
+  measure: 'clips',
+  pay: (s) => (s.act === 1 ? ['clips', 'stock'] : ['clips', 'spare']),
+  lines: {
+    done: (caught, gained) =>
+      `Clip rush: ${caught} caught, ${Math.round(gained).toLocaleString('en-US')} clips.`,
+  },
 });

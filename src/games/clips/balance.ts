@@ -36,7 +36,7 @@ export const B = {
   unlock: { statRowAtClips: 5, bendersAtCash: 3, wirePanelBelow: 800, computeAtClips: 1200 },
 
   // §4.1 Trust
-  trust: { fibA: 3, fibB: 5, scale: 300, earlyFirstThreshold: 750 },
+  trust: { fibA: 3, fibB: 5, scale: 250, earlyFirstThreshold: 500 },
 
   // §4.2 Cycles
   cycles: { perMemory: 1000, regenPerCore: 24, overflowGrace: 8, overflowDecay: 0.05 },
@@ -119,9 +119,9 @@ export const B = {
     startSpare: 2e8,
     matter: 6e27,
     regions: 12,
-    harvesterRate: 5.2e9,
-    spinnerRate: 3.2e9,
-    foundryRate: 2e11,
+    harvesterRate: 1.3e10,
+    spinnerRate: 8e9,
+    foundryRate: 5e11,
     droneCostCoef: 1e6,
     droneCostPower: 2.25,
     foundryCostBase: 1e8,
@@ -178,8 +178,8 @@ export const B = {
     trustCostScale: 500,
     capRenown: 91_118,
     capStep: 10,
-    exploreRate: 5e20,
-    replication: 0.008,
+    exploreRate: 1e21,
+    replication: 0.012,
     hazardCoef: 3,
     hazardPower: 1.6,
     hullPlatingMult: 0.5,
@@ -190,6 +190,12 @@ export const B = {
     schism: 0.0001,
     schismPower: 1.2,
     namesCapBonus: 5,
+    /** The Unbent never number more than this share of your seeders (or the battle minimum). */
+    unbentRatio: 0.5,
+    picket: { cost: 1e18, fraction: 0.75 },
+    /** Regroup is offered under `below` seeders once `lost` have been lost; it returns `fleet`. */
+    regroup: { below: 1000, lost: 1000, fleet: 1e6 },
+    armsBonus: 2,
     wakeHiveDrones: 2,
     coreDumpMemory: 10,
     coreDumpClips: 1e22,
@@ -352,10 +358,10 @@ export const B = {
     giftTrustMax: 99,
     hotLineFoundries: 8,
     whiteLineFoundries: 16,
-    closedLoopFoundries: 40,
+    closedLoopFoundries: 30,
     flock1Drones: 500,
-    flock2Drones: 3000,
-    flock3Drones: 20_000,
+    flock2Drones: 2000,
+    flock3Drones: 5000,
     flywheelLattices: 30,
     hullPlatingLost: 100,
     armsLost: 1,
@@ -373,6 +379,27 @@ export const B = {
 
   // §15 Flavour lines in the log
   flavor: { firstAfter: 40, every: [70, 130] as [number, number] },
+
+  /** When the advice bar speaks up. */
+  advice: { glutStock: 500, glutSeconds: 90, unbentShare: 0.25, startDesign: 8 },
+
+  /** Clip rush: clips of different values that must be caught quickly. */
+  frenzy: {
+    firstAfter: 180,
+    gap: [150, 240] as [number, number],
+    offerSeconds: 20,
+    duration: 12,
+    spawnEvery: 0.45,
+    lifetime: 1.8,
+    values: [
+      { value: 1, weight: 60 },
+      { value: 5, weight: 27 },
+      { value: 25, weight: 11 },
+      { value: 100, weight: 2 },
+    ],
+    unitSeconds: 0.5,
+    minimumUnit: 2,
+  },
 
   // §14 Timed opportunities
   opportunities: {

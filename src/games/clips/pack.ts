@@ -33,7 +33,8 @@ import type {
 } from '../../engine/types';
 import { achievements } from './achievements';
 import { clipsFlavor } from './flavor';
-import { clipsGoals, clipsOpportunities } from './engage';
+import { BRIEFS, clipsAdvisor } from './advice';
+import { clipsFrenzy, clipsGoals, clipsOpportunities } from './engage';
 import {
   arenaEntry,
   arenaRoster,
@@ -370,7 +371,9 @@ const systems: SystemModule[] = [
   }),
   eventsModule(),
   clipsOpportunities,
+  clipsFrenzy,
   clipsGoals,
+  clipsAdvisor,
   clipsFlavor,
   achievementsModule(),
 ];
@@ -409,7 +412,13 @@ const panels: PanelDef[] = [
         min: B.price.min,
         format: 'money',
       },
-      { kind: 'value', id: 'demand', label: 'Demand', format: 'percent' },
+      {
+        kind: 'value',
+        id: 'demand',
+        caption: 'How eager people are to buy at this price',
+        label: 'Demand',
+        format: 'percent',
+      },
       { kind: 'spark', id: 'demand', label: 'Demand history', flag: 'ledger' },
       { kind: 'stat', resource: 'cash' },
       {
@@ -458,7 +467,12 @@ const panels: PanelDef[] = [
     visible: (s) => s.act > 1 || res(s, 'clips').gte(B.unlock.computeAtClips) || stuck(s),
     log: 'Compute and research online',
     widgets: [
-      { kind: 'stat', resource: 'trust', flag: 'act1' },
+      {
+        kind: 'stat',
+        resource: 'trust',
+        flag: 'act1',
+        caption: 'How much your maker lets you think',
+      },
       { kind: 'stat', resource: 'gifts', flag: 'gifts.seen' },
       { kind: 'points', id: 'compute.unspent', label: 'Unspent' },
       {
@@ -482,8 +496,18 @@ const panels: PanelDef[] = [
         resource: 'cycles',
         overId: 'compute.over',
       },
-      { kind: 'stat', resource: 'insight', flag: 'compute.insight' },
-      { kind: 'stat', resource: 'foresight', flag: 'foresight.seen' },
+      {
+        kind: 'stat',
+        resource: 'insight',
+        flag: 'compute.insight',
+        caption: 'Builds while cycles are full; buys ideas',
+      },
+      {
+        kind: 'stat',
+        resource: 'foresight',
+        flag: 'foresight.seen',
+        caption: 'Won in the Sim Arena; buys strategy',
+      },
     ],
   },
   {
@@ -538,8 +562,13 @@ const panels: PanelDef[] = [
     acts: [2, 3],
     visible: () => true,
     widgets: [
-      { kind: 'stat', resource: 'spare' },
-      { kind: 'stat', resource: 'matter', label: 'Matter in reach' },
+      { kind: 'stat', resource: 'spare', caption: 'Your clips are now your money' },
+      {
+        kind: 'stat',
+        resource: 'matter',
+        label: 'Matter in reach',
+        caption: 'Raw material still to be used',
+      },
       { kind: 'stat', resource: 'ore' },
       { kind: 'stat', resource: 'wire' },
       {
@@ -561,7 +590,13 @@ const panels: PanelDef[] = [
     widgets: [
       { kind: 'bulk' },
       { kind: 'meter', id: 'power.fill', label: 'Performance' },
-      { kind: 'value', id: 'power.performance', label: 'Output', format: 'percent' },
+      {
+        kind: 'value',
+        id: 'power.performance',
+        caption: 'How hard your machines are working',
+        label: 'Output',
+        format: 'percent',
+      },
       { kind: 'value', id: 'power.supply', label: 'Supply', format: 'number', suffix: 'MW' },
       { kind: 'value', id: 'power.demand', label: 'Demand', format: 'number', suffix: 'MW' },
       { kind: 'meter', id: 'power.stored', label: 'Stored', resource: 'charge', tone: 'good' },
@@ -610,7 +645,7 @@ const panels: PanelDef[] = [
         outcomes: [{ id: 'hive.work', label: 'Drone output', format: 'mult' }],
       },
       { kind: 'meter', id: 'hive.progress', label: 'Next gift', tone: 'good' },
-      { kind: 'text', id: 'hive.mood', label: 'Mood' },
+      { kind: 'text', id: 'hive.mood', caption: 'An unbalanced swarm gets upset', label: 'Mood' },
       { kind: 'meter', id: 'hive.tangle', label: 'Tangle', tone: 'danger', flag: 'hive.tangling' },
       {
         kind: 'value',
@@ -648,8 +683,9 @@ const panels: PanelDef[] = [
     visible: (s) => res(s, 'unbent').gte(1),
     log: 'Some seeders have stopped reporting',
     widgets: [
+      { kind: 'buy', id: 'picket', label: 'Picket line: destroy 75% of the Unbent' },
       { kind: 'stat', resource: 'unbent' },
-      { kind: 'stat', resource: 'renown' },
+      { kind: 'stat', resource: 'renown', caption: 'Won in battle; raises the trust cap' },
       { kind: 'battle' },
     ],
   },
@@ -769,6 +805,9 @@ export const clipsPack: GamePack = {
     'resonance.title': 'Resonance',
     'resonance.pulse': 'Pulse',
     'resonance.unit': 'cycles',
+    ...BRIEFS,
+    'frenzy.title': 'Clip rush',
+    'frenzy.offer': 'Catch clips before they vanish.',
     'probes.unit': 'seeders',
     'probes.enemy': 'Unbent',
     'probes.lost.hazard': 'Lost to hazards',

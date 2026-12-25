@@ -1,4 +1,4 @@
-import { D } from '../../engine/decimal';
+import { Decimal, D } from '../../engine/decimal';
 import { battles } from '../../engine/modules/battles';
 import { chain } from '../../engine/modules/chain';
 import { power } from '../../engine/modules/power';
@@ -126,8 +126,9 @@ const seederStats: ProbeStatDef[] = [
     id: 'arms',
     name: 'Arms',
     effect: 'Strength in battle',
-    locked: (s) => !owns(s, 'u_arms'),
-    bonus: (s) => (chose(s, 'd_warlike') ? B.directives.warlikeArms : 0),
+    bonus: (s) =>
+      (chose(s, 'd_warlike') ? B.directives.warlikeArms : 0) +
+      (owns(s, 'u_arms') ? K.armsBonus : 0),
   },
 ];
 
@@ -175,6 +176,13 @@ export const seeders = probes({
       currency: 'spare',
     },
   ],
+  enemyLimit: (_s, alive) => Decimal.max(K.battle.minUnbent, alive.mul(K.unbentRatio)),
+  purge: {
+    buyId: 'picket',
+    currency: 'spare',
+    cost: () => K.picket.cost,
+    fraction: K.picket.fraction,
+  },
   lostStats: { hazard: 'lost.hazard', drift: 'lost.schism', battle: 'lost.battle' },
   unlocked: (s) => s.act === 3 && !s.flags['gone.seeders'],
 });

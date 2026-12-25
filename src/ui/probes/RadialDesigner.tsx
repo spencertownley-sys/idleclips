@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { ProbesView } from '../../engine/modules/probes';
 import { useFormat, useSnap } from '../hooks';
 import { act } from '../store';
+import { HoldButton } from '../components/HoldButton';
 
 const SIZE = 300;
 const C = SIZE / 2;
@@ -152,28 +153,26 @@ export function RadialDesigner({ id = 'probes' }: { id?: string }) {
                   {st.locked ? 'Locked' : st.effect}
                 </span>
               </span>
-              <button
-                type="button"
+              <HoldButton
                 aria-label={`Remove a point from ${st.name}`}
                 disabled={st.locked || st.points === 0}
-                onClick={() => move(st.id, -1)}
+                onPress={() => move(st.id, -1)}
                 className="h-11 w-11 rounded-theme border border-line text-ink disabled:opacity-30"
               >
                 −
-              </button>
+              </HoldButton>
               <span className="num w-8 text-center text-ink" data-testid={`probe-${st.id}`}>
                 {st.points}
                 {st.bonus > 0 && <span className="text-xs text-good">+{st.bonus}</span>}
               </span>
-              <button
-                type="button"
+              <HoldButton
                 aria-label={`Add a point to ${st.name}`}
                 disabled={st.locked || free < 1}
-                onClick={() => move(st.id, 1)}
+                onPress={() => move(st.id, 1)}
                 className="h-11 w-11 rounded-theme border border-accent font-bold text-accent disabled:border-line disabled:font-normal disabled:text-dim disabled:opacity-40"
               >
                 +
-              </button>
+              </HoldButton>
             </li>
           ))}
         </ul>

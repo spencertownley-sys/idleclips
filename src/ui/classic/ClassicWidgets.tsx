@@ -8,6 +8,7 @@ import type { BuyAmount, PanelDef, SnapCost, WidgetDef } from '../../engine/type
 import { resourceKind, useBundle, useFormat, useSnap } from '../hooks';
 import { act } from '../store';
 import { HelpButton } from '../components/HelpButton';
+import { HoldButton } from '../components/HoldButton';
 
 /**
  * Text renderings of every declarative widget. Plain labels, numbers and buttons: no icons,
@@ -20,13 +21,28 @@ export function Btn({
   disabled,
   testId,
   label,
+  hold,
 }: {
   children: ReactNode;
   onClick(): void;
   disabled?: boolean;
   testId?: string;
   label?: string;
+  /** Repeats while held. */
+  hold?: boolean;
 }) {
+  if (hold)
+    return (
+      <HoldButton
+        className="cl-btn"
+        aria-disabled={disabled || undefined}
+        aria-label={label}
+        data-testid={testId}
+        onPress={onClick}
+      >
+        {children}
+      </HoldButton>
+    );
   return (
     <button
       type="button"
@@ -115,10 +131,11 @@ function Stepper({ w }: { w: Extract<WidgetDef, { kind: 'stepper' }> }) {
   return (
     <div className="cl-line" data-testid={`stepper-${w.id}`}>
       {w.label}: {format(value, w.format)}{' '}
-      <Btn onClick={() => set(-1)} disabled={value <= w.min + 1e-9} label={`Lower ${w.label}`}>
+      <Btn hold onClick={() => set(-1)} disabled={value <= w.min + 1e-9} label={`Lower ${w.label}`}>
         lower
       </Btn>{' '}
       <Btn
+        hold
         onClick={() => set(1)}
         disabled={w.max !== undefined && value >= w.max - 1e-9}
         label={`Raise ${w.label}`}
@@ -179,6 +196,7 @@ function Buy({ w, panel }: { w: Extract<WidgetDef, { kind: 'buy' }>; panel: Pane
     <div className="cl-block">
       <div className="cl-line">
         <Btn
+          hold
           onClick={() =>
             act({ type: 'buy', id: w.id, amount: def?.bulk ? bulkAmount(selection) : 1 })
           }
@@ -242,6 +260,7 @@ function Allocate({ w }: { w: Extract<WidgetDef, { kind: 'allocate' }> }) {
     <div className="cl-line">
       {w.label}: <span data-testid={`level-${w.stat}`}>{level}</span>{' '}
       <Btn
+        hold
         onClick={() => act({ type: 'allocate', stat: w.stat, delta: 1 })}
         disabled={points < 1}
         testId={`allocate-${w.stat}`}
@@ -306,8 +325,12 @@ function Market() {
         ))}
       </div>
       <div className="cl-line">
-        <Btn onClick={() => mg('market', 'deposit', { fraction: 0.1 })}>deposit 10%</Btn>{' '}
-        <Btn onClick={() => mg('market', 'deposit', { fraction: 1 })}>deposit all</Btn>{' '}
+        <Btn hold onClick={() => mg('market', 'deposit', { fraction: 0.1 })}>
+          deposit 10%
+        </Btn>{' '}
+        <Btn hold onClick={() => mg('market', 'deposit', { fraction: 1 })}>
+          deposit all
+        </Btn>{' '}
         <Btn onClick={() => mg('market', 'withdraw')} disabled={view.balance <= 0}>
           withdraw
         </Btn>
@@ -425,6 +448,7 @@ function Probes({ id = 'probes' }: { id?: string }) {
           {!st.locked && (
             <>
               <Btn
+                hold
                 onClick={() => act({ type: 'allocate', stat: `${id}.${st.id}`, delta: -1 })}
                 disabled={st.points < 1}
                 label={`Less ${st.name}`}
@@ -432,6 +456,7 @@ function Probes({ id = 'probes' }: { id?: string }) {
                 -
               </Btn>{' '}
               <Btn
+                hold
                 onClick={() => act({ type: 'allocate', stat: `${id}.${st.id}`, delta: 1 })}
                 disabled={free < 1}
                 label={`More ${st.name}`}
@@ -483,7 +508,7 @@ function Custom({ w }: { w: Extract<WidgetDef, { kind: 'custom' }> }) {
   return Component ? <Component /> : null;
 }
 
-function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+function WidgetBody({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
   const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
   if (!shown) return null;
   switch (w.kind) {
@@ -528,6 +553,17 @@ function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
     case 'bulk':
       return null;
   }
+}
+
+function Widget({ w, panel }: { w: WidgetDef; panel: PanelDef }) {
+  const shown = useSnap((s) => (w.flag ? !!s.panels[w.flag] : true));
+  if (!w.caption || !shown) return <WidgetBody w={w} panel={panel} />;
+  return (
+    <>
+      <WidgetBody w={w} panel={panel} />
+      <div className="cl-line cl-dim">({w.caption})</div>
+    </>
+  );
 }
 
 function TextLine({ w }: { w: Extract<WidgetDef, { kind: 'text' }> }) {
