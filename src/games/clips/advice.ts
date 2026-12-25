@@ -5,7 +5,6 @@ import type { GameState } from '../../engine/types';
 import {
   B,
   capacityPerMemory,
-  drones,
   powerDemand,
   powerSupply,
   salesPerSecond,
@@ -82,7 +81,7 @@ export const clipsTips: TipDef[] = [
     id: 'foundries',
     acts: [2],
     tone: 'info',
-    when: (s) => count(s, 'foundry') < 1 && res(s, 'wire').gte(1) && drones(s) > 0,
+    when: (s) => count(s, 'foundry') < 1 && res(s, 'wire').gte(1),
     text: 'Wire is piling up. Buy a Foundry to turn it into clips.',
   },
   {

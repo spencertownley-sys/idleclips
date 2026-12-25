@@ -56,13 +56,13 @@ export const clipsCheckpoints: Checkpoint[] = [
     max: 25 * MIN,
   },
   { id: 'act1', label: 'End of Act 1', reached: (s) => s.act >= 2, min: 40 * MIN, max: 60 * MIN },
-  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 65 * MIN, max: 90 * MIN },
+  { id: 'act2', label: 'End of Act 2', reached: (s) => s.act >= 3, min: 60 * MIN, max: 80 * MIN },
   {
     id: 'universe',
     label: 'Universe converted',
     reached: (s) => s.act >= 4,
-    min: 100 * MIN,
-    max: 140 * MIN,
+    min: 90 * MIN,
+    max: 120 * MIN,
   },
 ];
 
@@ -271,7 +271,9 @@ export function clipsPolicy(opts: Partial<ClipsPolicyOptions> = {}): Policy {
       engine.dispatch({ type: 'buy', id: 'align', amount: 1 });
 
     // Earth is used up: scrap the consumers and pour clips into lattices to charge the banks.
-    if (res(s, 'matter').lte(0) && s.stats['matter.used']?.gt(0)) {
+    // Scrapping the chain too early would strand ore and wire that are still to be made into clips.
+    const spent = res(s, 'matter').lte(0) && res(s, 'ore').lt(1) && res(s, 'wire').lt(1);
+    if (spent && s.stats['matter.used']?.gt(0)) {
       // Keep the Hive fed (and amused) until memory can hold what Departure costs.
       const capNow = Number(snap.resources.cycles.cap ?? 0);
       const enoughMemory = pendingCosts(snap, 'cycles').every((c) => c <= capNow);
@@ -296,7 +298,7 @@ export function clipsPolicy(opts: Partial<ClipsPolicyOptions> = {}): Policy {
     }
 
     // Keep clips back for any node priced in clips that is already on the map.
-    const saving = pendingCosts(snap, 'spare').length > 0 && res(s, 'matter').gt(0) === false;
+    const saving = pendingCosts(snap, 'spare').length > 0 && spent;
     const view = (id: string) => engine.snapshot().buyables[id];
     const priceOf = (id: string) => {
       const b = view(id);
@@ -312,7 +314,8 @@ export function clipsPolicy(opts: Partial<ClipsPolicyOptions> = {}): Policy {
       const sp = count(state, 'spinner');
       const f = count(state, 'foundry');
       const cells = count(state, 'cellbank');
-      const done = res(state, 'matter').lte(0);
+      const done =
+        res(state, 'matter').lte(0) && res(state, 'ore').lt(1) && res(state, 'wire').lt(1);
       const rate = (stage: string) => Number(now.texts[`chain.${stage}.rate`] ?? 0);
       const drone = h <= sp ? 'harvester' : 'spinner';
       // Buy for the slowest stage of the chain.
@@ -320,6 +323,8 @@ export function clipsPolicy(opts: Partial<ClipsPolicyOptions> = {}): Policy {
       let pick: string;
       if (done) pick = cells < 1000 ? 'cellbank' : '';
       else if (cells < Math.min(1000, f * 4)) pick = 'cellbank';
+      // Once the matter is gone only the foundries can work through the wire that is left.
+      else if (res(state, 'matter').lte(0)) pick = 'foundry';
       else if (h < 1 || sp < 1) pick = drone;
       else if (f < 1)
         pick = 'foundry'; // one of each drone, then save: no foundry, no income

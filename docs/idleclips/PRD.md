@@ -137,7 +137,7 @@ There is no analytics backend in v1, so these are checked by playtest.
 |---|---|---|
 | Time to first machine | Under 60 seconds | Playtest with 3 new players |
 | Time to Act 2 | 60 to 100 minutes | Scripted balance simulation (`npm run sim:clips`) |
-| Time to ending | 1:40 to 2:20 | Same simulation with an idle-player policy |
+| Time to ending | 1:30 to 2:00 | Same simulation with an idle-player policy |
 | Longest stretch with nothing new to buy | Under 8 minutes | Simulation log |
 | Frame rate with scene running | 60 fps desktop, 30 fps mid-range phone | Browser performance panel |
 

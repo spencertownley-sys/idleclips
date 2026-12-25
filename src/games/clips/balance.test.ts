@@ -191,11 +191,11 @@ describe('GAME_DESIGN §4: compute', () => {
     expect(insightRate(s)).toBeCloseTo((Math.log10(30) * 30 ** 1.1 + 29) / 1.8, 9);
   });
 
-  it('the first trust threshold is 900 clips, or 750 after "Define working."', () => {
+  it('the first trust threshold is 750 clips, or 500 after "Define working."', () => {
     const { s } = fresh();
-    expect(firstTrustThreshold(s)).toBe(900);
-    s.eventsSeen.e_first_day = 'b';
     expect(firstTrustThreshold(s)).toBe(750);
+    s.eventsSeen.e_first_day = 'b';
+    expect(firstTrustThreshold(s)).toBe(500);
   });
 
   it('desk: edge 0.50 plus 0.01 per goodwill work; level cost floor((n + 1)^2.718 * 100)', () => {
